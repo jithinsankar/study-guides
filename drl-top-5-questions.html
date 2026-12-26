@@ -115,7 +115,7 @@ main{max-width:900px;padding-top:22px}h1{font-size:31px;line-height:1.2;margin:6
 @media(max-width:700px){.wg,.three{grid-template-columns:1fr}}
 @media print{#top,.pr{display:none!important}body{padding:0}section{break-before:page;margin-top:0;border:0}.card,.exam,.qbox,svg,tr{break-inside:avoid}}
 </style>
-</head>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b6e69"><link rel="icon" type="image/png" href="./icon-192.png"></head>
 <body>
 <nav id="top" style="height:52px;border:0" aria-label="Questions"></nav>
 <main id="main"></main>
@@ -433,5 +433,5 @@ ${PAGES.map(sec).join('')}
 $$('details.pr').forEach((d,i)=>d.addEventListener('toggle',()=>{const w=$('.pw',d);if(d.open&&w)practice(w,'c'+i+'_',PAGES[i].g())}));
 
 </script>
-</body>
+<script>if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js");}</script></body>
 </html>

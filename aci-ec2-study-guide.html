@@ -112,7 +112,7 @@ dialog::backdrop{background:#0006}
 .qb{display:grid;margin:12px 0;border:2px solid var(--ink);width:max-content}.qb button{height:52px;border:0;border-radius:0;font-size:30px;padding:0;background:#fff;opacity:1;color:#1d2733}.qb .d{background:#cfd9e2}
 .chr{display:inline-flex;vertical-align:middle;margin:3px 2px}.chr i{font-style:normal;font-weight:700;border:1px solid #6b7885;padding:1px 10px;background:#e6f0fd;margin-right:-1px}.chr i.b{background:#ffe9c7}
 </style>
-</head>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b6e69"><link rel="icon" type="image/png" href="./icon-192.png"></head>
 <body>
 <div id="app"><nav id="nav" aria-label="Lessons"></nav><main id="main" tabindex="-1"></main></div>
 <button id="menu">Lessons</button>
@@ -794,5 +794,5 @@ $('#menu').onclick=()=>$('#nav').classList.toggle('open');
 addEventListener('hashchange',show);show();
 
 </script>
-</body>
+<script>if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js");}</script></body>
 </html>

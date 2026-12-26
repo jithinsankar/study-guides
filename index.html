@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b6e69">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <title>Study Guides — ACI &amp; DRL</title>
   <style>
     :root {
@@ -25,6 +29,14 @@
       margin: 0 auto;
       padding: 36px 20px 64px;
     }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
     h1 {
       font-size: 30px;
       line-height: 1.2;
@@ -32,7 +44,52 @@
     }
     .sub {
       color: var(--mut);
-      margin: 0 0 28px;
+      margin: 0;
+    }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e9eff4;
+      color: var(--mut);
+      border: 1px solid var(--line);
+    }
+    .pill.ready {
+      background: #e3f3f1;
+      color: var(--acc);
+      border-color: #b7deda;
+    }
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    button.install-btn {
+      display: none;
+      appearance: none;
+      border: none;
+      background: var(--acc);
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    button.install-btn:hover {
+      filter: brightness(1.08);
     }
     .grid {
       display: grid;
@@ -91,8 +148,17 @@
 </head>
 <body>
   <main>
-    <h1>Study Guides</h1>
-    <p class="sub">Mid-semester cheat sheets, from-zero study guides, and top probable questions.</p>
+    <div class="header">
+      <div>
+        <h1>Study Guides</h1>
+        <p class="sub">Mid-semester cheat sheets, from-zero study guides, and top probable questions.</p>
+      </div>
+      <div class="status-bar">
+        <span id="offline-pill" class="pill"><span class="dot"></span><span id="offline-text">Checking offline cache…</span></span>
+        <button id="install-btn" class="install-btn" type="button">Install app</button>
+      </div>
+    </div>
+
     <div class="grid">
       <section class="group">
         <h2>ACI</h2>
@@ -131,5 +197,54 @@
       </section>
     </div>
   </main>
+
+  <script>
+    const pill = document.getElementById('offline-pill');
+    const pillText = document.getElementById('offline-text');
+    const installBtn = document.getElementById('install-btn');
+    let deferredPrompt = null;
+
+    function markReady() {
+      pill.classList.add('ready');
+      pillText.textContent = navigator.onLine
+        ? 'Ready offline (all 6 guides saved)'
+        : 'Offline mode (using saved copy)';
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        if (navigator.serviceWorker.controller || reg.active) {
+          markReady();
+        } else {
+          pillText.textContent = 'Saving all 6 guides for offline…';
+          navigator.serviceWorker.ready.then(markReady);
+        }
+      }).catch(() => {
+        pillText.textContent = 'Offline cache unavailable';
+      });
+      window.addEventListener('online', markReady);
+      window.addEventListener('offline', markReady);
+    } else {
+      pillText.textContent = 'Offline mode not supported in this browser';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installBtn.style.display = 'none';
+    });
+  </script>
 </body>
 </html>

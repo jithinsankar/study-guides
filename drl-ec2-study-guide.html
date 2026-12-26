@@ -106,7 +106,7 @@ dialog::backdrop{background:#0006}
 @media print{nav,.foot,#menu,button{display:none!important}#app{display:block}main{padding:0;max-width:none}body{background:#fff;font-size:12.5px}.card,.fx{break-inside:avoid;margin:7px 0;padding:8px 12px}.fx{font-size:14px}h3{margin:12px 0 4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
-</head>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b6e69"><link rel="icon" type="image/png" href="./icon-192.png"></head>
 <body>
 <div id="app"><nav id="nav" aria-label="Lessons"></nav><main id="main" tabindex="-1"></main></div>
 <button id="menu">Lessons</button>
@@ -756,5 +756,5 @@ $('#menu').onclick=()=>$('#nav').classList.toggle('open');
 addEventListener('hashchange',show);show();
 
 </script>
-</body>
+<script>if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js");}</script></body>
 </html>
