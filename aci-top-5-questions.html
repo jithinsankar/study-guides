@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACI: 5 most probable questions</title>
+<style>
+:root{--ink:#1d2733;--mut:#5a6775;--line:#d9e0e7;--bg:#f5f7f9;--card:#fff;--acc:#0b6e69;--accbg:#e3f3f1;
+--r:#a84b00;--rb:#fff0e0;--v:#1559b8;--vb:#e6f0fd;--p:#6f35b0;--pb:#f2eafb;--g:#b3205f;--gb:#fde9f1;--ok:#1b7a3d;--okb:#e5f5ea;--no:#b3261e;--nob:#fdeceb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+#app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+nav{background:#fff;border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:18px;margin:0 8px 10px}
+nav .bar{height:8px;background:#e6ebf0;border-radius:8px;margin:0 8px 14px;overflow:hidden}
+nav .bar i{display:block;height:100%;background:var(--acc)}
+nav a{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+nav a:hover{background:#f0f4f7}
+nav a.on{background:var(--accbg);font-weight:600}
+nav a .n{flex:0 0 24px;height:24px;border-radius:50%;background:#e6ebf0;font-size:12px;display:grid;place-items:center;font-weight:600}
+nav a.done .n{background:var(--ok);color:#fff}
+nav small{display:block;color:var(--mut);font-weight:400;font-size:12.5px}
+main{padding:30px 34px 90px;max-width:940px;width:100%;margin:0 auto}
+h2{font-size:30px;line-height:1.2;margin:4px 0 8px}
+h3{font-size:21px;margin:36px 0 8px}
+h4{font-size:17px;margin:18px 0 4px}
+p{margin:9px 0}
+.meta{color:var(--mut);font-size:15px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+.word{background:var(--accbg);border-radius:10px;padding:11px 16px;margin:12px 0}
+.word dfn{font-style:normal;font-weight:700;color:#07504c}
+.word em{font-style:normal;font-size:12.5px;color:#07504c;display:block;font-weight:600}
+.trap{background:var(--nob);border-radius:10px;padding:11px 16px;margin:14px 0}
+.trap>b:first-child{color:var(--no)}
+.exam{background:#fffbe8;border:1px solid #ecdca0;border-radius:10px;padding:13px 18px;margin:16px 0}
+.exam>b:first-child{color:#6d5300}
+.fx{background:#fff;border:2px solid var(--acc);border-radius:12px;padding:13px 18px;margin:14px 0;font-size:20px;text-align:center;overflow-x:auto}
+.r{color:var(--r)}.v{color:var(--v)}.p{color:var(--p)}.g{color:var(--g)}
+.r,.v,.p,.g{font-weight:600}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
+.tag.must{background:var(--nob);color:var(--no)}.tag.base{background:var(--vb);color:var(--v)}.tag.back{background:#eceff2;color:#46525e}.tag.fin{background:var(--okb);color:var(--ok)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.9em;margin:0 3px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+table{border-collapse:collapse;margin:12px 0;font-size:16px;max-width:100%}
+th,td{border:1px solid var(--line);padding:6px 11px;text-align:left;vertical-align:top}
+th{background:#eef2f5;font-weight:600}
+td.hl,tr.hl td{background:#fff6d1}
+.tw{overflow-x:auto}
+button{font:inherit;font-size:15.5px;border:1px solid #b8c3cd;background:#fff;border-radius:8px;padding:7px 15px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0f4f7}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.pri:hover{background:#095954}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input[type=text]{font:inherit;width:104px;padding:6px 9px;border:1px solid #9aa7b3;border-radius:7px}
+select{font:inherit;font-size:15.5px;padding:6px 8px;border:1px solid #9aa7b3;border-radius:7px;background:#fff;max-width:100%}
+input[type=range]{width:210px;accent-color:var(--acc)}
+.fields{display:flex;flex-wrap:wrap;gap:12px 22px;margin:14px 0}
+.fields label{display:flex;gap:8px;align-items:center}
+.good input,.good select{border-color:var(--ok);background:var(--okb)}
+.bad input,.bad select{border-color:var(--no);background:var(--nob)}
+.mk{font-size:14px;font-weight:600}.good .mk{color:var(--ok)}.bad .mk{color:var(--no)}
+.fb{min-height:26px;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.sol{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
+.prac{border:2px solid #b9d9d6}
+.prac>h4{margin-top:0;font-size:19px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.st{padding:9px 0 9px 42px;position:relative;border-top:1px solid #edf1f4}
+.st:first-child{border-top:0}
+.st:before{content:attr(data-n);position:absolute;left:4px;top:11px;width:25px;height:25px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:grid;place-items:center;font-weight:600}
+.st.new{background:#fffdf0}
+.ask{color:var(--mut)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.no{background:var(--nob);border-color:var(--no)}
+.hb{display:grid;grid-template-columns:120px minmax(0,1fr) 74px;gap:9px;align-items:center;margin:7px 0;font-size:15.5px}
+.hb .tr{display:flex;height:25px;background:#edf1f4;border-radius:6px;overflow:hidden}
+.hb .tr i{display:block;height:100%;transition:width .25s}
+.chips{display:flex;gap:7px;flex-wrap:wrap;align-items:stretch;margin:14px 0}
+.chip{border:1px solid var(--line);border-radius:9px;padding:7px 11px;background:#fff;text-align:center;min-width:78px;font-size:15.5px}
+.chip small{display:block;color:var(--mut);font-size:12.5px;line-height:1.3}
+.chip.act{border:2px solid #e0a800;background:#fffbe8}
+.chip.fst{background:var(--okb);border-color:var(--ok)}.chip.rep{background:#f0f0f0;color:#666}
+svg{max-width:100%;height:auto;display:block}
+svg text{font-family:inherit}
+.grid3{display:grid;grid-template-columns:repeat(3,86px);gap:5px;margin:12px 0}
+.grid3 div{height:76px;border-radius:9px;display:grid;place-items:center;text-align:center;font-weight:600;line-height:1.2;border:1px solid var(--line)}
+.grid3 small{display:block;font-weight:400;font-size:12px}
+.corr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:560px;margin:12px 0}
+.corr div{height:74px;border:1px solid var(--line);border-radius:9px;background:#fff;display:grid;place-items:center;font-size:27px;line-height:1.1;text-align:center}
+.corr small{font-size:12px;color:var(--mut)}
+pre{background:#f0f3f6;border-radius:9px;padding:13px 16px;overflow-x:auto;font:15px/1.55 Consolas,monospace}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0;background:#fff}
+summary{cursor:pointer;font-weight:600}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:44px;flex-wrap:wrap}
+#wordsBtn{margin:14px 8px 6px}
+dialog{border:1px solid var(--line);border-radius:14px;max-width:660px;width:calc(100% - 30px);padding:22px;max-height:82vh}
+dialog::backdrop{background:#0006}
+#menu{display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.timer{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:860px){#app{display:block}nav{display:none;position:fixed;z-index:5;width:290px;box-shadow:0 0 40px #0003}nav.open{display:block}#menu{display:block;position:fixed;right:12px;bottom:12px;z-index:6;background:var(--ink);color:#fff}main{padding:20px 15px 90px}.two{grid-template-columns:1fr}.hb{grid-template-columns:84px minmax(0,1fr) 62px}.grid3{grid-template-columns:repeat(3,minmax(0,86px))}}
+@media print{nav,.foot,#menu,button{display:none!important}#app{display:block}main{padding:0;max-width:none}body{background:#fff;font-size:12.5px}.card,.fx{break-inside:avoid;margin:7px 0;padding:8px 12px}.fx{font-size:14px}h3{margin:12px 0 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.qbox{background:#fff;border-left:5px solid var(--ink);border-radius:8px;padding:12px 18px;margin:14px 0;box-shadow:0 0 0 1px var(--line)}
+.gt td{width:92px;height:62px;text-align:center;vertical-align:middle;font-size:21px;line-height:1.15;padding:3px}.gt small{display:block;font-size:12px;color:var(--mut)}.gt th{text-align:center}
+.gt .blk{background:#2b3540}.gt .hz{background:#ffe9df}.gt .me{background:#ffe08a}
+.pz{display:grid;grid-template-columns:repeat(3,58px);gap:5px;margin:12px 0}.pz button{height:58px;font-size:21px;font-weight:700;padding:0;opacity:1;background:#e6f0fd;color:var(--ink)}.pz .e{background:transparent;border-style:dashed}.pz .dim{background:#eceff2;color:#7b8793}
+.qb{display:grid;margin:12px 0;border:2px solid var(--ink);width:max-content}.qb button{height:52px;border:0;border-radius:0;font-size:30px;padding:0;background:#fff;opacity:1;color:#1d2733}.qb .d{background:#cfd9e2}
+.chr{display:inline-flex;vertical-align:middle;margin:3px 2px}.chr i{font-style:normal;font-weight:700;border:1px solid #6b7885;padding:1px 10px;background:#e6f0fd;margin-right:-1px}.chr i.b{background:#ffe9c7}
+body{padding-top:52px}#top{position:fixed;top:0;left:0;right:0;z-index:5;background:#1d2733;color:#fff;display:flex;gap:6px;align-items:center;padding:8px 16px;overflow-x:auto}#top a{color:#fff;text-decoration:none;padding:5px 12px;border-radius:7px;font-size:15px;white-space:nowrap}#top a:hover{background:#3a4654}#top b{margin-right:8px}
+main{max-width:900px;padding-top:22px}h1{font-size:31px;line-height:1.2;margin:6px 0 10px}section{border-top:3px solid var(--ink);margin-top:60px;padding-top:18px;scroll-margin-top:52px}
+.qh{display:flex;gap:16px;align-items:center}.qh h2{margin:0}.qh .meta{margin:2px 0 6px}.qn{flex:0 0 52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;font-size:25px;font-weight:700;display:grid;place-items:center}
+.wg{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.wg div{background:var(--accbg);border-radius:9px;padding:9px 14px;font-size:16px;line-height:1.4}.wg b{color:#07504c}
+.sp h4{margin:0 0 8px;font-size:18px;display:flex;gap:10px;align-items:center}.sp h4 span{flex:0 0 28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;display:grid;place-items:center}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0}.sheet{font-size:17px}.pw{margin-top:12px}
+.qbox{background:#fff;border-left:5px solid var(--ink);border-radius:8px;padding:12px 18px;margin:14px 0;box-shadow:0 0 0 1px var(--line)}
+@media(max-width:700px){.wg,.three{grid-template-columns:1fr}}
+@media print{#top,.pr{display:none!important}body{padding:0}section{break-before:page;margin-top:0;border:0}.card,.exam,.qbox,svg,tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav id="top" style="height:52px;border:0" aria-label="Questions"></nav>
+<main id="main"></main>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const f=(x,d=3)=>{const r=+(+x).toFixed(d);return String(r===0?0:r).replace('-','−')};
+const sg=x=>(x>0?'+':'')+f(x);
+const R=x=>`<span class="r">${typeof x==='number'?f(x):x}</span>`, P=x=>`<span class="p">${typeof x==='number'?f(x):x}</span>`,
+ G=x=>`<span class="g">${typeof x==='number'?f(x):x}</span>`, V=x=>`<span class="v">${typeof x==='number'?f(x):x}</span>`;
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[ri(0,a.length-1)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const sum=a=>a.reduce((x,y)=>x+y,0), mean=a=>sum(a)/a.length, near=(a,b)=>Math.abs(a-b)<1e-9;
+const best=o=>{const m=Math.max(...Object.values(o));return Object.keys(o).filter(k=>near(o[k],m))};
+const tbl=(h,rows)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+/* ---------- saved progress ---------- */
+let store={done:{},solved:{},marks:{}};
+try{store={...store,...JSON.parse(localStorage.getItem('aci-top5')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('aci-top5',JSON.stringify(store))}catch(e){}};
+
+/* ---------- lesson registry ---------- */
+const LES=[],GLOS=[];let cur=0;
+const add=o=>LES.push(o);
+const W=(term,def)=>{GLOS.push({term,def,i:cur});return `<div class="word"><em>New word</em><dfn>${term}</dfn>: ${def}</div>`};
+
+/* ---------- widgets ---------- */
+function steps(el,arr){let n=1;const draw=nw=>{el.innerHTML=arr.slice(0,n).map((h,i)=>`<div class="st ${nw&&i===n-1?'new':''}" data-n="${i+1}">${h}</div>`).join('')+
+ `<div class="row">${n<arr.length?`<button class="pri" data-a="n">Next step</button><button data-a="all">Show all</button>`:`<button data-a="r">Start again</button>`}<span class="ask">Step ${n} of ${arr.length}${n<arr.length?'. Guess the next line before you click.':''}</span></div>`;};
+ el.onclick=e=>{const a=e.target.dataset.a;if(!a)return;n=a==='n'?n+1:a==='all'?arr.length:1;draw(a==='n');($('[data-a]',el)||el).focus()};draw()}
+
+function quiz(el,qs){el.innerHTML=qs.map((q,i)=>`<div data-q="${i}"><p><b>${i+1}. ${q.q}</b></p>${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<p class="fb" role="status"></p></div>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const w=b.closest('[data-q]'),q=qs[w.dataset.q],ok=+b.dataset.j===q.a;
+  $$('.opt',w).forEach((x,j)=>{x.classList.remove('ok','no');if(ok&&j===q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
+  const m=$('.fb',w);m.className='fb '+(ok?'ok':'no');m.innerHTML=(ok?'Correct. ':'Not this one. ')+(ok?q.w:(q.h||'Try again.'))}}
+
+const parse=s=>{s=s.trim().replace(/[−–]/g,'-').replace(/,/g,'.');const m=s.match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);if(m)return m[1]/m[2];return s===''||!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?NaN:+s};
+const okNum=(x,a)=>Math.abs(x-a)<=Math.max(.0151,Math.abs(a)*.006);
+/* gens: [{n:name, g:()=>({q,fields:[{l,a} or {l,a,o:[...]}],hint,sol})}] */
+function practice(el,id,gens){let gi=0,c,right;el.className='card prac';
+ const draw=()=>{c=gens[gi].g();right=false;const k=store.solved[id+gi]||0;
+  el.innerHTML=`<h4>Practice: ${gens[gi].n}</h4>${gens.length>1?`<div class="tabs">${gens.map((x,i)=>`<button data-t="${i}" class="${i===gi?'on':''}">${x.n}</button>`).join('')}</div>`:''}<div>${c.q}</div>
+  <div class="fields">${c.fields.map((x,i)=>`<label data-i="${i}"><span>${x.l}</span>${x.o?`<select><option value="">choose</option>${x.o.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input type="text" inputmode="text" autocomplete="off">`}<span class="mk"></span></label>`).join('')}</div>
+  <div class="row"><button class="pri" data-b="c">Check</button><button data-b="h">Hint</button><button data-b="s">Show working</button><button data-b="n">New numbers</button><span class="ask">Solved: <span class="cnt">${k}</span></span></div>
+  <p class="fb" role="status"></p><div class="sol" hidden></div>`};
+ const check=()=>{let ok=0;$$('.fields label',el).forEach((w,i)=>{const x=c.fields[i],inp=$('input,select',w),v=x.o||x.t?inp.value:parse(inp.value);const g=x.t?NORM[x.t](v)===NORM[x.t](x.a):x.o?(Array.isArray(x.a)?x.a.includes(v):v===x.a):okNum(v,x.a);w.className=g?'good':'bad';$('.mk',w).textContent=g?'✓':'✗';ok+=g});
+  const m=$(':scope>.fb',el),all=ok===c.fields.length;m.className='fb '+(all?'ok':'no');
+  if(all){m.textContent='All correct. Try new numbers.';if(!right&&!c.seen){right=true;store.solved[id+gi]=(store.solved[id+gi]||0)+1;save();$('.cnt',el).textContent=store.solved[id+gi]}}
+  else m.innerHTML=`${ok} of ${c.fields.length} correct. ${c.hint||''}`};
+ el.onclick=e=>{const t=e.target;if(t.dataset.t){gi=+t.dataset.t;draw();$(`[data-t="${gi}"]`,el).focus()}const b=t.dataset.b;if(b==='c')check();if(b==='h'){const m=$(':scope>.fb',el);m.className='fb';m.innerHTML=c.hint}
+  if(b==='s'){c.seen=true;const s=$('.sol',el);s.hidden=false;s.innerHTML='<h4>Full working</h4>'+c.sol}if(b==='n')draw()};
+ el.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')check()};draw();el._gens=gens}
+
+const bars=(rows,max)=>rows.map(([l,segs,t])=>`<div class="hb"><span>${l}</span><span class="tr">${segs.map(([w,c])=>`<i style="width:${Math.max(0,w/max*100)}%;background:${c}"></i>`).join('')}</span><b>${t}</b></div>`).join('');
+const slider=(id,l,min,max,step,val)=>`<label class="row">${l} <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"> <b id="${id}o">${f(val)}</b></label>`;
+const onS=(r,ids,fn)=>{const go=()=>{const v=ids.map(i=>{const x=+$('#'+i,r).value;$('#'+i+'o',r).textContent=f(x);return x});fn(...v)};ids.forEach(i=>$('#'+i,r).oninput=go);go()};
+
+/* ---------- solvers ---------- */
+const NORM={path:s=>(s.toUpperCase().match(/[A-Z]/g)||['?']).join(''),list:s=>(s.replace(/[−–]/g,'-').match(/-?\d+/g)||['?']).join(' '),
+ set:s=>{s=s.trim().toLowerCase();if(!s)return'?';return[...new Set(s.replace('none','').match(/[a-z]/g)||[])].sort().join('')}};
+const inf=x=>x===Infinity?'∞':x===-Infinity?'−∞':f(x);
+const Z={
+ search(g,mode){const h=g.h||{},key=(n,c)=>mode==='g'?h[n]:mode==='u'?c:c+h[n];let open={[g.s]:{g:0,p:[g.s]}},closed=[],best={[g.s]:0},log=[];
+  while(Object.keys(open).length){const n=Object.keys(open).sort((a,b)=>key(a,open[a].g)-key(b,open[b].g)||(a<b?-1:1))[0],c=open[n],kv=key(n,c.g);delete open[n];
+   const snap=()=>Object.keys(open).sort((a,b)=>key(a,open[a].g)-key(b,open[b].g)||(a<b?-1:1)).map(k=>[k,key(k,open[k].g)]);
+   if(n===g.t){log.push({n,kv,kids:[],open:snap(),closed:[...closed],done:1});return{path:c.p,cost:c.g,log}}
+   closed.push(n);const kids=[];Object.keys(g.E[n]||{}).sort().forEach(m=>{const w=g.E[n][m],ng=c.g+w;let st='new';
+    if(mode==='g'){if(open[m]||closed.includes(m))st='skip';else open[m]={g:ng,p:[...c.p,m]}}
+    else if(best[m]!==undefined&&best[m]<=ng)st='worse';else{if(best[m]!==undefined)st='better';best[m]=ng;closed=closed.filter(x=>x!==m);open[m]={g:ng,p:[...c.p,m]}}
+    kids.push({m,w,from:c.g,g:ng,k:key(m,ng),st})});log.push({n,kv,g:c.g,kids,open:snap(),closed:[...closed]})}
+  return{path:null,log}},
+ blind(g,kind){let fr=[[g.s]],seen=[g.s],out=[],log=[];while(fr.length){const p=kind==='bfs'?fr.shift():fr.pop(),n=p[p.length-1];if(out.includes(n))continue;out.push(n);
+   if(n===g.t){log.push({n,fr:fr.map(x=>x[x.length-1]),out:[...out],done:1});return{path:p,log}}
+   let ks=Object.keys(g.E[n]||{}).sort().filter(m=>!out.includes(m)&&(kind==='dfs'||!seen.includes(m)));if(kind==='dfs')ks.reverse();ks.forEach(m=>{seen.push(m);fr.push([...p,m])});
+   log.push({n,fr:kind==='dfs'?fr.map(x=>x[x.length-1]).reverse():fr.map(x=>x[x.length-1]),out:[...out]})}return{path:null,log}},
+ grid(gr,path,ru){let g=0;const got=[],nm=p=>'ABCDEFG'[p[0]]+(p[1]+1);let ex,tot=0;gr.forEach((row,r)=>[...row].forEach((x,c)=>{if(x==='X')ex=[r,c];if('KF'.includes(x))tot++}));const ws=[];
+  path.slice(1).forEach(p=>{const x=gr[p[0]][p[1]],k=nm(p);let d=ru.move,t=[f(ru.move)];if(x==='H'){d+=ru.H;t.push(f(ru.H))}if((x==='K'||x==='F')&&!got.includes(k)){d+=ru[x];t.push('('+f(ru[x])+')');got.push(k)}ws.push([g,t,g+d]);g+=d});
+  const e=path[path.length-1],dist=Math.abs(e[0]-ex[0])+Math.abs(e[1]-ex[1]),adj=[[0,1],[1,0],[0,-1],[-1,0]].filter(([a,b])=>(gr[e[0]+a]||'')[e[1]+b]==='H').length,rem=tot-got.length,h=dist+rem+adj;
+  return{n:nm(e),path:path.map(nm),g,dist,rem,adj,h,f:g+h,ws,ex:nm(ex),x:gr[e[0]][e[1]]}},
+ kids(gr,p){return[[0,1,'Right'],[1,0,'Down'],[0,-1,'Left'],[-1,0,'Up']].map(([a,b,m])=>({p:[p[0]+a,p[1]+b],m})).filter(k=>{const x=(gr[k.p[0]]||'')[k.p[1]];return x&&x!=='#'})},
+ ida(t){let lim=t.v,out=[];for(let i=0;i<12;i++){const vis=[],cut=[];const go=n=>{if(n.v>lim){cut.push(n);return false}vis.push(n.l);if(n.l==='G')return true;return(n.k||[]).some(go)};const ok=go(t);const nx=ok?null:Math.min(...cut.map(c=>c.v));out.push({lim,vis,cut:cut.map(c=>[c.l,c.v]),nx,ok});if(ok)return out;lim=nx}return out},
+ beam(t,k){let cur=[t],out=[];while(cur.length){const pool=cur.flatMap(n=>n.k||[]);if(!pool.length)break;const s=[...pool].sort((a,b)=>a.v-b.v).slice(0,k);out.push({pool,keep:s});cur=s}return out},
+ pairs(q){let n=0;for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++)if(q[i]===q[j]||Math.abs(q[i]-q[j])===j-i)n++;return n},
+ aco(ed,al,be){const o=ed.map(([n,t,d])=>({n,t,d,eta:1/d,w:t**al*(1/d)**be})),s=sum(o.map(x=>x.w));o.forEach(x=>x.p=x.w/s);return{o,s}},
+ evap(tau,rho,edge,add){const o={};Object.keys(tau).forEach(k=>o[k]=(1-rho)*tau[k]+(k===edge?add:0));return o},
+ rou(fs){const s=sum(fs);let c=0;return fs.map(x=>{const a=c;c+=x/s;return{p:x/s,a,b:c}})},
+ spin(w,r){const i=w.findIndex(x=>r<x.b);return i<0?w.length-1:i},
+ mm(n,max){if(!n.k)return n.v;const v=n.k.map(k=>Z.mm(k,!max));return n.val=max?Math.max(...v):Math.min(...v)},
+ ab(root){const ev=[],dead=new Set(),st={};const kill=n=>{dead.add(n.id);(n.k||[]).forEach(kill)};const snap=(t,id)=>{const c={};Object.keys(st).forEach(k=>c[k]={...st[k]});ev.push({t,id,st:c,dead:new Set(dead)})};
+  const go=(n,max,a,b)=>{if(!n.k)return n.v;st[n.id]={a,b,v:null};snap(`Enter ${max?'MAX':'MIN'} node <b>${n.l}</b> with α = ${inf(a)}, β = ${inf(b)}.`,n.id);let v=max?-Infinity:Infinity;
+   for(let i=0;i<n.k.length;i++){const c=n.k[i],r=go(c,!max,a,b);v=max?Math.max(v,r):Math.min(v,r);if(max)a=Math.max(a,v);else b=Math.min(b,v);st[n.id]={a,b,v};const left=n.k.slice(i+1);
+    if(a>=b&&left.length){left.forEach(kill);snap(`<b>${n.l}</b> got ${f(r)}, so ${max?'α':'β'} = ${inf(max?a:b)}. Now α (${inf(a)}) ≥ β (${inf(b)}): <b>prune</b> the rest of ${n.l}. ${max?'A MIN player above already has something at least as small.':'A MAX player above already has something at least as big.'}`,n.id);break}
+    snap(`<b>${n.l}</b> got ${f(r)} from a child. Value of ${n.l} so far = <b>${f(v)}</b>, ${max?'α':'β'} = ${inf(max?a:b)}.${left.length?'':` No children left, so ${n.l} = <b>${f(v)}</b>.`}`,n.id)}
+   return n.abv=v};const v=go(root,true,-Infinity,Infinity);return{v,ev,dead}},
+ nodes:(b,d)=>Array.from({length:d+1},(_,i)=>b**i),
+ ucb:(w,n,N,c)=>w/n+c*Math.sqrt(Math.log(N)/n),
+ mst(D){const n=D.length,inT=[0],e=[];while(inT.length<n){let b=null;inT.forEach(i=>{for(let j=0;j<n;j++)if(!inT.includes(j)&&(!b||D[i][j]<b[2]))b=[i,j,D[i][j]]});e.push(b);inT.push(b[1])}return{e,c:sum(e.map(x=>x[2]))}},
+ puz(s){let m=0,d=0;s.forEach((t,i)=>{if(!t)return;const g=t-1;if(g!==i)m++;d+=Math.abs((g/3|0)-(i/3|0))+Math.abs(g%3-i%3)});return{m,d}}
+};
+/* ---------- drawings ---------- */
+const TX='paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round';
+function graphSvg(g,o={}){const r=28,W=o.w||770,H=o.h||310,pe=new Set((o.path||[]).slice(1).map((x,i)=>o.path[i]+x)),id='m'+Math.random().toString(36).slice(2,7);let L='',T='',N='';
+ Object.keys(g.E).forEach(a=>Object.keys(g.E[a]).forEach(b=>{const[x,y]=g.pos[a],[u,v]=g.pos[b],d=Math.hypot(u-x,v-y),ux=(u-x)/d,uy=(v-y)/d,on=pe.has(a+b);L+=`<path d="M${x+ux*r} ${y+uy*r}L${u-ux*(r+3)} ${v-uy*(r+3)}" stroke="${on?'#1b7a3d':'#6b7885'}" stroke-width="${on?5:2}" fill="none" marker-end="url(#${id})"/>`;const t=.4;T+=`<text x="${x+(u-x)*t}" y="${y+(v-y)*t+5}" text-anchor="middle" font-size="17" font-weight="700" fill="#a84b00" style="${TX}">${g.E[a][b]}</text>`}));
+ Object.keys(g.pos).forEach(n=>{const[x,y]=g.pos[n],c=o.cur===n?'#ffe08a':(o.closed||[]).includes(n)?'#d5dbe1':(o.open||[]).includes(n)?'#cfe3ff':'#fff';N+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#1d2733" stroke-width="2"/><text x="${x}" y="${y+(g.h?-1:6)}" text-anchor="middle" font-size="18" font-weight="700">${n}</text>${g.h?`<text x="${x}" y="${y+16}" text-anchor="middle" font-size="13" fill="#1559b8">h=${g.h[n]}</text>`:''}`});
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph with costs on the arrows"><defs><marker id="${id}" markerWidth="13" markerHeight="13" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 10 10"><path d="M0 0L10 5L0 10z" fill="#46525e"/></marker></defs>${L}${T}${N}</svg>`}
+/* tree node: {l,v,k:[...]}; prep() adds ids, x and depth */
+function prep(root,letters){let id=0,x=0,dm=0;const q=[root],all=[];while(q.length){const n=q.shift();n.id=id++;all.push(n);(n.k||[]).forEach(k=>q.push(k))}if(letters){let c=0;all.forEach(n=>{if(n.k)n.l='ABCDEFGHIJKLMNOPQRS'[c++]})}
+ let lf=0;const go=(n,d)=>{n.d=d;dm=Math.max(dm,d);if(!n.k||!n.k.length){n.x=x++;if(letters)n.l='abcdefghijklmnopqrstuvwxyz'[lf++]}else{n.k.forEach(k=>go(k,d+1));n.x=(n.k[0].x+n.k[n.k.length-1].x)/2}};go(root,0);root.all=all;root.wid=x;root.dep=dm;return root}
+const toTree=a=>Array.isArray(a)?{k:a.map(toTree)}:{v:a};
+function treeSvg(t,o={}){const lm=o.levels?70:20,W=770,gap=(W-lm-24)/t.wid,LH=o.lh||82,H=t.dep*LH+78+(o.foot?18:0),X=n=>lm+gap*(n.x+.5),Y=n=>40+n.d*LH,r=Math.min(21,gap*.46);let L='',N='';
+ t.all.forEach(n=>(n.k||[]).forEach(k=>{const dd=o.dead&&o.dead.has(k.id);L+=`<path d="M${X(n)} ${Y(n)+r*.8}L${X(k)} ${Y(k)-r*.8}" stroke="${dd?'#b3261e':'#6b7885'}" stroke-width="2" ${dd?'stroke-dasharray="5 4"':''}/>`;const e=o.edge&&o.edge(k);if(e)L+=`<text x="${(X(n)+X(k))/2}" y="${(Y(n)+Y(k))/2+5}" text-anchor="middle" font-size="15" font-weight="700" fill="#b3205f" style="${TX}">${e}</text>`}));
+ t.all.forEach(n=>{const dd=o.dead&&o.dead.has(n.id),hl=o.hl&&o.hl.has(n.id),leaf=!n.k,s=o.text?o.text(n):(leaf?f(n.v):n.l),rr=o.wide?Math.min(gap*.48,38):r;const fill=dd?'#fdeceb':hl?'#ffe08a':leaf&&!o.plain?'#fff':'#e6f0fd';
+  N+=`${o.levels&&!leaf&&o.levels[n.d]==='CHANCE'?`<circle cx="${X(n)}" cy="${Y(n)}" r="${r}" fill="#fde9f1" stroke="#b3205f" stroke-width="2"/>`:`<rect x="${X(n)-rr}" y="${Y(n)-r*.86}" width="${2*rr}" height="${r*1.72}" rx="${leaf&&!o.plain?5:r*.86}" fill="${fill}" stroke="${dd?'#b3261e':'#1d2733'}" stroke-width="${hl?3:1.6}"/>`}<text x="${X(n)}" y="${Y(n)+5}" text-anchor="middle" font-size="${gap<48?13.5:16}" font-weight="700" fill="${dd?'#b3261e':'#1d2733'}">${s}</text>`;
+  const u=o.sub&&o.sub(n);if(u)N+=`<text x="${X(n)}" y="${n.k?Y(n)-r-4:Y(n)+r+13}" text-anchor="middle" font-size="13" fill="#46525e" style="${TX}">${u}</text>`});
+ if(o.levels)o.levels.forEach((l,i)=>{if(l&&t.all.some(n=>n.d===i&&n.k))N+=`<text x="2" y="${45+i*LH}" font-size="14" font-weight="700" fill="${l==='MAX'?'#1b7a3d':l==='MIN'?'#b3261e':'#b3205f'}">${l}</text>`});
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tree diagram">${L}${N}</svg>`}
+/* frame player: each frame is an html string */
+function frames(el,arr){let i=0;const d=()=>{el.innerHTML=arr[i]+`<div class="row"><button data-f="-1" ${i?'':'disabled'}>Back</button><button class="pri" data-f="1" ${i<arr.length-1?'':'disabled'}>Next</button><button data-f="0">Start again</button><span class="ask">${i+1} of ${arr.length}</span></div>`};
+ el.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const k=+b.dataset.f;i=k?Math.min(arr.length-1,Math.max(0,i+k)):0;d();const nb=$(`[data-f="${k}"]:not(:disabled)`,el);nb&&nb.focus()};d()}
+const Qn=(h,src)=>`<div class="qbox"><b>Question${src?` <span class="ask">(${src})</span>`:''}</b>${h}</div>`;
+/* ---------- text builders for search ---------- */
+const kidTxt=(k,mode,h)=>{const b=mode==='g'?`${k.m}: h = ${V(h[k.m])}`:mode==='u'?`${k.m}: g = ${R(k.from)} + ${R(k.w)} = <b>${f(k.g)}</b>`:`${k.m}: g = ${R(k.from)} + ${R(k.w)} = ${R(k.g)}, f = ${R(k.g)} + ${V(h[k.m])} = <b>${f(k.k)}</b>`;return b+(k.st==='skip'?' (already seen, skip)':k.st==='worse'?' (not cheaper than before, ignore)':k.st==='better'?' (<b>cheaper than before, replace</b>)':'')};
+const lst=a=>a.length?a.map(([n,k])=>`${n}(${f(k)})`).join(', '):'empty';
+const srchTbl=(s,mode,h)=>tbl(['Step','Take out','Children','OPEN after','CLOSED after'],s.log.map((l,i)=>[i+1,`<b>${l.n}</b>(${f(l.kv)})`,l.done?'<b>Goal taken out. Stop.</b>':l.kids.length?l.kids.map(k=>kidTxt(k,mode,h)).join('<br>'):'none',lst(l.open),l.closed.join(', ')||'empty']));
+const srchFrames=(g,mode,sz)=>{const s=Z.search(g,mode),nm={g:'h',u:'g',a:'f'}[mode],o=sz||{};return[graphSvg(g,{...o,open:[g.s]})+`<p>Start: OPEN = ${g.s}. CLOSED = empty.</p>`,...s.log.map(l=>graphSvg(g,{...o,cur:l.n,open:l.open.map(x=>x[0]),closed:l.closed,path:l.done?s.path:[]})+`<p>${l.done?`Take out <b>${l.n}</b>. It is the goal, so stop. Path: <b>${s.path.join(' → ')}</b>, cost <b>${f(s.cost)}</b>.`:`Smallest ${nm} in OPEN is <b>${l.n}</b> (${f(l.kv)}). Take it out and look at its children.<br>${l.kids.map(k=>kidTxt(k,mode,g.h)).join('<br>')||'No children.'}`}</p><p><b>OPEN:</b> ${lst(l.open)}<br><b>CLOSED:</b> ${l.closed.join(', ')||'empty'}</p>`)]};
+let tick;
+/* ================= 0 START ================= */
+/* ================= 1 AI ================= */
+/* ================= 2 PEAS ================= */
+const PE=[['a delivery drone',[['On-time deliveries','P'],['No collisions','P'],['Buildings, wind, birds','E'],['Customers’ homes','E'],['Propellers','A'],['Parcel release hook','A'],['GPS','S'],['Camera','S']]],['a farm watering robot',[['Healthy crop yield','P'],['Little water wasted','P'],['Field, plants, weather','E'],['Farm workers and animals','E'],['Water valves','A'],['Wheels','A'],['Soil moisture probe','S'],['Rain detector','S']]],['a shopping chatbot',[['Customer satisfaction','P'],['Correct answers','P'],['Website, products, buyers','E'],['Payment system rules','E'],['Text shown on screen','A'],['Placing an order','A'],['Typed messages','S'],['Click history','S']]],['a home security system',[['Few false alarms','P'],['Break-ins detected','P'],['House, family, visitors','E'],['Night and weather','E'],['Siren','A'],['Door lock control','A'],['Motion detector','S'],['Microphone','S']]]];
+const PN={P:'Performance',E:'Environment',A:'Actuators',S:'Sensors'};
+const gPeas=()=>{const[n,it]=pick(PE),x=shuf(it).slice(0,6);return{q:`<p>PEAS for <b>${n}</b>. Which part does each item belong to?</p>`,fields:x.map(([l,a])=>({l,a:PN[a],o:Object.values(PN)})),hint:'Performance = how we score it. Actuators = what it acts with. Sensors = what it senses with.',sol:tbl(['Item','Part'],x.map(([l,a])=>[l,`<b>${PN[a]}</b>`]))}};
+const EN=[['solving a crossword puzzle',['Fully','Single','Deterministic','Sequential','Static','Discrete'],['all clues are visible','you play alone','a letter stays where you put it','each word limits later words','it waits while you think','letters and cells are countable']],['driving a taxi',['Partially','Multi','Stochastic','Sequential','Dynamic','Continuous'],['you cannot see around corners','other drivers act too','people and roads are unpredictable','a turn affects the later route','traffic moves while you think','speed and position are measured']],['playing poker',['Partially','Multi','Stochastic','Sequential','Static','Discrete'],['other hands are hidden','there are opponents','cards are dealt by chance','each bet affects later bets','cards do not change while you think','cards and chips are countable']],['playing chess without a clock',['Fully','Multi','Deterministic','Sequential','Static','Discrete'],['the whole board is visible','there is an opponent','a move has one fixed result','each move affects later moves','the board waits','squares and moves are countable']],['a robot picking faulty parts from a moving belt',['Partially','Single','Stochastic','Episodic','Dynamic','Continuous'],['the camera may miss hidden faults','only the robot acts','grip and part position vary','each part is judged separately','the belt keeps moving','positions and angles are measured']]];
+const EO=[['Observable',['Fully','Partially']],['Agents',['Single','Multi']],['Result of actions',['Deterministic','Stochastic']],['Decisions',['Episodic','Sequential']],['While thinking',['Static','Dynamic']],['Values',['Discrete','Continuous']]];
+const gEnv=()=>{const[n,a,w]=pick(EN);return{q:`<p>Describe the environment of <b>${n}</b>.</p>`,fields:EO.map(([l,o],i)=>({l,a:a[i],o})),hint:'Ask the six questions in the table above, one by one.',sol:tbl(['Dimension','Answer','Because'],EO.map(([l],i)=>[l,`<b>${a[i]}</b>`,w[i]]))}};
+/* ================= 3 SEARCH BASICS ================= */
+const G1={s:'S',t:'G',E:{S:{A:1,B:4},A:{C:3},B:{C:2,G:9},C:{G:4}},h:{S:7,A:6,B:3,C:3,G:0},pos:{S:[60,150],A:[230,60],B:[230,240],C:[450,60],G:[670,150]}};
+const G0={...G1,h:null};
+const EG={s:'S',t:'G',E:{S:{A:1,B:5},A:{B:2,C:3,D:4},B:{D:3,E:3},C:{B:4,F:5},D:{F:6},E:{D:6,G:10},F:{G:5}},h:{S:9,A:8,B:6,C:7,D:4,E:6,F:3,G:0},pos:{S:[50,165],A:[200,80],B:[200,250],C:[370,40],D:[400,165],E:[400,300],F:[570,90],G:[720,180]}};
+const blindFrames=(g,kind)=>{const s=Z.blind(g,kind);return[graphSvg(g,{open:['S']})+'<p>Start with S on the waiting list.</p>',...s.log.map(l=>graphSvg(g,{cur:l.n,open:l.fr,closed:l.out.slice(0,-1),path:l.done?s.path:[]})+`<p>Take out <b>${l.n}</b>.${l.done?` It is the goal. Path: <b>${s.path.join(' → ')}</b>.`:''}</p><p><b>Waiting list:</b> ${[...new Set(l.fr)].join(', ')||'empty'}<br><b>Done:</b> ${l.out.join(', ')}</p>`)]};
+function rgraph(){const pos={S:[50,155],A:[200,60],B:[200,250],C:[400,60],D:[400,250],E:[570,155],G:[725,155]},w=()=>ri(1,9);let g,d,a,b;for(let i=0;i<4000;i++){const E={S:{A:w(),B:w()},A:{C:w()},B:{D:w()},C:{E:w()},D:{E:w()},E:{G:w()}};if(Math.random()<.6)E.A.D=w();if(Math.random()<.6)E.B.C=w();if(Math.random()<.5)E.A.B=w();if(Math.random()<.5)E.C.G=ri(4,14);if(Math.random()<.5)E.D.G=ri(4,14);
+  d={G:0};const cnt={G:1};['E','C','D','B','A','S'].forEach(n=>{d[n]=Math.min(...Object.keys(E[n]).map(m=>E[n][m]+d[m]));cnt[n]=sum(Object.keys(E[n]).filter(m=>E[n][m]+d[m]===d[n]).map(m=>cnt[m]))});if(cnt.S!==1)continue;
+  const h={G:0};'SABCDE'.split('').forEach(n=>h[n]=Math.max(1,Math.floor(d[n]*(.35+Math.random()*.6))));if(Object.keys(E).some(n=>Object.keys(E[n]).some(m=>h[n]>E[n][m]+h[m])))continue;g={s:'S',t:'G',E,h,pos};a=Z.search(g,'a');b=Z.search(g,'g');if(a.path.join()!==b.path.join()||i>1500)break}return g}
+const gUcs=()=>{const g=rgraph(),s=Z.search(g,'u');return{q:`<p>Run <b>uniform cost search</b> from S to G. Break ties alphabetically.</p>${graphSvg({...g,h:null})}`,fields:[{l:'Path (like S A C G):',a:s.path.join(''),t:'path'},{l:'Cost =',a:s.cost}],hint:'Always take out the smallest total cost so far. Stop only when G is taken out.',sol:srchTbl(s,'u')+`<p>Path <b>${s.path.join(' → ')}</b>, cost <b>${s.cost}</b></p>`}};
+/* ================= 4 GREEDY, A* ================= */
+const gInf=mode=>()=>{const g=rgraph(),s=Z.search(g,mode);return{q:`<p>Run <b>${mode==='a'?'A*':'Greedy best-first search'}</b> from S to G. Costs are on the arrows, h is inside each node. Break ties alphabetically.</p>${graphSvg(g)}`,fields:[{l:'Path (like S A C G):',a:s.path.join(''),t:'path'},{l:'Cost of that path =',a:s.cost}],hint:mode==='a'?'f = g + h. Take out the smallest f. If a cheaper g appears for a node, replace it.':'Look only at h. Ignore the arrow costs until the end, when you add up the path.',sol:srchTbl(s,mode,g.h)+`<p>Path <b>${s.path.join(' → ')}</b>, cost <b>${s.cost}</b></p>`}};
+/* ================= 5 GRID ================= */
+const GR=['S.HK','.#.F','FH..','..KX'],RU={move:1,H:10,K:-6,F:-3};
+const IC={S:'start',X:'🚪<small>EXIT</small>','.':'','#':'',H:'🔥<small>fire</small>',K:'🩹<small>med kit</small>',F:'🍎<small>food</small>'};
+const gridH=(gr,o={})=>`<div class="tw"><table class="gt"><tr><th></th>${[...gr[0]].map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>${gr.map((row,r)=>`<tr><th>${'ABCDEFG'[r]}</th>${[...row].map((x,c)=>{const k='ABCDEFG'[r]+(c+1),me=o.me&&o.me[0]===r&&o.me[1]===c,got=(o.got||[]).includes(k);return`<td class="${x==='#'?'blk':x==='H'?'hz':''}${me?' me':''}">${me?'🤖':got?'':IC[x]}</td>`}).join('')}</tr>`).join('')}</table></div>`;
+const ruleTxt=ru=>`<p><b>Path cost:</b> each move ${f(ru.move)}. Entering fire: extra ${sg(ru.H)}. Collecting a med kit: ${f(ru.K)}. Collecting food: ${f(ru.F)}.<br><b>Heuristic:</b> h = Manhattan distance to EXIT + items still left + number of fire cells next to the robot.</p>`;
+const nodeW=x=>{const w=x.ws[x.ws.length-1];return`<b>${x.path.join(' → ')}</b><br>g = ${w?`${R(w[0])} + ${w[1].join(' + ')} = <b>${f(x.g)}</b>`:'<b>0</b>'}<br>h = ${x.dist} (distance) + ${x.rem} (items left) + ${x.adj} (fire next to it) = <b>${f(x.h)}</b><br>f = ${R(x.g)} + ${V(x.h)} = <b>${f(x.f)}</b>`};
+const nodeTbl=xs=>tbl(['Node','g','distance','items left','fire next to it','h','f'],xs.map(x=>[x.path.join('→'),R(x.g),x.dist,x.rem,x.adj,V(x.h),`<b>${f(x.f)}</b>`]));
+function gridTree(gr,back){let s;gr.forEach((row,r)=>{const c=row.indexOf('S');if(c>=0)s=[r,c]});const l1=Z.kids(gr,s).map(k=>[s,k.p]),l2=l1.map(p=>Z.kids(gr,p[1]).filter(k=>back||k.p.join()!==s.join()).map(k=>[...p,k.p]));return{s,l1,l2}}
+const gGrid=()=>{let gr,t,n;const ru={move:1,H:pick([8,10,12,15]),K:pick([-8,-7,-6]),F:pick([-4,-3,-2])};do{const b=shuf([...'##HHHKKFF.........']);const c=[...b.slice(0,18)];gr=[];const R_=4,C_=5;const cells=['S',...c,'X'];for(let r=0;r<R_;r++)gr.push(cells.slice(r*C_,r*C_+C_).join(''));t=gridTree(gr);n=t.l1.length+t.l2.flat().length}while(t.l1.length<2||n<4||n>6||!t.l2.flat().some(p=>gr[p[2][0]][p[2][1]]!=='.'));
+ const all=[...t.l1,...t.l2.flat()].map(p=>Z.grid(gr,p,ru));return{q:`<p>The robot starts at A1. It moves up, down, left or right, and cannot enter black cells. Items are collected automatically. Do not go straight back to the start. Find g and h for every node in levels 1 and 2.</p>${gridH(gr,{me:t.s})}${ruleTxt(ru)}`,
+ fields:all.flatMap(x=>{const l=x.path.slice(1).join('→');return[{l:`g(${l}) =`,a:x.g},{l:`h(${l}) =`,a:x.h}]}),hint:'g continues from the parent’s g. For h, count items left <b>after</b> collecting, and look at the 4 cells touching the robot.',sol:all.map(x=>`<p>${nodeW(x)}</p>`).join('')}};
+/* ================= 6 IDA* ================= */
+const T6=()=>prep({l:'S',v:6,k:[{l:'A',v:6,k:[{l:'C',v:9},{l:'D',v:8}]},{l:'B',v:7,k:[{l:'E',v:10},{l:'G',v:8}]}]});
+const idaSvg=(t,p)=>treeSvg(t,{plain:1,text:n=>n.l,sub:n=>'f='+f(n.v),foot:1,hl:p&&new Set(t.all.filter(n=>p.vis.includes(n.l)).map(n=>n.id)),dead:p&&new Set(t.all.filter(n=>p.cut.some(c=>c[0]===n.l)).map(n=>n.id))});
+const idaTxt=(p,i)=>`<p><b>Pass ${i+1}, limit ${p.lim}.</b> Visited: ${p.vis.join(', ')}. ${p.cut.length?`Cut off because f is above ${p.lim}: ${p.cut.map(c=>`${c[0]}(${c[1]})`).join(', ')}.`:''}<br>${p.ok?'<b>G reached. Stop.</b>':`Goal not found. Next limit = smallest cut-off f = <b>${p.nx}</b>.`}</p>`;
+const gIda=()=>{let t,p;do{const s=ri(4,9),L=shuf([...'ABCDEFHI']).sort();let i=0;const n1=ri(2,3);const kids=[];for(let a=0;a<n1;a++)kids.push({l:L[i++],v:s+ri(0,3)});kids.forEach(k=>k.k=[0,1].map(()=>({l:'x',v:k.v+ri(0,4)})));const lv=kids.flatMap(k=>k.k);const gi=ri(1,lv.length-1);lv.forEach((n,j)=>n.l=j===gi?'G':L[i++]||'J');t=prep({l:'S',v:s,k:kids});p=Z.ida(t)}while(p.length<2||p.length>4);
+ return{q:`<p>Apply <b>IDA*</b>. The f value is written with each node. Visit children from left to right.</p>${idaSvg(t)}`,fields:[{l:'Limit in pass 1 =',a:p[0].lim},{l:'Limit in pass 2 =',a:p[1].lim},{l:'Limit when G is found =',a:p[p.length-1].lim},{l:'Nodes visited in pass 1 (like S A):',a:p[0].vis.join(''),t:'path'}],hint:'The first limit is f(S). Visit a node only if f ≤ limit. The next limit is the smallest f that was cut off.',sol:p.map(idaTxt).join('')}};
+
+/* ================= 7 HEURISTICS ================= */
+const pz=(s,o={})=>`<div class="pz">${s.map((t,i)=>`<button data-i="${i}" class="${t?'':'e'}${o.keep&&t&&!o.keep.includes(t)?' dim':''}" ${o.play&&t?'':'disabled'}>${o.keep&&t&&!o.keep.includes(t)?'★':t||''}</button>`).join('')}</div>`;
+const scr=n=>{let s=[1,2,3,4,5,6,7,8,0],l=-1;for(let k=0;k<n;k++){const e=s.indexOf(0),m=[e-3,e+3,e%3?e-1:-1,e%3<2?e+1:-1].filter(x=>x>=0&&x<9&&x!==l);const j=pick(m);s[e]=s[j];s[j]=0;l=e}return s};
+const tileW=s=>[1,2,3,4,5,6,7,8].map(t=>{const i=s.indexOf(t),g=t-1;return[t,Math.abs((g/3|0)-(i/3|0))+Math.abs(g%3-i%3)]});
+const gPuz=()=>{const s=scr(ri(8,20)),p=Z.puz(s);return{q:`<p>Goal: 1 2 3 / 4 5 6 / 7 8 blank. For this board find both heuristics. Do not count the blank.</p>${pz(s)}`,fields:[{l:'h1 (misplaced) =',a:p.m},{l:'h2 (Manhattan) =',a:p.d}],hint:'h1: count tiles not in their goal cell. h2: for each tile, rows apart + columns apart, then add.',sol:tbl(['Tile',...tileW(s).map(x=>x[0])],[['moves away',...tileW(s).map(x=>x[1])]])+`<p>h1 = tiles with a non-zero number = <b>${p.m}</b><br>h2 = ${tileW(s).map(x=>x[1]).join(' + ')} = <b>${p.d}</b></p>`}};
+const YN=['Yes','No'];
+const gAdm=()=>{let c1,c2,c3,hs,ha,A,C;const want=ri(0,2);do{c1=ri(1,5);c2=ri(1,5);c3=ri(2,11);hs=ri(0,10);ha=ri(0,6);const s=Math.min(c3,c1+c2);A=hs<=s&&ha<=c2;C=hs<=c1+ha&&hs<=c3&&ha<=c2}while(want===0?!(A&&!C):want===1?!C:A);const s=Math.min(c3,c1+c2);
+ return{q:`<p>S → A costs ${R(c1)}, A → G costs ${R(c2)}, S → G costs ${R(c3)}. h(S) = ${V(hs)}, h(A) = ${V(ha)}, h(G) = ${V(0)}.</p>`,fields:[{l:'Real cheapest cost from S =',a:s},{l:'Admissible?',a:A?'Yes':'No',o:YN},{l:'Consistent?',a:C?'Yes':'No',o:YN}],hint:'Admissible: compare each h with the real cheapest cost to G. Consistent: check h(from) ≤ cost + h(to) on every arrow.',
+ sol:`<p>Real cost from S = min(${c3}, ${c1}+${c2}) = <b>${s}</b>. From A = ${c2}.<br>h(S) = ${hs} ${hs<=s?'≤':'&gt;'} ${s}, h(A) = ${ha} ${ha<=c2?'≤':'&gt;'} ${c2}: admissible? <b>${A?'Yes':'No'}</b><br>S→A: ${hs} ${hs<=c1+ha?'≤':'&gt;'} ${c1}+${ha}. S→G: ${hs} ${hs<=c3?'≤':'&gt;'} ${c3}+0. A→G: ${ha} ${ha<=c2?'≤':'&gt;'} ${c2}+0: consistent? <b>${C?'Yes':'No'}</b></p>`}};
+/* ================= 8 LOCAL ================= */
+const qb=(q,o={})=>`<div class="qb" style="grid-template-columns:repeat(${q.length},52px)">${Array.from({length:q.length**2},(_,i)=>{const r=i/q.length|0,c=i%q.length;return`<button data-r="${r}" data-c="${c}" class="${(r+c)%2?'d':''}" ${o.play?'':'disabled'} aria-label="row ${r+1} column ${c+1}">${q[c]===r?'♛':''}</button>`}).join('')}</div>`;
+const BT=()=>prep({l:'S',v:16,k:[{l:'A',v:10,k:[{l:'E',v:9,k:[{l:'M',v:5}]},{l:'F',v:8,k:[{l:'N',v:7}]}]},{l:'B',v:12,k:[{l:'H',v:4,k:[{l:'P',v:6}]}]},{l:'C',v:11,k:[{l:'J',v:13,k:[{l:'G',v:0}]},{l:'K',v:3}]},{l:'D',v:15,k:[{l:'L',v:14}]}]});
+const beamSvg=(t,o={})=>treeSvg(t,{plain:1,text:n=>n.l,sub:n=>'h='+f(n.v),foot:1,...o});
+const gBeam=()=>{const k=2,L='ABCDEFGHIJKLMNOP'.split(''),vs=shuf(Array.from({length:18},(_,i)=>i+1));let i=0,j=0;const n=ri(3,4),ks=Array.from({length:n},()=>({l:L[i++],v:vs[j++]}));ks.forEach(x=>x.k=Array.from({length:ri(1,3)},()=>({l:L[i++],v:vs[j++]})));const t=prep({l:'S',v:20,k:ks}),b=Z.beam(t,k),s=x=>x.map(y=>y.l).sort().join('').toLowerCase();
+ return{q:`<p>Local beam search with <b>k = ${k}</b>. Lower h is better.</p>${beamSvg(t)}`,fields:[{l:'Kept at level 1 (letters):',a:s(b[0].keep),t:'set'},{l:'Kept at level 2 (letters):',a:s(b[1].keep),t:'set'}],hint:'Put the children of all kept nodes in one pool. Keep the k smallest h.',sol:b.map((x,i)=>`<p>Level ${i+1} pool: ${x.pool.map(y=>`${y.l}(${y.v})`).join(', ')}. Keep <b>${x.keep.map(y=>y.l).join(' and ')}</b>.</p>`).join('')}};
+const gQ4=()=>{const q=Array.from({length:4},()=>ri(0,3)),n=Z.pairs(q);return{q:`<p>One queen per column. h = number of pairs of queens attacking each other (same row or diagonal). Find h.</p>${qb(q)}`,fields:[{l:'h =',a:n}],hint:'Check the 6 pairs: columns 1-2, 1-3, 1-4, 2-3, 2-4, 3-4. Diagonal means rows apart = columns apart.',sol:tbl(['Columns','Rows','Attack?'],[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].map(([a,b])=>[`${a+1} and ${b+1}`,`${q[a]+1} and ${q[b]+1}`,q[a]===q[b]?'<b>Yes</b>, same row':Math.abs(q[a]-q[b])===b-a?'<b>Yes</b>, diagonal':'No']))+`<p>h = <b>${n}</b></p>`}};
+const gSa=()=>{const h1=ri(2,9),d=pick([-2,-1,1,1,2,2,3]),T=pick([.5,1,2,4]);const p=d<=0?1:Math.exp(-d/T);return{q:`<p>Simulated annealing, lower h is better. Current h = ${h1}, new h = ${h1+d}, temperature T = ${T}. What is the probability of accepting the move?</p>`,fields:[{l:'P =',a:p}],hint:'If the new state is better, always accept (P = 1). If worse, P = e^(−increase / T).',sol:d<=0?'<p>The new state is better, so accept: P = <b>1</b></p>':`<p>Worse by ${d}. P = e<sup>−${d}/${T}</sup> = e<sup>${f(-d/T)}</sup> = <b>${f(p)}</b></p>`}};
+/* ================= 9 GA ================= */
+const EX=['Maths','Physics','English','Art'];
+const pen=c=>{const o=[];if(c[0]===c[1])o.push(['Maths and Physics on the same day (hard)',50]);if([1,2,3,4].some(d=>c.filter(x=>x===d).length>2))o.push(['More than 2 exams on one day (hard)',30]);if(Math.abs(c[0]-c[1])===1)o.push(['Maths and Physics on consecutive days (soft)',5]);const l=c.filter(x=>x===4).length;if(l)o.push([`${l} exam${l>1?'s':''} on Day 4 (soft, 5 each)`,5*l]);return{o,t:sum(o.map(x=>x[1]))}};
+const fit=c=>1/(1+pen(c).t);
+const chr=(c,cut)=>`<span class="chr">${c.map((x,i)=>`<i class="${cut!==undefined&&i>=cut?'b':''}">${x}</i>`).join('')}</span>`;
+const penT=c=>{const p=pen(c);return`${p.o.map(x=>`${x[0]}: ${x[1]}`).join('<br>')||'No violation'}<br>Total = <b>${p.t}</b>, fitness = 1/(1+${p.t}) = <b>${f(fit(c),4)}</b>`};
+const RUL=`<p><b>Penalties.</b> Maths and Physics on the same day: 50. More than 2 exams on one day: 30. Maths and Physics on consecutive days: 5. Each exam on Day 4: 5.<br><b>Fitness = 1 / (1 + total penalty).</b></p>`;
+const rc=()=>Array.from({length:4},()=>ri(1,4));
+const rouT=(cs,w)=>tbl(['Chromosome','Fitness','Probability','Range on the wheel'],cs.map((c,i)=>[`C${i+1}`,f(fit(c),4),G(f(w[i].p,4)),`${f(w[i].a,4)} to ${f(w[i].b,4)}`]));
+const gRou=()=>{let cs;do{cs=[rc(),rc(),rc(),rc()]}while(new Set(cs.map(c=>pen(c).t)).size<3);const w=Z.rou(cs.map(fit)),r1=ri(5,95)/100,s=Z.spin(w,r1);return{q:`${RUL}<p>A chromosome is [Maths, Physics, English, Art], and each number is the exam day.</p>${tbl(['','Chromosome'],cs.map((c,i)=>[`C${i+1}`,chr(c)]))}<p>Find the penalties, C1’s chance on the roulette wheel, and which chromosome r = ${r1} selects.</p>`,fields:[...cs.map((c,i)=>({l:`Penalty C${i+1} =`,a:pen(c).t})),{l:'P(C1) =',a:w[0].p},{l:`r = ${r1} selects`,a:`C${s+1}`,o:['C1','C2','C3','C4']}],hint:'Fitness = 1/(1+penalty). Probability = fitness ÷ total fitness. Then build the ranges by adding probabilities.',sol:cs.map((c,i)=>`<p><b>C${i+1}</b> ${chr(c)}<br>${penT(c)}</p>`).join('')+`<p>Total fitness = ${f(sum(cs.map(fit)),4)}</p>`+rouT(cs,w)+`<p>${r1} falls in the range of <b>C${s+1}</b>.</p>`}};
+const gCross=()=>{const a=rc(),b=rc(),k=ri(1,3),c1=[...a.slice(0,k),...b.slice(k)],c2=[...b.slice(0,k),...a.slice(k)],g=ri(0,3),v=c1[g]%4+1,m=[...c1];m[g]=v;return{q:`${RUL}<p>Parent 1 = ${chr(a)}, Parent 2 = ${chr(b)}. One-point crossover after gene ${k}. Child 1 starts with Parent 1. Then mutate Child 1: gene ${g+1} becomes ${v}.</p>`,fields:[{l:'Child 1 before mutation:',a:c1.join(' '),t:'list'},{l:'Child 2:',a:c2.join(' '),t:'list'},{l:'Child 1 after mutation:',a:m.join(' '),t:'list'},{l:'Penalty of mutated Child 1 =',a:pen(m).t}],hint:'Type genes with spaces, like 1 3 2 4. Child 1 = start of Parent 1 + end of Parent 2.',sol:`<p>Child 1 = ${chr(c1,k)}<br>Child 2 = ${chr(c2,k)}<br>After mutation: ${chr(m)}</p><p>${penT(m)}</p>`}};
+const gKnap=()=>{const it=shuf(['Tent','Food','Rope','Radio','Lamp']).slice(0,4),w=it.map(()=>ri(2,6)),v=it.map(()=>5*ri(2,10)),cap=Math.max(5,Math.round(sum(w)*.6));let cs;do{cs=Array.from({length:3},()=>it.map(()=>ri(0,1)))}while(cs.some(c=>!sum(c))||new Set(cs.map(c=>c.join(''))).size<3||!cs.some(c=>sum(c.map((x,i)=>x*w[i]))>cap));const F=c=>{const W_=sum(c.map((x,i)=>x*w[i])),V_=sum(c.map((x,i)=>x*v[i]));return{W_,V_,f:W_>cap?V_/2:V_}};
+ return{q:`<p>Choose items for a bag. 1 = take, 0 = leave. Limit <b>${cap} kg</b>. Fitness = total value, but <b>half</b> of it if the bag is too heavy.</p>${tbl(['Item',...it],[['Weight',...w],['Value',...v]])}`,fields:cs.map((c,i)=>({l:`Fitness of [${c.join(' ')}] =`,a:F(c).f})),hint:'Add weights of the items marked 1. If above the limit, halve the total value.',sol:tbl(['Chromosome','Weight','Value','Fitness'],cs.map(c=>{const x=F(c);return[chr(c),`${x.W_} ${x.W_>cap?`&gt; ${cap}, too heavy`:`≤ ${cap}`}`,x.V_,`<b>${f(x.f)}</b>`]}))}};
+/* ================= 10 ACO ================= */
+const acoT=(x,al,be)=>tbl(['Next','τ','distance d','η = 1/d','τ<sup>α</sup> × η<sup>β</sup>','probability'],x.o.map(o=>[o.n,f(o.t),o.d,f(o.eta,4),`${f(o.t)}<sup>${al}</sup> × ${f(o.eta,4)}<sup>${be}</sup> = ${f(o.w,4)}`,`${f(o.w,4)} / ${f(x.s,4)} = <b>${f(o.p,4)}</b>`]));
+const gAco=()=>{const n=ri(2,3),al=pick([1,.5]),be=pick([1,2,.5]);let x;do{x=Z.aco(['P','Q','R'].slice(0,n).map(k=>[k,ri(1,9)/10,ri(2,12)]),al,be)}while(best(Object.fromEntries(x.o.map(o=>[o.n,o.p]))).length>1);const b=best(Object.fromEntries(x.o.map(o=>[o.n,o.p])))[0];return{q:`<p>An ant is at H. α = ${al}, β = ${be}. Find the probability of each next place.</p>${tbl(['Road','Pheromone τ','Distance d'],x.o.map(o=>[`H → ${o.n}`,f(o.t),o.d]))}`,fields:[...x.o.map(o=>({l:`P(${o.n}) =`,a:o.p})),{l:'Most likely next:',a:b,o:x.o.map(o=>o.n)}],hint:'η = 1/d. For each road compute τ^α × η^β. Divide each by the total.',sol:acoT(x,al,be)}};
+const evT=(t0,rho,e,Q,d)=>{const t1=Z.evap(t0,rho,e,Q/d);return{t1,h:tbl(['Road','old τ','(1 − ρ) × τ','added','new τ'],Object.keys(t0).map(k=>[k,f(t0[k],4),`${f(1-rho)} × ${f(t0[k],4)} = ${f((1-rho)*t0[k],4)}`,k===e?`${Q}/${d} = ${f(Q/d,4)}`:'0',`<b>${f(t1[k],4)}</b>`]))}};
+const gEva=()=>{const rho=pick([.1,.2,.3,.5]),Q=pick([10,20,50,100]),t={'H-P':ri(1,9)/10,'H-Q':ri(1,9)/10,'P-Q':ri(1,9)/10},e=pick(Object.keys(t)),d=pick([2,4,5,8,10]),x=evT(t,rho,e,Q,d);return{q:`<p>Evaporation rate ρ = ${rho}, Q = ${Q}. The ant has just used road <b>${e}</b>, which has length ${d}. Update all pheromones. Add Q/d on the used road.</p>${tbl(['Road','τ now'],Object.entries(t))}`,fields:Object.keys(t).map(k=>({l:`New τ(${k}) =`,a:x.t1[k]})),hint:`Every road loses some: multiply by ${f(1-rho)}. Then add ${Q}/${d} only on ${e}.`,sol:x.h}};
+/* ================= 11 NEAT ================= */
+const SPE={A:['Conv 32','Pool'],B:['Conv 64','Conv 64','Pool'],C:['Dense 128']};
+
+/* ================= 12 MINIMAX ================= */
+const rt=(shape,uniq)=>{const v=shuf(Array.from({length:20},(_,i)=>i+1));let i=0;const go=s=>typeof s==='number'?{k:Array.from({length:s},()=>({v:uniq?v[i++]:ri(1,15)}))}:{k:s.map(go)};return prep(go(shape),1)};
+const LV=['MAX','MIN','MAX','MIN','MAX'];
+const mmTxt=t=>t.all.filter(n=>n.k).reverse().map(n=>`${n.l} (${LV[n.d]}) = ${n.d%2?'min':'max'}(${n.k.map(k=>f(k.k?k.val:k.v)).join(', ')}) = <b>${f(n.val)}</b>`);
+const vv=n=>n.k?f(n.val):f(n.v);
+const gMm=sh=>()=>{const t=rt(pick(sh),1);Z.mm(t,true);const inn=t.all.filter(n=>n.k),mv=t.k.find(k=>vv(k)===vv(t));return{q:`<p>MAX moves first. Find the minimax value of every lettered node.</p>${treeSvg(t,{levels:LV})}`,fields:[...inn.map(n=>({l:`${n.l} =`,a:n.val})),{l:'MAX should move to',a:mv.l,o:t.k.map(k=>k.l)}],hint:'Start at the bottom. A MIN node takes the smallest child, a MAX node the largest.',sol:`<p>${mmTxt(t).join('<br>')}</p>${treeSvg(t,{levels:LV,text:vv,sub:n=>n.k?n.l:''})}<p>MAX moves to <b>${mv.l}</b>.</p>`}};
+const gNode=()=>{const b=ri(2,8),d=ri(2,5),x=Z.nodes(b,d);return{q:`<p>A game tree has branching factor <b>${b}</b> and depth <b>${d}</b>. How many nodes are in the complete tree?</p>`,fields:[{l:'Leaves (last level) =',a:x[d]},{l:'Total nodes =',a:sum(x)}],hint:'Level 0 has 1 node, level 1 has b, level 2 has b², and so on. Add all levels.',sol:`<p>1 + ${x.slice(1).join(' + ')} = <b>${sum(x)}</b>. Last level: ${b}<sup>${d}</sup> = <b>${x[d]}</b></p>`}};
+const gEval=()=>{const c=[ri(2,5),ri(1,4),ri(1,3)],v=[ri(1,9),ri(1,9),ri(1,9)],e=c[0]*v[0]+c[1]*v[1]-c[2]*v[2];return{q:`<p>Eval(n) = ${c[0]}T + ${c[1]}F − ${c[2]}D. For one state T = ${v[0]}, F = ${v[1]}, D = ${v[2]}. Find the score.</p>`,fields:[{l:'Eval =',a:e}],hint:'Put in the numbers. The last term is subtracted.',sol:`<p>${c[0]}×${v[0]} + ${c[1]}×${v[1]} − ${c[2]}×${v[2]} = ${c[0]*v[0]} + ${c[1]*v[1]} − ${c[2]*v[2]} = <b>${f(e)}</b></p>`}};
+/* ================= 13 ALPHA-BETA ================= */
+const abF=(t,o={})=>{const x=Z.ab(t);return[treeSvg(t,{levels:LV,text:n=>n.k?n.l:f(n.v),...o})+'<p>Start. Nothing is known: α = −∞, β = ∞. Visit children from left to right.</p>',...x.ev.map(e=>treeSvg(t,{levels:LV,dead:e.dead,hl:new Set([e.id]),text:n=>n.k?(e.st[n.id]&&e.st[n.id].v!==null?f(e.st[n.id].v):'?'):f(n.v),sub:n=>n.k?`${n.l}${e.st[n.id]&&!e.dead.has(n.id)&&(n.id===e.id||t.all.some(q=>q.id===e.id&&anc(t,n,q)))?` α=${inf(e.st[n.id].a)} β=${inf(e.st[n.id].b)}`:''}`:'',...o})+`<p>${e.t}</p>`),`<p><b>Finished.</b> Root value = <b>${f(x.v)}</b>, the same as minimax. Leaves never looked at: <b>${t.all.filter(n=>!n.k&&x.dead.has(n.id)).length}</b> of ${t.wid}.</p>`+treeSvg(t,{levels:LV,dead:x.dead,text:n=>n.k?(x.dead.has(n.id)?'':f(n.abv)):f(n.v),sub:n=>n.k?n.l:''})]};
+const anc=(t,a,b)=>{const has=n=>n.id===b.id||(n.k||[]).some(has);return has(a)};
+const gAb=sh=>()=>{let t,x,p;do{t=rt(pick(sh),1);x=Z.ab(t);p=t.all.filter(n=>!n.k&&x.dead.has(n.id))}while(!p.length&&Math.random()<.85);return{q:`<p>MAX moves first. Use alpha-beta, children from left to right. Each leaf has a small letter below it. Which leaves are pruned?</p>${treeSvg(t,{levels:LV,sub:n=>n.k?'':n.l,foot:1})}`,fields:[{l:'Pruned leaves (like c f, or none):',a:p.map(n=>n.l).join(''),t:'set'},{l:'Root value =',a:x.v}],hint:'Carry α and β down. At a MIN node, stop when its value ≤ α. At a MAX node, stop when its value ≥ β.',sol:`<p>${x.ev.map(e=>e.t).join('<br>')}</p>${treeSvg(t,{levels:LV,dead:x.dead,sub:n=>n.k?'':n.l,foot:1})}<p>Pruned: <b>${p.map(n=>n.l).join(', ')||'none'}</b>. Root = <b>${f(x.v)}</b></p>`}};
+const EXT=[[[4,13],[[5,10],11],16],[[[1,8],9,[6,12]],12],[[10,8,[2,5,7]],[7,4]]];
+/* ================= 14 MCTS + STOCHASTIC ================= */
+const gUcb1=()=>{let n,w,N,u;const c=pick([1,1.4,2]);do{n=[ri(2,12),ri(2,12),ri(1,6)];w=n.map(x=>ri(0,x));N=sum(n);u=n.map((x,i)=>Z.ucb(w[i],x,N,c))}while(new Set(u.map(x=>x.toFixed(2))).size<3);const b='ABC'[u.indexOf(Math.max(...u))];return{q:`<p>The root was visited ${N} times. Use UCB1 with c = <b>${c}</b> to choose the next child.</p>${tbl(['Child','Wins w','Visits n'],n.map((x,i)=>['ABC'[i],w[i],x]))}`,fields:[...u.map((x,i)=>({l:`UCB1(${'ABC'[i]}) =`,a:x})),{l:'Choose',a:b,o:['A','B','C']}],hint:'Win rate w/n plus c × √(ln N / n), where N is the visits of the parent.',sol:`<p>ln ${N} = ${f(Math.log(N))}</p>`+tbl(['Child','w/n','bonus','UCB1'],n.map((x,i)=>['ABC'[i],`${w[i]}/${x} = ${f(w[i]/x)}`,`${c} × √(${f(Math.log(N))}/${x}) = ${f(u[i]-w[i]/x)}`,`<b>${f(u[i])}</b>`]))+`<p>Choose <b>${b}</b>.</p>`}};
+const gExp=()=>{let t,vs;const n=ri(2,3);do{t=prep({k:Array.from({length:n},()=>{const p=pick([.5,.3,.4,.6,.2,.7]);return{k:[p,+(1-p).toFixed(1)].map(q=>({p:q,k:[{v:ri(-5,15)},{v:ri(-5,15)}]}))}})},1);vs=t.k.map(c=>sum(c.k.map(m=>m.p*Math.min(...m.k.map(x=>x.v)))))}while(new Set(vs.map(x=>x.toFixed(2))).size<n);const m=Math.max(...vs),b=t.k[vs.indexOf(m)].l;return{q:`<p>MAX moves, then chance decides, then MIN replies. Probabilities are in pink. Find the value of each chance node.</p>${treeSvg(t,{levels:['MAX','CHANCE','MIN',''],edge:k=>k.p})}`,fields:[...t.k.map((c,i)=>({l:`${c.l} =`,a:vs[i]})),{l:'Root A =',a:m},{l:'Best move:',a:b,o:t.k.map(c=>c.l)}],hint:'First take min at the MIN nodes. A chance node = Σ probability × value. The root takes the max.',sol:`<p>${t.k.map((c,i)=>`${c.l} = ${c.k.map(q=>`${G(q.p)} × min(${q.k.map(x=>x.v).join(', ')})`).join(' + ')} = ${c.k.map(q=>`${G(q.p)} × ${f(Math.min(...q.k.map(x=>x.v)))}`).join(' + ')} = <b>${f(vs[i])}</b>`).join('<br>')}<br>Root = max = <b>${f(m)}</b>, move to <b>${b}</b></p>`}};
+const mctsS=(d,o={})=>treeSvg(prep({l:'root',s:d.r,k:[{l:'A',s:d.A,...(d.D?{k:[{l:'D',s:d.D}]}:{})},{l:'B',s:d.B,...(d.E?{k:[{l:'E',s:d.E}]}:{})},{l:'C',s:d.C}]}),{plain:1,wide:1,text:n=>n.s,sub:n=>n.l,foot:1,hl:o.hl&&{has:id=>false},lh:86});
+/* ================= 15 SHORT ANSWERS ================= */
+const CARDS=[['Is a system that behaves like a human intelligent?','Not necessarily. Acting humanly is only imitation. Acting rationally means choosing actions that best reach the goal, and it also needs to be fair and explainable.'],['One point for and one against the Turing test?','For: it judges behaviour, so we need not define “thinking”. Against: it rewards imitation, so a machine can pass by tricks without understanding.'],['Is generative AI a thinking machine or a pattern tool?','A powerful pattern tool. It predicts likely output from training data, so it can invent facts and lacks real-world judgment. Humans must verify it.'],['How does a model-based agent keep an internal state?','It remembers past percepts and uses knowledge of how the world changes, for example a map with positions, or a table of facts about each object.'],['Difference between tree search and graph search?','Graph search keeps a CLOSED list and does not repeat states. Use it when many paths reach the same state, like a city map.'],['Why is A* optimal with an admissible h?','Before the goal is taken out, some node on the best path is in OPEN with f ≤ the best cost C*. A worse goal has f > C*, so A* takes out the best path’s nodes first.'],['Is A* optimal with any heuristic?','No. If h overestimates, the best path can look too expensive and A* may return a costlier one.'],['What is the danger of zero-cost steps in A*?','A* may follow endless zero-cost steps without increasing g, so it may never finish. Every step should cost at least some small ε > 0.'],['Why use IDA* and not A*?','A* stores all generated nodes. IDA* stores only the current path, so memory is about b × d, but it repeats work.'],['What makes a heuristic better?','Both admissible, and one is always equal or larger: the larger one is closer to the true cost, so A* expands fewer nodes.'],['Why is a pattern database heuristic admissible?','It is the exact cost of solving only part of the problem. The full problem needs at least that much.'],['Three ways hill climbing gets stuck?','Local maximum, plateau and ridge. Fix with random restarts, sideways moves or simulated annealing.'],['When does hill climbing with random restarts find the best state?','When it can restart as many times as needed and each run has some non-zero chance of success. Then it succeeds eventually.'],['Can a genetic algorithm reach the best answer without mutation?','Only if all needed gene values already exist in the population. Mutation creates missing values and keeps diversity.'],['Roles of α, β and ρ in ACO?','α: importance of pheromone. β: importance of short distance. ρ: how fast pheromone fades, so old bad paths are forgotten.'],['NEAT, DeepNEAT and CoDeepNEAT in one line each?','NEAT evolves neurons and connections. DeepNEAT evolves whole layers. CoDeepNEAT evolves blueprints and reusable modules together.'],['Does alpha-beta change the minimax answer?','No. It only skips branches that cannot affect the root. The root value and best move are the same.'],['Why does move ordering matter in alpha-beta?','A good first move makes α high early, so later branches are cut sooner. Best case about b^(m/2) nodes instead of b^m.'],['Forward or backward search?','Search from the side with fewer choices. To check if two people share an ancestor, go up from both people: each has only 2 parents. To identify a plant, go forward from what you observe.']];
+/* ================= 16 MOCK ================= */
+const MG={s:'S',t:'G',E:{S:{A:2,B:3},A:{C:5,D:4},B:{D:2,E:6},C:{G:3},D:{E:2,G:7},E:{G:2}},h:{S:7,A:6,B:5,C:3,D:3,E:2,G:0},pos:{S:[50,155],A:[200,50],B:[200,260],C:[400,50],D:[400,155],E:[560,260],G:[720,155]}};
+const MR=['S.HK.','.F#..','H..#F','.K..X'],MU={move:1,H:12,K:-8,F:-4};
+const mockQ=()=>{const s=Z.search(MG,'a'),g=Z.search(MG,'g'),t=gridTree(MR),n0=Z.grid(MR,[t.s],MU),xs=[...t.l1,...t.l2.flat()].map(p=>Z.grid(MR,p,MU)),ab=prep(toTree([[7,9,6],[4,8,5],[6,2,11]]),1);Z.mm(ab,true);const ax=Z.ab(ab),cs=[[2,2,1,3],[1,3,1,2],[1,2,3,3],[3,1,4,4]],w=Z.rou(cs.map(fit)),i1=Z.spin(w,.3),i2=Z.spin(w,.95),a=cs[i1],b=cs[i2],c1=[...a.slice(0,2),...b.slice(2)],c2=[...b.slice(0,2),...a.slice(2)];
+ return[
+ {t:'Question 1: AI ideas',m:3,i:'<p>A bank uses an AI voice agent that sounds exactly like a friendly officer. It approves or rejects loans during the call. The manager says, “Customers cannot tell it is a machine, so it is intelligent.”</p>',L:[1],p:[['Analyse this using acting humanly and acting rationally. Give two risks.',3,'<p><b>Acting humanly:</b> it sounds like an officer, so it passes a Turing-type test. <b>Acting rationally:</b> the goal is correct and fair loan decisions, and sounding human does not show that. So human-like behaviour is not enough.</p><p><b>Risk 1, bias:</b> old loan data may be unfair to some areas or groups, and the agent repeats it. <b>Risk 2, no explanation:</b> a rejected customer cannot see why. (Also accepted: privacy of voice and money data, over-trust.)</p>','0.5 humanly, 0.5 rationally and verdict, 1 for each risk']]},
+ {t:'Question 2: PEAS',m:3,i:'<p>A robot assistant works in a busy library. It finds books, brings them to readers, answers questions, and returns books to shelves.</p>',L:[2],p:[['(a) Give the PEAS description.',1.5,'<p><b>P:</b> correct book, fast delivery, no collisions, quiet, satisfied readers. <b>E:</b> shelves, aisles, readers, staff, other robots, books. <b>A:</b> wheels, arm, speaker, screen. <b>S:</b> camera, barcode or RFID scanner, microphone, distance sensor.</p>','about 0.4 for each part'],['(b) Give the dimensions of the environment with reasons.',1.5,tbl(['Dimension','Reason'],[['Partially observable','cannot see behind shelves or books taken by readers'],['Multi-agent','readers and staff move too'],['Stochastic','people move unpredictably, books may be missing'],['Sequential','its position now decides the next trip'],['Dynamic','people move while it plans'],['Continuous','position and speed are measured values']]),'0.25 each']]},
+ {t:'Question 3: Graph search',m:4,i:`<p>Start S, goal G. Break ties alphabetically.</p>${graphSvg(MG)}`,L:[4],p:[['(a) Apply A* and show all steps.',2.5,srchTbl(s,'a',MG.h)+`<p>Path <b>${s.path.join(' → ')}</b>, cost <b>${s.cost}</b></p>`,'2 steps, 0.5 path and cost. Only the final answer: 0'],['(b) “Greedy search would give the same path here, so Greedy is always as good as A*.” Critique.',1.5,`<p>Greedy ignores g. Here it gives ${g.path.join(' → ')} with cost ${g.cost}, against ${s.cost} for A*. ${g.cost===s.cost?'Even if they agree here, one example proves nothing.':'So the claim is false, even on this graph.'} Greedy is not optimal, because it does not count the cost already paid.</p>`,'0.5 verdict, 1 reason or example']]},
+ {t:'Question 4: Grid',m:4,i:`<p>The robot is at A1 and must reach EXIT. It moves up, down, left, right. Items are collected automatically.</p>${gridH(MR,{me:t.s})}${ruleTxt(MU)}`,L:[5],p:[['(a) Draw the search tree for two levels. Do not go back to A1.',2,treeSvg(prep({l:'A1',k:t.l1.map((p,i)=>({l:Z.grid(MR,p,MU).n,k:t.l2[i].map(q=>({l:Z.grid(MR,q,MU).n}))}))}),{plain:1,text:n=>n.l}),'1 for level 1, 1 for level 2'],['(b) Find g and h for every generated node.',2,nodeTbl([n0,...xs])+xs.map(x=>`<p>${nodeW(x)}</p>`).join(''),'about 0.4 for each node']]},
+ {t:'Question 5: CoDeepNEAT',m:3,i:'',L:[11],p:[['A CoDeepNEAT run builds a network for detecting plant disease. After 30 generations all blueprints use the same module species and accuracy is stuck at 71%. Explain the likely cause and suggest two changes. Fewer than 70 words.',3,'<p>“All blueprint nodes reuse one module species, so diversity is lost and new designs are not explored. The networks have similar feature extractors, so accuracy stays at 71%. (1) Raise the mutation rate and protect several module species, so new modules appear. (2) Use a larger population and train each network longer, so fitness is reliable and better leaf-image modules are found.”</p>','1 cause, 1 for each change']]},
+ {t:'Question 6: Heuristic design',m:5,i:'<p>A robot must clean every dirty room in a building and return to its charger. It has a small battery, so it may have to recharge in between.</p>',L:[7],p:[['(a) Give an admissible heuristic by relaxing two rules, and define it.',3,'<p>Relax 1: battery is unlimited, so no recharge trips. Relax 2: visiting in one continuous path is not needed, only connection. State s = (position v, set U of dirty rooms, battery).<br><b>h(s) = MST( {v} ∪ U ∪ {charger} )</b>, using shortest-path distances. If U is empty, h = distance from v to the charger.</p>','1 for the relaxations, 2 for the definition'],['(b) Prove admissibility in two sentences.',2,'<p>Any real plan starts at v, reaches every room in U and ends at the charger, so the corridors it uses connect all these places. The MST is the cheapest way to connect them and recharging only adds cost, so h(s) ≤ h*(s).</p>','1 for each sentence']]},
+ {t:'Question 7: Genetic algorithm',m:4,i:`<p>Exam days for [Maths, Physics, English, Art], days 1 to 4.</p>${RUL}${tbl(['','Chromosome'],cs.map((c,i)=>[`C${i+1}`,chr(c)]))}`,L:[9],p:[['(a) Find the fitness of each and build the roulette wheel.',2,cs.map((c,i)=>`<p><b>C${i+1}</b>: ${penT(c)}</p>`).join('')+rouT(cs,w),'1 fitness, 1 wheel'],['(b) Random numbers are 0.30 and 0.95. Select parents, do one-point crossover after gene 2, and give the children’s fitness.',2,`<p>0.30 selects <b>C${i1+1}</b>, 0.95 selects <b>C${i2+1}</b>.<br>Child 1 = ${chr(c1,2)}: ${penT(c1)}<br>Child 2 = ${chr(c2,2)}: ${penT(c2)}<br>Better child: <b>${pen(c1).t===pen(c2).t?'equal':pen(c1).t<pen(c2).t?'Child 1':'Child 2'}</b></p>`,'0.5 parents, 1 crossover, 0.5 fitness']]},
+ {t:'Question 8: Games',m:4,i:treeSvg(ab,{levels:LV}),L:[12,13],p:[['(a) Find the minimax value of each node.',1.5,`<p>${mmTxt(ab).join('<br>')}</p>`,'1 root, 0.5 others'],['(b) Apply alpha-beta from left to right. Which leaves are pruned?',2.5,`<p>${ax.ev.map(e=>e.t).join('<br>')}</p>${treeSvg(ab,{levels:LV,dead:ax.dead})}`,'1 root, 1.5 others']]}]};
+/* ================= 17 SHEET ================= */
+/* ACI: five questions */
+const WG=['S.HK.','.#.FH','K.#..','.HF#X','#..H.'],WU={move:1,H:10,K:-7,F:-4};
+const IW={S:'start',X:'🚪<small>EXIT</small>','.':'','#':'',H:'🔥<small>heat</small>',K:'🧯<small>extinguisher</small>',F:'🩹<small>first aid</small>'};
+const wgrid=`<div class="tw"><table class="gt"><tr><th></th>${[1,2,3,4,5].map(i=>`<th>${i}</th>`).join('')}</tr>${WG.map((row,r)=>`<tr><th>${'ABCDE'[r]}</th>${[...row].map(x=>`<td class="${x==='#'?'blk':x==='H'?'hz':x==='S'?'me':''}">${x==='S'?'🤖<small>S1</small>':IW[x]}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const wk=p=>Z.grid(WG,p,WU);
+const CS=[[1,1,2,3],[1,2,1,1],[1,3,2,4],[2,4,1,1]];
+const GT=()=>{const t=prep(toTree([[5,11,8],[3,9,7],[12,6,2]]),1);Z.mm(t,true);return t};
+const EXAMNAME='ACI',PAGES=[
+{t:'AI ideas, PEAS and environment',m:6,often:'Questions 1 and 2 in all four June 2026 papers, 3 marks each',
+q:()=>`<p><b>(a)</b> A hotel uses an AI receptionist. It talks like a person and decides which guests get a room. The manager says, “Guests think it is human, so it is intelligent.” Analyse this using acting humanly and acting rationally. Give two risks. [3]</p><p><b>(b)</b> A robot helps passengers in a busy airport. It guides them to gates, carries bags and avoids people. Give its PEAS description. [1.5]<br><b>(c)</b> Describe its task environment, with a reason of at most 30 words for each dimension. [1.5]</p>`,
+w:[['Agent','anything that senses and acts: a robot, a chatbot'],['Acting humanly','behaving so that people think it is human (the Turing test)'],['Acting rationally','choosing the action that best reaches the goal'],['PEAS','Performance, Environment, Actuators, Sensors'],['Actuators','what it acts with: wheels, arm, speaker'],['Sensors','what it senses with: camera, microphone']],
+s:()=>[
+['(a) Use this four-line recipe for any story',`<ol><li><b>Humanly:</b> it behaves like a human because … (word from the story).</li><li><b>Rationally:</b> the real goal is …, and sounding human does not prove that.</li><li><b>Verdict:</b> so human-like behaviour is not enough.</li><li><b>Two risks</b>, each with a reason. In one June 2026 key the risks were 2 of the 3 marks.</li></ol>`],
+['(a) Risks that fit almost any story',`${tbl(['Risk','Reason to write'],[['Bias','It learns from old data, so it repeats old unfair choices'],['No explanation','People cannot see why it decided, so mistakes are hard to correct'],['Privacy','It stores faces, voices or personal data'],['Too much trust','Staff may stop checking its decisions']])}`],
+['(b) Fill four rows',`<p>Ask: how do we score it, where does it work, what does it act with, what does it sense with?</p>${tbl(['Part','Airport robot'],[['<b>P</b>erformance','correct gate, on time, no collisions, safe bags, happy passengers'],['<b>E</b>nvironment','terminal, gates, passengers, staff, bags, trolleys, lifts'],['<b>A</b>ctuators','wheels, arm or bag tray, speaker, screen, lights'],['<b>S</b>ensors','cameras, distance sensors, microphone, ticket scanner, indoor location']])}<p>“Safety” is Performance. “Camera” is a Sensor.</p>`],
+['(c) Six answers that fit most robots among people',`${tbl(['Dimension','Answer','Reason'],[['Observable','Partially','It cannot see around corners or behind crowds'],['Agents','Multi-agent','Passengers and staff also move and decide'],['Results','Stochastic (uncertain)','People move in unexpected ways'],['Decisions','Sequential','Where it goes now affects later trips and battery'],['World','Dynamic','The crowd moves while the robot is thinking'],['Values','Continuous','Position, speed and time are measured values']])}<p>The marks are for the <b>reason</b>, so use words from the story.</p>`]],
+a:()=>`<p>(a) “The receptionist talks like a person, so it <b>acts humanly</b>. But <b>acting rationally</b> means reaching the real goal, which is fair and correct room decisions, and sounding human does not show that. So human-like behaviour is not enough to call it intelligent. <b>Risk 1, bias:</b> if past bookings were unfair to some guests, it repeats that. <b>Risk 2, no explanation:</b> a refused guest cannot see why, so mistakes are hard to correct.”</p><p>(b) and (c) Draw the two tables above, changing the words to fit the story.</p>`,
+v:[['“Provide the problem formulation”','Five lines: initial state, actions, transition model (what each action changes), goal test, path cost.'],['“Rule-based AI or modern AI?”','“Rule-based AI follows rules written by people and is easy to trace. Modern AI learns patterns from data, so it is flexible but can be confidently wrong.”'],['“Why is AI not only computer science?”','“It also uses mathematics, economics, psychology, control theory and ethics.”'],['A crossword or chess without a clock','Fully observable, deterministic, static, discrete. Do not use the robot answers.']],
+g:()=>[{n:'Sort PEAS items',g:gPeas},{n:'Six dimensions',g:gEnv}]},
+
+{t:'A* and Greedy search on a graph',m:4,often:'A graph search came in all four June 2026 papers. Three of the four used this exact graph',
+q:()=>`<p>S is the start, G is the goal. Costs are on the arrows. The estimate h is inside each node. Break ties alphabetically.</p>${graphSvg(EG,{h:335})}<p><b>(a)</b> Apply A* and show all steps. (Other version: apply Greedy best-first search.) [2 to 2.5]<br><b>(b)</b> “Greedy search is always smart because it picks the node closest to the goal.” Prove or disprove. [1.5 to 2]</p>`,
+w:[['g','cost already paid from the start'],['h (heuristic)','estimate of the cost still left'],['f','g + h'],['OPEN','places seen but not yet used. A waiting list'],['CLOSED','places already used'],['Greedy','take the smallest h'],['A*','take the smallest f = g + h']],
+s:()=>{const a=Z.search(EG,'a'),g=Z.search(EG,'g');return[
+['The loop, the same every time',`<ol><li>Take the node with the smallest <b>f</b> out of OPEN.</li><li>If it is G, stop.</li><li>Otherwise follow each arrow leaving it. New g = its g + arrow cost. f = g + h.</li><li>If a node was already seen, keep only the cheaper g.</li></ol>`],
+['(a) First two rounds slowly',`<p><b>Round 1:</b> take S. Arrows go to A (cost 1) and B (cost 5).<br>A: g = 1, f = 1 + 8 = <b>9</b>. B: g = 5, f = 5 + 6 = <b>11</b>.</p><p><b>Round 2:</b> A has the smallest f, so take A. Its arrows go to B, C and D.<br>B: g = 1 + 2 = 3, which is cheaper than 5, so <b>replace</b>: f = 3 + 6 = 9.<br>C: g = 1 + 3 = 4, f = 4 + 7 = 11. D: g = 1 + 4 = 5, f = 5 + 4 = 9.</p>`],
+['(a) The full table',srchTbl(a,'a',EG.h)+`<p>Path <b>S → A → C → F → G</b>, cost 1 + 3 + 5 + 5 = <b>14</b>.</p>${graphSvg(EG,{h:335,path:a.path})}`],
+['(a) If the paper says Greedy instead',`<p>Look only at h. Ignore arrow costs until the end.</p>${srchTbl(g,'g',EG.h)}<p>Path <b>S → B → D → F → G</b>, cost 5 + 3 + 6 + 5 = <b>19</b>. That is worse than 14.</p>`],
+['(b) Answer the claim',`<p>Say true or false first. Then the reason. Then an example with numbers. The graph above is already your example: Greedy paid 19, A* paid 14.</p>`]]},
+a:()=>`<p>(a) f(n) = g(n) + h(n). Draw the table: Step, Node taken out, Children with g and f, OPEN, CLOSED. Then: “Path S → A → C → F → G, cost 14.” <b>A final answer without steps gets 0.</b></p><p>(b) “False. Greedy uses only h(n) and ignores g(n), the cost already paid. So it may choose a node that looks close but is expensive to reach. In this graph Greedy gives S → B → D → F → G with cost 19, while the best path costs 14. So Greedy is not always optimal.”</p>`,
+v:[['“A* always gives the best path, with any heuristic.”','“False. h must be admissible: it must never overestimate the real cost left. If it overestimates, A* may ignore the best path. For graph search h should also be consistent: h(n) ≤ c(n, n′) + h(n′).”'],['“Iterative deepening is useless because it repeats DFS.”','“False. The repeated upper levels are small compared with the deepest level. It uses little memory like DFS, and finds the shallowest goal like BFS.”'],['When do I stop?','When G is <b>taken out</b> of OPEN, not when you first see it.']],
+g:()=>[{n:'A*',g:gInf('a')},{n:'Greedy',g:gInf('g')}]},
+
+{t:'Grid robot: search tree, g and h',m:4,often:'In all four June 2026 papers and all three 2025 papers',
+q:()=>`<p>A fire-response robot starts at A1 (S1) and must reach EXIT at D5. It moves up, down, left or right. It cannot enter black cells. It collects items automatically.</p>${wgrid}<p><b>Path cost:</b> normal move +1. Heat zone: additional +10. Fire extinguisher: −7. First-aid kit: −4.<br><b>Heuristic:</b> h = Manhattan distance to EXIT + items remaining + heat zones next to the robot.</p><p><b>(a)</b> Draw the search tree for exactly two levels. [2]<br><b>(b)</b> Find g(n) and h(n) for all generated nodes. [2]</p>`,
+w:[['Search tree','start on top, every possible next cell below it'],['Level','number of moves from the start'],['Manhattan distance','rows apart + columns apart, ignoring walls'],['g','cost paid on this path so far'],['h','the estimate, using the formula in the question'],['Next to','up, down, left or right. Not diagonal']],
+s:()=>{const n0=wk([[0,0]]),a2=wk([[0,0],[0,1]]),b1=wk([[0,0],[1,0]]),a3=wk([[0,0],[0,1],[0,2]]),c1=wk([[0,0],[1,0],[2,0]]);const L=x=>nodeW(x).replace(/fire next to it/g,'heat next to it');return[
+['(a) Try all four moves from each cell',`<p>From A1: up and left leave the grid. Right is A2, free. Down is B1, free. That is level 1.</p><p>From A2: right is A3, a heat zone. It is costly but <b>allowed</b>. Down is B2, blocked.<br>From B1: down is C1, a fire extinguisher. Right is B2, blocked.</p><p>Write: “I do not go back to a visited cell.”</p>${treeSvg(prep({l:'A1',k:[{l:'A2',k:[{l:'A3'}]},{l:'B1',k:[{l:'C1'}]}]}),{plain:1,text:n=>n.l})}`],
+['(b) Prepare: count the items',`<p>Extinguishers: A4, C1. First-aid kits: B4, D3. Total <b>4 items</b>. EXIT is D5.</p><p>Distance from A1 to D5: rows A to D = 3, columns 1 to 5 = 4, so 7.</p><p>${L(n0)}</p>`],
+['(b) Level 1',`<p>${L(a2)}<br>(A3 is a heat zone and touches A2, so 1.)</p><p>${L(b1)}</p>`],
+['(b) Level 2',`<p>${L(a3)}<br>(A heat zone costs the normal 1 <b>plus</b> the extra 10.)</p><p>${L(c1)}<br>(The extinguisher is collected, so only 3 items are left. The cost goes down by 7.)</p>`],
+['(b) Finish with one table',nodeTbl([n0,a2,b1,a3,c1]).replace(/fire next to it/g,'heat next to it')]]},
+a:()=>`<p>(a) Draw the tree above with “Level 0, Level 1, Level 2” on the left. Add one line for each invalid move (outside or blocked).</p><p>(b) g(A2) = 1, h = 6 + 4 + 1 = <b>11</b><br>g(B1) = 1, h = 6 + 4 + 0 = <b>10</b><br>g(A3) = 1 + 1 + 10 = <b>12</b>, h = 5 + 4 + 0 = <b>9</b><br>g(C1) = 1 + 1 − 7 = <b>−5</b>, h = 5 + 3 + 0 = <b>8</b></p>`,
+v:[['No cost given for a normal move','Then a normal move costs 0. Entering a trap costs just its number, for example +15.'],['“2 × remaining items” in h','Double the item count. Always copy the formula from the question.'],['Some keys also draw the move back to the start','Either is fine if you state your assumption. If you draw it, items already taken on that path stay taken.'],['“Apply A* or IDA* to the tree”','f = g + h. A*: always take the smallest f next. IDA*: the first limit is f(start). Cut nodes above the limit. Next limit = smallest f that was cut.']],
+g:()=>[{n:'New grid',g:gGrid}]},
+
+{t:'Genetic algorithm: one full iteration',m:4,often:'In both June 2026 regular papers (4 to 4.5 marks) and all three 2025 papers (6 to 7 marks)',
+q:()=>`<p>A college must place four exams (Maths, Physics, English, Art) on days 1 to 4. A chromosome is a list of days. For example [1, 3, 2, 4] means Maths on Day 1, Physics on Day 3, English on Day 2, Art on Day 4.</p>${RUL}<p>Show the first iteration of a genetic algorithm. Use 2 parents and 2 children, roulette wheel selection and one-point crossover. Show all steps. [4]</p>`,
+w:[['Chromosome','one complete solution, written as a list'],['Gene','one item of the list'],['Fitness','the score of a solution. Higher is better'],['Penalty','points for breaking a rule. Big for hard rules, small for wishes'],['Roulette wheel','a better solution gets a bigger chance to be a parent'],['Crossover','swap the ends of two parents'],['Mutation','change one gene at random']],
+s:()=>{const w=Z.rou(CS.map(fit)),a=CS[2],b=CS[3],c1=[...a.slice(0,2),...b.slice(2)],c2=[...b.slice(0,2),...a.slice(2)],m=[...c1];m[2]=2;return[
+['You invent the numbers',`<p>In the exam you choose the starting solutions and the random numbers yourself. Any sensible choice is accepted. Keep them easy.</p>`],
+['Population: four random chromosomes',CS.map((c,i)=>`C${i+1} = ${chr(c)}`).join('<br>')],
+['Fitness: penalty and fitness of each',CS.map((c,i)=>`<p><b>C${i+1}</b> ${chr(c)}<br>${penT(c)}</p>`).join('')],
+['Selection: roulette wheel',`<p>Add all fitness values: 0.0196 + 0.0278 + 0.1667 + 0.1667 = ${f(sum(CS.map(fit)),4)}. Chance = fitness ÷ total. Each range starts where the last one ended.</p>${rouT(CS,w)}<p>Assume random numbers 0.40 and 0.80. 0.40 falls in C3’s range and 0.80 in C4’s. <b>Parents: C3 and C4.</b></p>`],
+['Crossover after gene 2',`<p>Parent 1 = ${chr(a)} &nbsp; Parent 2 = ${chr(b)}</p><p>Child 1 = first half of Parent 1 + second half of Parent 2 = ${chr(c1,2)}<br>Child 2 = first half of Parent 2 + second half of Parent 1 = ${chr(c2,2)}</p><p><b>Child 1:</b> ${penT(c1)}</p><p><b>Child 2:</b> ${penT(c2)}</p>`],
+['Mutation and result',`<p>Change gene 3 (English) of Child 1 from 1 to 2: ${chr(m)}<br>${penT(m)}</p><p>No rule is broken, so this is the best timetable. Keep it for the next generation.</p>`]]},
+a:()=>`<p><b>Works for any story. Change the names:</b></p><ol><li><b>Representation:</b> “Chromosome = one complete solution, gene = one item.”</li><li><b>Assumptions:</b> a small penalty table. Hard rule +50, soft rule +5. Fitness = 1/(1 + penalty).</li><li><b>Population:</b> four chromosomes with penalty and fitness.</li><li><b>Selection:</b> total fitness, probability, ranges, two random numbers, two parents.</li><li><b>Crossover:</b> say the cut point, write both children.</li><li><b>Mutation:</b> change one gene of one child.</li><li><b>Result:</b> fitness of the children and which one is best.</li></ol>`,
+v:[['An equation, like 2a + b − c = 10','Chromosome [a, b, c]. Error = |left side − 10|. Fitness = 1/(1 + error).'],['Items in a bag with a weight limit','Chromosome of 0s and 1s. Fitness = total value. If too heavy, use the penalty the question gives, for example half the value.'],['The question already gives a “higher is better” score','Use it directly as fitness. No 1/(1 + …).'],['“Can it work without mutation?”','“Not always. Crossover only mixes existing genes. If a needed value is in no parent, only mutation can create it.”']],
+g:()=>[{n:'Fitness and wheel',g:gRou},{n:'Crossover and mutation',g:gCross},{n:'Bag with a limit',g:gKnap}]},
+
+{t:'Minimax and alpha-beta',m:4,often:'A game question came in all four June 2026 papers, 4 to 5 marks',
+q:()=>`<p>MAX moves first, then MIN. The numbers at the bottom are the final scores for MAX.</p>${treeSvg(GT(),{levels:LV})}<p><b>(a)</b> Find the minimax value of every node and the best move. [1.5]<br><b>(b)</b> Apply alpha-beta pruning from left to right. Which leaves are pruned? [2.5]</p>`,
+w:[['MAX','us. Wants the largest number'],['MIN','the opponent. Wants the smallest number'],['Leaf','a number at the bottom'],['α (alpha)','the best score MAX is already sure of. Starts at −∞'],['β (beta)','the best score MIN is already sure of. Starts at +∞'],['Prune','skip branches that cannot change the answer']],
+s:()=>{const t=GT(),x=Z.ab(t);return[
+['(a) Fill from the bottom up',`<p>B, C and D are MIN nodes, so take the <b>smallest</b> number. A is a MAX node, so take the <b>largest</b>.</p><p>B = min(5, 11, 8) = <b>5</b><br>C = min(3, 9, 7) = <b>3</b><br>D = min(12, 6, 2) = <b>2</b><br>A = max(5, 3, 2) = <b>5</b>. MAX should move to <b>B</b>.</p>${treeSvg(t,{levels:LV,text:vv,sub:n=>n.k?n.l:''})}`],
+['(b) The idea of pruning',`<p>After B, MAX is sure of 5. At C the first leaf is 3. MIN can already hold C down to 3 or less. MAX would never choose C, so the other leaves of C do not matter.</p><div class="fx">Prune the rest of a node when α ≥ β</div><p>α changes only at MAX nodes. β changes only at MIN nodes. Both are passed down.</p>`],
+['(b) Step by step',`${tbl(['Node','Leaf seen','α','β','What happens'],[['B (MIN)','5','−∞','5','β = 5'],['B','11, 8','−∞','5','not smaller, so B = 5'],['A (MAX)','','<b>5</b>','∞','α = 5, passed to C and D'],['C (MIN)','3','5','3','α 5 ≥ β 3: <b>prune 9 and 7</b>'],['D (MIN)','12','5','12','5 &lt; 12, continue'],['D','6','5','6','5 &lt; 6, continue'],['D','2','5','2','last leaf, so D = 2'],['A (MAX)','','5','∞','A = 5, move to B']])}${treeSvg(t,{levels:LV,dead:x.dead,text:n=>n.k?f(n.abv):f(n.v),sub:n=>n.k?n.l:''})}<p>Pruned leaves: <b>9 and 7</b>. The answer at the top is still 5.</p>`]]},
+a:()=>`<p>(a) B = min(5, 11, 8) = 5, C = min(3, 9, 7) = 3, D = min(12, 6, 2) = 2. A = max(5, 3, 2) = <b>5</b>. Best move: <b>B</b>.</p><p>(b) Next to each node write α and β, crossing out old values. After B, α = 5 at the root. At C the first leaf gives β = 3, and α ≥ β, so prune <b>9 and 7</b>. At D nothing is pruned, because β stays above 5 until the last leaf. The root value is still 5.</p>`,
+v:[['“Fill nine leaves so that nothing is pruned”','Use 1, 1, 1, 2, 2, 2, 3, 3, 3. Each MIN node is better than the last, so MAX must look at everything.'],['“Fill them for maximum pruning”','Use 9, 8, 7, 6, 5, 4, 3, 2, 1. It prunes 4 leaves. (The official key says 1 to 9, but that prunes none. Show your steps.)'],['“When is alpha-beta faster than minimax?”','“When the best moves are examined first. Then it needs about b<sup>m/2</sup> nodes instead of b<sup>m</sup>. The answer is always the same.”'],['“How many nodes, branching 5, depth 4?”','1 + 5 + 25 + 125 + 625 = <b>781</b>. “The tree explodes because every move allows many replies, so the number grows exponentially.”'],['“Eval = 3T + 2F − D”','Just put in the numbers. T = 5, F = 4, D = 3 gives 15 + 8 − 3 = 20.']],
+g:()=>[{n:'Minimax',g:gMm([[3,3,3],[2,3,2]])},{n:'Alpha-beta',g:gAb([[3,3,3],[2,3,3]])},{n:'Count nodes',g:gNode}]}];
+const INTRO=`<p>The June 2026 mid-sem papers had 8 questions for 30 marks. These five types made up about <b>17 to 22 of the 30 marks</b>, depending on the paper. The rest was heuristic design, CoDeepNEAT, and sometimes ant colony or beam search.</p>`;
+const EXTRA=`<h3>Only if you have 20 more minutes</h3><p>These are the marks the five questions do not cover.</p>
+<p><b>CoDeepNEAT (3 marks in all four June 2026 papers).</b> It uses a genetic algorithm to design neural networks. It evolves two groups: <b>modules</b> (small network pieces) and <b>blueprints</b> (plans that say which module goes where). Fitness = accuracy. Useful lines: “Reusing one module is cheaper but lowers diversity.” “A change that raises accuracy has higher fitness, so it is selected and copied more often.” “To improve a poor result: larger population, more mutation, deeper modules, longer training before scoring.”</p>
+<p><b>Design an admissible heuristic (4 to 5 marks).</b> “I remove a rule to get an easier problem. Every real solution also solves the easier problem, so its cheapest cost cannot be more than the real cost: h(n) ≤ h*(n).” For a vehicle visiting places and returning to a depot: h = cost of the minimum spanning tree (the cheapest set of roads connecting its position, the places left, and the depot).</p>
+<p><b>Ant colony (8 to 9 marks in the 2025 papers).</b> Chance of a road = τ<sup>α</sup>(1/d)<sup>β</sup> ÷ the same added over all allowed roads. Update: new τ = (1 − ρ) × old τ, plus Q/d on the road just used. Here τ is the smell on the road, d its length, ρ the share that evaporates.</p>`;
+const FORM=[['PEAS','Performance, Environment, Actuators, Sensors'],['Robot among people','partially observable, multi-agent, stochastic, sequential, dynamic, continuous'],['Greedy','smallest h'],['A*','smallest g + h'],['Manhattan','rows apart + columns apart'],['Fitness','1 / (1 + penalty)'],['Roulette','chance = fitness / total fitness'],['GA order','population, fitness, selection, crossover, mutation'],['Minimax','MIN smallest, MAX largest'],['Alpha-beta','prune when α ≥ β'],['Nodes','1 + b + b² + … + b<sup>d</sup>']];
+
+const sec=(p,i)=>`<section id="q${i+1}"><div class="qh"><span class="qn">${i+1}</span><div><h2>${p.t}</h2><p class="meta">${p.m} marks. ${p.often}.</p></div></div>
+<div class="qbox"><b>The question</b>${p.q()}</div>
+<h3>Words you need</h3><div class="wg">${p.w.map(([a,b])=>`<div><b>${a}</b><br>${b}</div>`).join('')}</div>
+<h3>Solution, step by step</h3>${p.s().map(([t,b],k)=>`<div class="card sp"><h4><span>${k+1}</span>${t}</h4>${b}</div>`).join('')}
+<h3>What to write in the exam</h3><div class="exam sheet">${p.a()}</div>
+<h3>If they change the question</h3>${tbl(['If you see','Do or write this'],p.v)}
+<details class="pr"><summary>Practise with new numbers</summary><div class="pw"></div></details></section>`;
+$('#top').innerHTML=`<b>${EXAMNAME}</b>`+PAGES.map((p,i)=>`<a href="#q${i+1}">Q${i+1}</a>`).join('')+'<a href="#last">Formulas</a>';
+$('#main').innerHTML=`<h1>${EXAMNAME} mid-sem: the 5 most probable questions</h1>${INTRO}
+<div class="card"><b>How to use this if you have studied nothing</b><ol><li>Read a question and its solution once, slowly.</li><li>Cover the solution. Solve the same question on paper.</li><li>Open “Practise with new numbers” and solve two or three more.</li><li>Learn the yellow box. That is what you write in the exam.</li></ol><p>The numbers and the story will change. The steps stay the same.</p><p class="ask">Nobody can promise which questions will come, and the pass mark is not in these papers. This page covers the types that repeated most.</p></div>
+${tbl(['','Question type','Marks'],PAGES.map((p,i)=>[`<a href="#q${i+1}">Q${i+1}</a>`,p.t,p.m]))}
+${PAGES.map(sec).join('')}
+<section id="last"><h2>All formulas on one page</h2><p class="meta">Closed book: write these on the rough sheet as soon as the exam starts.</p>${tbl(['Name','What to write'],FORM)}<h3>In the exam hall</h3><ul><li>Write the formula first, then the numbers. Steps earn marks.</li><li>Try every part. A blank gets nothing.</li><li>Write your assumptions, for example how you break ties.</li><li>In theory answers, use words from the story.</li></ul>${EXTRA}</section>`;
+$$('details.pr').forEach((d,i)=>d.addEventListener('toggle',()=>{const w=$('.pw',d);if(d.open&&w)practice(w,'c'+i+'_',PAGES[i].g())}));
+
+</script>
+</body>
+</html>

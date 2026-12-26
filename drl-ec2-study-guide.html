@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DRL mid-sem from zero</title>
+<style>
+:root{--ink:#1d2733;--mut:#5a6775;--line:#d9e0e7;--bg:#f5f7f9;--card:#fff;--acc:#0b6e69;--accbg:#e3f3f1;
+--r:#a84b00;--rb:#fff0e0;--v:#1559b8;--vb:#e6f0fd;--p:#6f35b0;--pb:#f2eafb;--g:#b3205f;--gb:#fde9f1;--ok:#1b7a3d;--okb:#e5f5ea;--no:#b3261e;--nob:#fdeceb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+#app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+nav{background:#fff;border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:18px;margin:0 8px 10px}
+nav .bar{height:8px;background:#e6ebf0;border-radius:8px;margin:0 8px 14px;overflow:hidden}
+nav .bar i{display:block;height:100%;background:var(--acc)}
+nav a{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+nav a:hover{background:#f0f4f7}
+nav a.on{background:var(--accbg);font-weight:600}
+nav a .n{flex:0 0 24px;height:24px;border-radius:50%;background:#e6ebf0;font-size:12px;display:grid;place-items:center;font-weight:600}
+nav a.done .n{background:var(--ok);color:#fff}
+nav small{display:block;color:var(--mut);font-weight:400;font-size:12.5px}
+main{padding:30px 34px 90px;max-width:940px;width:100%;margin:0 auto}
+h2{font-size:30px;line-height:1.2;margin:4px 0 8px}
+h3{font-size:21px;margin:36px 0 8px}
+h4{font-size:17px;margin:18px 0 4px}
+p{margin:9px 0}
+.meta{color:var(--mut);font-size:15px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+.word{background:var(--accbg);border-radius:10px;padding:11px 16px;margin:12px 0}
+.word dfn{font-style:normal;font-weight:700;color:#07504c}
+.word em{font-style:normal;font-size:12.5px;color:#07504c;display:block;font-weight:600}
+.trap{background:var(--nob);border-radius:10px;padding:11px 16px;margin:14px 0}
+.trap>b:first-child{color:var(--no)}
+.exam{background:#fffbe8;border:1px solid #ecdca0;border-radius:10px;padding:13px 18px;margin:16px 0}
+.exam>b:first-child{color:#6d5300}
+.fx{background:#fff;border:2px solid var(--acc);border-radius:12px;padding:13px 18px;margin:14px 0;font-size:20px;text-align:center;overflow-x:auto}
+.r{color:var(--r)}.v{color:var(--v)}.p{color:var(--p)}.g{color:var(--g)}
+.r,.v,.p,.g{font-weight:600}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
+.tag.must{background:var(--nob);color:var(--no)}.tag.base{background:var(--vb);color:var(--v)}.tag.back{background:#eceff2;color:#46525e}.tag.fin{background:var(--okb);color:var(--ok)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.9em;margin:0 3px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+table{border-collapse:collapse;margin:12px 0;font-size:16px;max-width:100%}
+th,td{border:1px solid var(--line);padding:6px 11px;text-align:left;vertical-align:top}
+th{background:#eef2f5;font-weight:600}
+td.hl,tr.hl td{background:#fff6d1}
+.tw{overflow-x:auto}
+button{font:inherit;font-size:15.5px;border:1px solid #b8c3cd;background:#fff;border-radius:8px;padding:7px 15px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0f4f7}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.pri:hover{background:#095954}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input[type=text]{font:inherit;width:104px;padding:6px 9px;border:1px solid #9aa7b3;border-radius:7px}
+select{font:inherit;font-size:15.5px;padding:6px 8px;border:1px solid #9aa7b3;border-radius:7px;background:#fff;max-width:100%}
+input[type=range]{width:210px;accent-color:var(--acc)}
+.fields{display:flex;flex-wrap:wrap;gap:12px 22px;margin:14px 0}
+.fields label{display:flex;gap:8px;align-items:center}
+.good input,.good select{border-color:var(--ok);background:var(--okb)}
+.bad input,.bad select{border-color:var(--no);background:var(--nob)}
+.mk{font-size:14px;font-weight:600}.good .mk{color:var(--ok)}.bad .mk{color:var(--no)}
+.fb{min-height:26px;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.sol{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
+.prac{border:2px solid #b9d9d6}
+.prac>h4{margin-top:0;font-size:19px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.st{padding:9px 0 9px 42px;position:relative;border-top:1px solid #edf1f4}
+.st:first-child{border-top:0}
+.st:before{content:attr(data-n);position:absolute;left:4px;top:11px;width:25px;height:25px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:grid;place-items:center;font-weight:600}
+.st.new{background:#fffdf0}
+.ask{color:var(--mut)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.no{background:var(--nob);border-color:var(--no)}
+.hb{display:grid;grid-template-columns:120px minmax(0,1fr) 74px;gap:9px;align-items:center;margin:7px 0;font-size:15.5px}
+.hb .tr{display:flex;height:25px;background:#edf1f4;border-radius:6px;overflow:hidden}
+.hb .tr i{display:block;height:100%;transition:width .25s}
+.chips{display:flex;gap:7px;flex-wrap:wrap;align-items:stretch;margin:14px 0}
+.chip{border:1px solid var(--line);border-radius:9px;padding:7px 11px;background:#fff;text-align:center;min-width:78px;font-size:15.5px}
+.chip small{display:block;color:var(--mut);font-size:12.5px;line-height:1.3}
+.chip.act{border:2px solid #e0a800;background:#fffbe8}
+.chip.fst{background:var(--okb);border-color:var(--ok)}.chip.rep{background:#f0f0f0;color:#666}
+svg{max-width:100%;height:auto;display:block}
+svg text{font-family:inherit}
+.grid3{display:grid;grid-template-columns:repeat(3,86px);gap:5px;margin:12px 0}
+.grid3 div{height:76px;border-radius:9px;display:grid;place-items:center;text-align:center;font-weight:600;line-height:1.2;border:1px solid var(--line)}
+.grid3 small{display:block;font-weight:400;font-size:12px}
+.corr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:560px;margin:12px 0}
+.corr div{height:74px;border:1px solid var(--line);border-radius:9px;background:#fff;display:grid;place-items:center;font-size:27px;line-height:1.1;text-align:center}
+.corr small{font-size:12px;color:var(--mut)}
+pre{background:#f0f3f6;border-radius:9px;padding:13px 16px;overflow-x:auto;font:15px/1.55 Consolas,monospace}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0;background:#fff}
+summary{cursor:pointer;font-weight:600}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:44px;flex-wrap:wrap}
+#wordsBtn{margin:14px 8px 6px}
+dialog{border:1px solid var(--line);border-radius:14px;max-width:660px;width:calc(100% - 30px);padding:22px;max-height:82vh}
+dialog::backdrop{background:#0006}
+#menu{display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.timer{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:860px){#app{display:block}nav{display:none;position:fixed;z-index:5;width:290px;box-shadow:0 0 40px #0003}nav.open{display:block}#menu{display:block;position:fixed;right:12px;bottom:12px;z-index:6;background:var(--ink);color:#fff}main{padding:20px 15px 90px}.two{grid-template-columns:1fr}.hb{grid-template-columns:84px minmax(0,1fr) 62px}.grid3{grid-template-columns:repeat(3,minmax(0,86px))}}
+@media print{nav,.foot,#menu,button{display:none!important}#app{display:block}main{padding:0;max-width:none}body{background:#fff;font-size:12.5px}.card,.fx{break-inside:avoid;margin:7px 0;padding:8px 12px}.fx{font-size:14px}h3{margin:12px 0 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app"><nav id="nav" aria-label="Lessons"></nav><main id="main" tabindex="-1"></main></div>
+<button id="menu">Lessons</button>
+<dialog id="words"></dialog>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const f=(x,d=3)=>{const r=+(+x).toFixed(d);return String(r===0?0:r).replace('-','−')};
+const sg=x=>(x>0?'+':'')+f(x);
+const R=x=>`<span class="r">${typeof x==='number'?f(x):x}</span>`, P=x=>`<span class="p">${typeof x==='number'?f(x):x}</span>`,
+ G=x=>`<span class="g">${typeof x==='number'?f(x):x}</span>`, V=x=>`<span class="v">${typeof x==='number'?f(x):x}</span>`;
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[ri(0,a.length-1)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const sum=a=>a.reduce((x,y)=>x+y,0), mean=a=>sum(a)/a.length, near=(a,b)=>Math.abs(a-b)<1e-9;
+const best=o=>{const m=Math.max(...Object.values(o));return Object.keys(o).filter(k=>near(o[k],m))};
+const tbl=(h,rows)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+/* ---------- solvers (pure functions) ---------- */
+const S={
+ avg(steps,arms,q0=0){const Q={},N={},log=[];arms.forEach(a=>{Q[a]=q0;N[a]=0});
+  steps.forEach(([a,r])=>{const b={...Q};N[a]++;Q[a]+=(r-Q[a])/N[a];log.push({a,r,n:N[a],before:b,old:b[a],now:Q[a]})});return{Q,N,log}},
+ alpha(steps,arms,al,q0=0){const Q={},log=[];arms.forEach(a=>Q[a]=q0);
+  steps.forEach(([a,r])=>{const o=Q[a];Q[a]=o+al*(r-o);log.push({a,r,old:o,now:Q[a]})});return{Q,log}},
+ eps(Q,e){const k=Object.keys(Q),b=best(Q),o={};k.forEach(a=>o[a]=e/k.length+(b.includes(a)?(1-e)/b.length:0));return o},
+ ucb(Q,N,c,t){const o={};Object.keys(Q).forEach(a=>o[a]=Q[a]+c*Math.sqrt(Math.log(t)/N[a]));return o},
+ ret(rs,g){const o=Array(rs.length+1).fill(0);for(let i=rs.length-1;i>=0;i--)o[i]=rs[i]+g*o[i+1];return o},
+ q(outs,v,g){return sum(outs.map(([p,n,r])=>p*(r+g*(v[n]||0))))},
+ vi(m,v,g,order){const inp=!!order,nv={...v},q={},pi={};(order||m.S).forEach(s=>{const src=inp?nv:v;q[s]={};
+   Object.keys(m.T[s]).forEach(a=>q[s][a]=S.q(m.T[s][a],src,g));q[s]._src={...src};const c={...q[s]};delete c._src;nv[s]=Math.max(...Object.values(c));pi[s]=best(c)});return{V:nv,q,pi}},
+ ev(m,pi,v,g){const o={};m.S.forEach(s=>o[s]=S.q(m.T[s][pi[s]],v,g));return o},
+ mc(eps,g){const first={},every={},det=[];eps.forEach(e=>{const G=S.ret(e.map(x=>x.r),g),seen={},rows=[];e.forEach((x,i)=>{const k=x.k,fst=!seen[k];seen[k]=1;(every[k]??=[]).push(G[i]);if(fst)(first[k]??=[]).push(G[i]);rows.push({...x,G:G[i],fst})});det.push(rows)});return{first,every,det}}
+};
+const qwork=(outs,v,g)=>outs.map(([p,n,r])=>`${outs.length>1||p!==1?P(p)+'×':''}[${R(r)} + ${G(g)}×${V(v[n]||0)}]`).join(' + ')+` = <b>${f(S.q(outs,v,g))}</b>`;
+const retwork=(rs,g)=>{const g_=S.ret(rs,g),o=[];for(let i=rs.length-1;i>=0;i--)o.push(`G<sub>${i}</sub> = ${R(rs[i])} + ${G(g)}×${V(g_[i+1])} = <b>${f(g_[i])}</b>`);return `G<sub>${rs.length}</sub> = 0 (the end)<br>`+o.join('<br>')};
+
+/* ---------- saved progress ---------- */
+let store={done:{},solved:{},marks:{}};
+try{store={...store,...JSON.parse(localStorage.getItem('drl-guide')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('drl-guide',JSON.stringify(store))}catch(e){}};
+
+/* ---------- lesson registry ---------- */
+const LES=[],GLOS=[];let cur=0;
+const add=o=>LES.push(o);
+const W=(term,def)=>{GLOS.push({term,def,i:cur});return `<div class="word"><em>New word</em><dfn>${term}</dfn>: ${def}</div>`};
+
+/* ---------- widgets ---------- */
+function steps(el,arr){let n=1;const draw=nw=>{el.innerHTML=arr.slice(0,n).map((h,i)=>`<div class="st ${nw&&i===n-1?'new':''}" data-n="${i+1}">${h}</div>`).join('')+
+ `<div class="row">${n<arr.length?`<button class="pri" data-a="n">Next step</button><button data-a="all">Show all</button>`:`<button data-a="r">Start again</button>`}<span class="ask">Step ${n} of ${arr.length}${n<arr.length?'. Guess the next line before you click.':''}</span></div>`;};
+ el.onclick=e=>{const a=e.target.dataset.a;if(!a)return;n=a==='n'?n+1:a==='all'?arr.length:1;draw(a==='n');($('[data-a]',el)||el).focus()};draw()}
+
+function quiz(el,qs){el.innerHTML=qs.map((q,i)=>`<div data-q="${i}"><p><b>${i+1}. ${q.q}</b></p>${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<p class="fb" role="status"></p></div>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const w=b.closest('[data-q]'),q=qs[w.dataset.q],ok=+b.dataset.j===q.a;
+  $$('.opt',w).forEach((x,j)=>{x.classList.remove('ok','no');if(ok&&j===q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
+  const m=$('.fb',w);m.className='fb '+(ok?'ok':'no');m.innerHTML=(ok?'Correct. ':'Not this one. ')+(ok?q.w:(q.h||'Try again.'))}}
+
+const parse=s=>{s=s.trim().replace(/[−–]/g,'-').replace(/,/g,'.');const m=s.match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);if(m)return m[1]/m[2];return s===''||!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?NaN:+s};
+const okNum=(x,a)=>Math.abs(x-a)<=Math.max(.0151,Math.abs(a)*.006);
+/* gens: [{n:name, g:()=>({q,fields:[{l,a} or {l,a,o:[...]}],hint,sol})}] */
+function practice(el,id,gens){let gi=0,c,right;el.className='card prac';
+ const draw=()=>{c=gens[gi].g();right=false;const k=store.solved[id+gi]||0;
+  el.innerHTML=`<h4>Practice: ${gens[gi].n}</h4>${gens.length>1?`<div class="tabs">${gens.map((x,i)=>`<button data-t="${i}" class="${i===gi?'on':''}">${x.n}</button>`).join('')}</div>`:''}<div>${c.q}</div>
+  <div class="fields">${c.fields.map((x,i)=>`<label data-i="${i}"><span>${x.l}</span>${x.o?`<select><option value="">choose</option>${x.o.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input type="text" inputmode="text" autocomplete="off">`}<span class="mk"></span></label>`).join('')}</div>
+  <div class="row"><button class="pri" data-b="c">Check</button><button data-b="h">Hint</button><button data-b="s">Show working</button><button data-b="n">New numbers</button><span class="ask">Solved: <span class="cnt">${k}</span></span></div>
+  <p class="fb" role="status"></p><div class="sol" hidden></div>`};
+ const check=()=>{let ok=0;$$('.fields label',el).forEach((w,i)=>{const x=c.fields[i],inp=$('input,select',w),v=x.o?inp.value:parse(inp.value);const g=x.o?(Array.isArray(x.a)?x.a.includes(v):v===x.a):okNum(v,x.a);w.className=g?'good':'bad';$('.mk',w).textContent=g?'✓':'✗';ok+=g});
+  const m=$(':scope>.fb',el),all=ok===c.fields.length;m.className='fb '+(all?'ok':'no');
+  if(all){m.textContent='All correct. Try new numbers.';if(!right&&!c.seen){right=true;store.solved[id+gi]=(store.solved[id+gi]||0)+1;save();$('.cnt',el).textContent=store.solved[id+gi]}}
+  else m.innerHTML=`${ok} of ${c.fields.length} correct. ${c.hint||''}`};
+ el.onclick=e=>{const t=e.target;if(t.dataset.t){gi=+t.dataset.t;draw();$(`[data-t="${gi}"]`,el).focus()}const b=t.dataset.b;if(b==='c')check();if(b==='h'){const m=$(':scope>.fb',el);m.className='fb';m.innerHTML=c.hint}
+  if(b==='s'){c.seen=true;const s=$('.sol',el);s.hidden=false;s.innerHTML='<h4>Full working</h4>'+c.sol}if(b==='n')draw()};
+ el.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')check()};draw();el._gens=gens}
+
+const bars=(rows,max)=>rows.map(([l,segs,t])=>`<div class="hb"><span>${l}</span><span class="tr">${segs.map(([w,c])=>`<i style="width:${Math.max(0,w/max*100)}%;background:${c}"></i>`).join('')}</span><b>${t}</b></div>`).join('');
+const slider=(id,l,min,max,step,val)=>`<label class="row">${l} <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"> <b id="${id}o">${f(val)}</b></label>`;
+const onS=(r,ids,fn)=>{const go=()=>{const v=ids.map(i=>{const x=+$('#'+i,r).value;$('#'+i+'o',r).textContent=f(x);return x});fn(...v)};ids.forEach(i=>$('#'+i,r).oninput=go);go()};
+const mdpTable=(m,only)=>tbl(['State','Action','Next state','Probability','Reward'],m.S.filter(s=>!only||only===s).flatMap(s=>Object.entries(m.T[s]).flatMap(([a,o])=>o.map(([p,n,r])=>[s,a,n,P(p),R(sg(r))]))));
+
+/* ================= START ================= */
+add({t:'Start here',tag:'base',time:'10 min',h:()=>`
+<h2>Pass the DRL mid-sem from zero</h2>
+<p>You do not need to know anything yet. Each lesson uses only words that earlier lessons explained, so go in order.</p>
+<div class="card"><h4 style="margin-top:0">Your plan</h4>
+${tbl(['When','Lessons','Why'],[
+['Tonight 5:30 to 8:00','1 to 5: maths, first words, bandits','Bandits were 20% of the June 2026 marks and are the easiest start'],
+['Tonight 8:30 to 10:30','6 to 8: returns, MDP, Bellman','33% of the June 2026 marks'],
+['Tonight 10:30 to 12:00','9: value iteration, then sleep','Lessons 9 and 10 together: 27%'],
+['Tomorrow 7:00 to 8:30','10: policy iteration',''],
+['Tomorrow 8:30 to 10:30','11 and 12: Monte Carlo','20%'],
+['Tomorrow 10:30 to 11:30','13: TD (backup topic)','In the syllabus, but not a numerical in the past mid-sems'],
+['Tomorrow 11:45 to 1:45','15: timed mock',''],
+['Tomorrow 2:15 to 4:00','14 and 16: short answers, formula sheet','']])}
+<p><b>Running late?</b> Do lessons 1, 2, 4, 5, 6, 7, 8, 9, 11 and 16. Do not skip 8: lessons 9 and 10 are built on it.</p></div>
+<h3>How to use each lesson</h3>
+<ol><li>Read the idea and play with the picture.</li><li>Click through the solved example. Guess each line first.</li><li>Do the practice <b>on paper with a calculator</b>, then type your answers. Press “New numbers” until you get three right in a row.</li><li>Copy the yellow “How to write it” layout. The answer keys give marks for formulas and steps.</li></ol>
+<h3>The colours always mean the same thing</h3>
+<div class="chips"><div class="chip">${R('orange')}<small>reward</small></div><div class="chip">${V('blue')}<small>value</small></div><div class="chip">${P('purple')}<small>probability</small></div><div class="chip">${G('pink')}<small>discount γ</small></div></div>
+<p>You will meet these four words one at a time. Answers within small rounding differences are accepted. Your progress is saved in this browser.</p>`});
+
+/* ================= MATHS ================= */
+const gEV=()=>{const n=ri(2,3),ps=n===2?pick([[.8,.2],[.6,.4],[.7,.3],[.9,.1]]):pick([[.5,.3,.2],[.6,.3,.1],[.4,.4,.2]]),x=ps.map(()=>ri(-6,12));
+ return{q:`<p>A game pays: ${ps.map((p,i)=>`<b>${f(x[i])}</b> with probability ${P(p)}`).join(', ')}. What is the average payout?</p>`,fields:[{l:'Average =',a:sum(ps.map((p,i)=>p*x[i]))}],hint:'Multiply each payout by its probability, then add. Keep the minus signs.',
+ sol:`<p>${ps.map((p,i)=>`${P(p)}×(${f(x[i])})`).join(' + ')} = ${ps.map((p,i)=>f(p*x[i])).join(' + ')} = <b>${f(sum(ps.map((p,i)=>p*x[i])))}</b></p>`}};
+const gRoot=()=>{const t=ri(5,20),n=ri(1,5);return{q:`<p>On your calculator find √(ln ${t} ÷ ${n}).</p>`,fields:[{l:'Answer =',a:Math.sqrt(Math.log(t)/n)}],hint:'First ln, then divide, then square root. Use the “ln” key, not “log”.',sol:`<p>ln ${t} = ${f(Math.log(t))}. Divide by ${n}: ${f(Math.log(t)/n)}. Square root: <b>${f(Math.sqrt(Math.log(t)/n))}</b></p>`}};
+add({t:'The only maths you need',tag:'base',time:'20 min',h:()=>`
+<h2>The only maths you need</h2><p class="meta">Five small tools. No RL yet.</p>
+<h3>1. Average when some results are more likely</h3>
+<p>A game pays 10 most of the time and 5 sometimes. The more likely result should count more, so multiply each payout by its probability, then add.</p>
+<div class="card">${slider('evp','Chance of getting 10:',0,1,.1,.8)}<div id="evb"></div></div>
+${W('Expected value','the average result if you repeated something many times. Multiply each result by its probability, then add.')}
+<h3>2. The symbol Σ</h3><p>Σ means “add these up”. Σ (probability × payout) is exactly what you just did.</p>
+<h3>3. max and argmax</h3>
+${tbl(['Shop','Dosa price'],[['A','40'],['B','65'],['C','50']])}
+<p><b>max</b> is the biggest number: 65. <b>argmax</b> is <i>who</i> has it: shop B.</p>
+<h3>4. ln and √</h3><p>ln is a calculator key. You only need to press it. For example ln 7 = 1.946.</p>
+<div class="trap"><b>Trap:</b> the “log” key is different. log 7 = 0.845. Always use “ln”.</div>
+<h3>5. Little numbers under letters</h3><p>A<sub>3</sub> is just a label: “the third A”. It is not multiplication.</p>
+<div id="p1"></div>`,
+init(r){onS(r,['evp'],p=>{const q=1-p,a=p*10+q*5;$('#evb',r).innerHTML=`<p>${P(p)}×10 + ${P(q)}×5 = ${f(p*10)} + ${f(q*5)} = <b>${f(a)}</b></p>`+bars([['from 10',[[p*10,'#0b6e69']],f(p*10)],['from 5',[[q*5,'#7db8b4']],f(q*5)],['average',[[p*10,'#0b6e69'],[q*5,'#7db8b4']],f(a)]],10)});
+ practice($('#p1',r),'m',[{n:'Average',g:gEV},{n:'Calculator',g:gRoot}])}});
+
+/* ================= RL + BANDIT AVERAGE ================= */
+const THEMES=[['app','shows one of three snacks',['Dosa','Pasta','Burger']],['news app','shows one of three topics',['Sport','Tech','Film']],['clinic','tries one of three doses',['Low','Mid','High']],['shop','shows one of three ads',['Red','Blue','Green']]];
+function bandit(n,bin){const th=pick(THEMES),A=th[2];let s;do{s=[...A.map(a=>[a,0]),...Array(n-3).fill(0).map(()=>[pick(A),0])];s=shuf(s).map(([a])=>[a,bin?ri(0,1):ri(1,9)]);var z=S.avg(s,A)}while(Object.values(z.N).some(x=>x>4));return{th,A,s,...z}}
+const stTable=s=>tbl(['Step','Chosen','Reward'],s.map(([a,r],i)=>[i+1,a,R(r)]));
+const avgLog=(z,A)=>A.map(a=>`<p><b>${a}</b><br>${z.log.filter(x=>x.a===a).map(x=>`n=${x.n}: ${V(x.old)} + ${fr(1,x.n)}(${R(x.r)} − ${V(x.old)}) = <b>${f(x.now)}</b>`).join('<br>')}</p>`).join('');
+const gAvg=b=>()=>{const z=bandit(ri(6,8),b);return{q:`<p>${z.th[0]==='app'?'An':'A'} ${z.th[0]} ${z.th[1]} at each step. Start every Q at 0. Find each Q after the last step.</p>${stTable(z.s)}`,fields:z.A.map(a=>({l:`Q(${a}) =`,a:z.Q[a]})),hint:'Collect the rewards of one choice only, then average them. The incremental formula gives the same answer.',sol:avgLog(z,z.A)}};
+add({t:'First RL words, first numerical',tag:'must',time:'35 min',h:()=>`
+<h2>First RL words, first numerical</h2><p class="meta">Uses: averages from lesson 1</p>
+<h3>Learning by trying</h3>
+<p>Move the robot to its charger. Each move costs 1 point. Reaching the charger gives 10 points.</p>
+<div class="card"><div class="corr" id="co"></div><div class="row"><button data-m="-1">← Left</button><button data-m="1">Right →</button><button data-m="0">Restart</button><b id="cs"></b></div><div id="cl"></div></div>
+${W('Agent and environment','the agent is the one who chooses (the robot). The environment is everything outside it that responds (the corridor).')}
+${W('State','the situation the agent is in now. Here: which cell the robot is in.')}
+${W('Action','one choice the agent can make. Here: Left or Right.')}
+${W('Reward','the number received right after an action. Here: −1 or +10.')}
+${W('Episode','one full run from start to finish, like one round of a game.')}
+${W('Policy','the rule the agent follows: in this state, do this action. For example “always go Right”.')}
+<p><b>Reinforcement Learning (RL)</b> means finding a good policy by trying actions and seeing rewards. Nobody tells the agent the correct action. In <b>supervised learning</b>, by contrast, every example comes with the correct answer.</p>
+<p>Two more words complete the “four elements of RL” that a 2024 paper asked for (policy, reward, value, model):</p>
+${W('Value','how much total reward you can expect from now on, not just the next reward. A cell next to the charger has a high value.')}
+${W('Model','the rule book of the environment: what happens next, and with what reward, for each action. Sometimes we have it, often we do not.')}
+
+<h3>The simplest RL problem: only one situation</h3>
+<p>An app shows one of three snacks to each visitor. A tap gives a reward. Every visitor is a fresh start, so there is only one situation and only the choice matters.</p>
+${W('Multi-armed bandit (MAB)','a problem with one repeated choice among several options, where each choice gives a reward and does not change what comes next. Each option is called an “arm”. The name comes from slot machines.')}
+${W('Q(a)','our current estimate of the average reward of action a. N(a) is how many times we have chosen a.')}
+<div class="card"><p>Tap an arm a few times. Watch only that arm’s Q change.</p><div class="row" id="arms"></div><div id="ab"></div><p id="aw"></p></div>
+<h3>The shortcut formula</h3>
+<p>Rewards so far 4 and 6, so the average is 5. A new reward 8 arrives. You could redo (4+6+8)/3 = 6. The shortcut starts from the old average:</p>
+<p style="text-align:center">5 + ${fr(1,3)}(8 − 5) = 5 + 1 = 6. Same answer.</p>
+<div class="fx">new Q = ${V('old Q')} + ${fr(1,'n')}( ${R('R')} − ${V('old Q')} )</div>
+<p>Read it as: old guess + a small step towards the new reward. n is how many times <b>this arm</b> has been chosen, including now. The bracket is the surprise. This is called <b>sample average</b> or <b>incremental averaging</b>.</p>
+<h3>Solved example</h3><p>Order: A→2, B→5, A→6, A→1. Find Q(A) and Q(B), starting at 0.</p><div class="card" id="ex"></div>
+<div class="trap"><b>Trap:</b> n is not the step number. In the example A was chosen at step 4, but n = 3 because it was A’s third turn.</div>
+<div class="exam"><b>How to write it</b><p>1. Formula: Q<sub>n+1</sub> = Q<sub>n</sub> + (1/n)(R<sub>n</sub> − Q<sub>n</sub>), Q = 0 at the start. (0.5 mark in the June 2026 key)<br>2. One block per arm, one line per update.<br>3. Circle the final Q of each arm.</p></div>
+<div id="p2"></div>`,
+init(r){let pos,score,log;const d=()=>{$('#co',r).innerHTML=[1,2,3,4,5].map(i=>`<div>${i===pos?'🤖':i===5?'🔌':''}<small>cell ${i}</small></div>`).join('');$('#cs',r).textContent=`Total: ${f(score)}`;$('#cl',r).innerHTML=log.length?tbl(['State','Action','Reward','Next state'],log.slice(-5)):'';$$('[data-m]',r).forEach(b=>b.disabled=pos===5&&b.dataset.m!=='0')};
+ const rs=()=>{pos=2;score=0;log=[];d()};rs();$$('[data-m]',r).forEach(b=>b.onclick=()=>{const m=+b.dataset.m;if(!m)return rs();const o=pos;pos=Math.min(5,Math.max(1,pos+m));const w=pos===5?10:-1;score+=w;log.push(['cell '+o,m>0?'Right':'Left',R(sg(w)),'cell '+pos+(pos===5?' (end of episode)':'')]);d()});
+ const A=['Dosa','Pasta','Burger'],tr=[6,4,7],Q=[0,0,0],N=[0,0,0];const da=()=>$('#ab',r).innerHTML=bars(A.map((a,i)=>[a+` (N=${N[i]})`,[[Q[i],'#1559b8']],'Q = '+f(Q[i],2)]),10);da();
+ $('#arms',r).innerHTML=A.map((a,i)=>`<button data-k="${i}">Show ${a}</button>`).join('');$('#arms',r).onclick=e=>{if(!e.target.dataset.k)return;const k=+e.target.dataset.k,w=Math.max(0,Math.min(10,tr[k]+ri(-3,3))),o=Q[k];N[k]++;Q[k]+=(w-o)/N[k];da();$('#aw',r).innerHTML=`${A[k]} gave ${R(w)}. New Q = ${V(o)} + ${fr(1,N[k])}(${R(w)} − ${V(o)}) = <b>${f(Q[k])}</b>`};
+ steps($('#ex',r),['Collect by arm. A got 2, 6, 1. B got 5.',`A, first time (n=1): ${V(0)} + ${fr(1,1)}(${R(2)} − ${V(0)}) = <b>2</b>`,`A, second time (n=2): ${V(2)} + ${fr(1,2)}(${R(6)} − ${V(2)}) = <b>4</b>`,`A, third time (n=3): ${V(4)} + ${fr(1,3)}(${R(1)} − ${V(4)}) = <b>3</b>`,`B, first time (n=1): ${V(0)} + ${fr(1,1)}(${R(5)} − ${V(0)}) = <b>5</b>`,'Check: (2+6+1)/3 = 3. Correct. Answer: Q(A)=3, Q(B)=5.']);
+ practice($('#p2',r),'avg',[{n:'Rewards 0 or 1',g:gAvg(1)},{n:'Bigger rewards',g:gAvg(0)}])}});
+
+/* ================= CONSTANT ALPHA ================= */
+const gAl=()=>{const z=bandit(6,0),al=pick([.1,.2,.3,.5]),q=S.alpha(z.s,z.A,al);return{q:`<p>Use a constant step size α = <b>${al}</b>. Start every Q at 0. Find each final Q.</p>${stTable(z.s)}`,fields:z.A.map(a=>({l:`Q(${a}) =`,a:q.Q[a]})),hint:`Every update is old + ${al}×(R − old). Do not use 1/n here.`,sol:z.A.map(a=>`<p><b>${a}</b><br>${q.log.filter(x=>x.a===a).map(x=>`${V(x.old)} + ${al}(${R(x.r)} − ${V(x.old)}) = <b>${f(x.now)}</b>`).join('<br>')}</p>`).join('')}};
+add({t:'When the world changes: step size α',tag:'must',time:'20 min',h:()=>`
+<h2>When the world changes: step size α</h2><p class="meta">Uses: Q and the shortcut formula from lesson 2</p>
+<p>Suppose Dosa used to earn 8 per visitor. A new shop opens, and now it earns 2. A plain average still remembers all the old 8s, so it moves slowly.</p>
+${W('Stationary and non-stationary','stationary means the true average rewards stay the same. Non-stationary means they change over time.')}
+<p>The fix is to replace 1/n with a fixed number:</p>
+<div class="fx">new Q = ${V('old Q')} + α( ${R('R')} − ${V('old Q')} )</div>
+${W('Step size α (alpha)','a fixed number between 0 and 1. It says how far to move towards the new reward. Big α trusts new rewards more.')}
+<div class="card"><p>Rewards are 8 for ten steps, then 2. Which line reaches 2 sooner?</p>${slider('al','α =',.05,1,.05,.3)}<div id="ch"></div><p id="cht"></p></div>
+<p>With constant α, old rewards fade. Each new reward multiplies the weight of every older one by (1 − α). The formal name is <b>exponential recency-weighted average</b>.</p>
+<h3>Solved example</h3><p>α = 0.5, Q starts at 0. One arm gives rewards 7, then 8.</p><div class="card" id="ex"></div>
+<div class="exam"><b>How to write “which is better after a change?” (2 marks)</b><p>“Sample average gives every past reward equal weight 1/n, so as n grows new rewards have little effect and Q stays outdated. A constant α gives more weight to recent rewards, so Q follows the change quickly.”</p><p><b>If α = 1:</b> Q becomes just the last reward. Everything earlier is forgotten.</p></div>
+<div id="p3"></div>`,
+init(r){onS(r,['al'],al=>{const rs=[...Array(10).fill(8),...Array(15).fill(2)];let a=0,b=0;const A=[],B=[];rs.forEach((x,i)=>{a+=(x-a)/(i+1);b+=al*(x-b);A.push(a);B.push(b)});const X=i=>50+i*25,Y=v=>200-v*20,pa=q=>q.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('');
+ $('#ch',r).innerHTML=`<svg viewBox="0 0 760 235" role="img" aria-label="Sample average falls slowly, constant step size falls quickly"><line x1="50" y1="200" x2="650" y2="200" stroke="#9aa7b3"/><line x1="50" y1="30" x2="50" y2="200" stroke="#9aa7b3"/>${[2,4,6,8].map(v=>`<text x="38" y="${Y(v)+5}" font-size="14" text-anchor="end">${v}</text>`).join('')}<line x1="${X(9.5)}" x2="${X(9.5)}" y1="25" y2="200" stroke="#b3261e" stroke-dasharray="5 4"/><text x="${X(9.5)+6}" y="22" font-size="14" fill="#b3261e">world changes</text><path d="${pa(rs)}" fill="none" stroke="#a84b00" stroke-dasharray="3 4" stroke-width="2"/><path d="${pa(A)}" fill="none" stroke="#5a6775" stroke-width="3"/><path d="${pa(B)}" fill="none" stroke="#1559b8" stroke-width="3"/><text x="${X(24)+8}" y="${Y(A[24])+4}" font-size="14" fill="#5a6775">average</text><text x="${X(24)+8}" y="${Y(B[24])+(Y(B[24])-Y(A[24])<18?20:4)}" font-size="14" fill="#1559b8">constant α</text><text x="350" y="228" font-size="14" text-anchor="middle">step</text></svg>`;
+ $('#cht',r).innerHTML=`After step 25: sample average = <b>${f(A[24],2)}</b>, constant α = <b>${f(B[24],2)}</b>, true reward now = 2. ${al>=.95?'At α near 1 the line only copies the last reward, so it would jump around if rewards were noisy.':''}`});
+ steps($('#ex',r),[`Formula: new Q = old Q + α(R − old Q), with α = 0.5`,`First reward 7: ${V(0)} + 0.5(${R(7)} − ${V(0)}) = <b>3.5</b>`,`Second reward 8: ${V(3.5)} + 0.5(${R(8)} − ${V(3.5)}) = 3.5 + 2.25 = <b>5.75</b>`,'The real average is 7.5. Q is still catching up because it started from 0. That is normal.']);
+ practice($('#p3',r),'al',[{n:'Constant α',g:gAl}])}});
+
+/* ================= EPS GREEDY ================= */
+const gEps=()=>{const A=['A','B','C','D'].slice(0,ri(3,4)),e=pick([.1,.2,.3,.4]);const vals=shuf([2,3,5,6,8,9]).slice(0,A.length),Q={};A.forEach((a,i)=>Q[a]=vals[i]);const p=S.eps(Q,e),b=best(Q)[0],m=A.length;
+ return{q:`<p>${A.map(a=>`Q(${a}) = ${V(Q[a])}`).join(', ')}. With ε = <b>${e}</b>, find the probability of choosing each arm.</p>`,fields:A.map(a=>({l:`P(${a}) =`,a:p[a]})),hint:`First find ε/m = ${e}/${m}. Every arm gets this. The best arm also gets 1 − ε.`,sol:`<p>Greedy arm = ${b} (highest Q). m = ${m}.<br>Other arms: ε/m = ${e}/${m} = <b>${f(e/m)}</b> each.<br>${b}: 1 − ε + ε/m = ${f(1-e)} + ${f(e/m)} = <b>${f(p[b])}</b>.<br>Check: they add to 1.</p>`}};
+const DR='Definitely random',PR='Possibly random';
+const gDet=()=>{let z,c;do{z=bandit(6,1);c=z.log.map(x=>best(x.before).includes(x.a)?PR:DR)}while(!c.includes(DR)||c.filter(x=>x===PR).length<2);
+ return{q:`<p>An agent used ε-greedy with sample averages. All Q start at 0. Classify each step.</p>${stTable(z.s)}`,fields:c.map((a,i)=>({l:`Step ${i+1}`,a,o:[DR,PR]})),hint:'For each step, find the best Q <b>before</b> that step. Chosen arm not among the best? Definitely random.',
+ sol:tbl(['Step','Q before this step','Best','Chosen','Answer'],z.log.map((x,i)=>[i+1,z.A.map(a=>`${a}=${f(x.before[a],2)}`).join(', '),best(x.before).join(' / '),x.a,`<b>${c[i]}</b>`]))}};
+add({t:'Explore or exploit: ε-greedy',tag:'must',time:'35 min',h:()=>`
+<h2>Explore or exploit: ε-greedy</h2><p class="meta">Uses: Q from lesson 2</p>
+<p>Dosa has the best Q so far. Always show Dosa? Maybe Burger is better but you only tried it once, on a bad day.</p>
+${W('Exploit (greedy action)','choose the action with the highest Q now.')}
+${W('Explore','choose something else to learn more about it.')}
+${W('ε-greedy (epsilon-greedy)','with probability 1 − ε take the greedy action. With probability ε (a small number like 0.1) pick any action at random, all equally likely.')}
+<p>The random pick can also land on the greedy arm. So the greedy arm gets its own share <b>plus</b> a slice of the random share. With m arms:</p>
+<div class="fx">greedy: ${P('1 − ε + ε/m')} &nbsp;&nbsp;|&nbsp;&nbsp; each other: ${P('ε/m')}</div>
+<div class="card"><p>Q: Dosa = 6, Pasta = 4, Burger = 2. Move ε.</p>${slider('ep','ε =',0,1,.05,.3)}<div id="eb"></div><p id="et"></p></div>
+<p><b>Tie?</b> If two arms share the highest Q, they split the 1 − ε part equally.</p>
+<h3>Solved example 1: probabilities</h3><div class="card" id="ex"></div>
+<h3>Solved example 2: which steps were random?</h3>
+<p>This appeared in 6 of the 12 past papers. Before each step, look at the Q values <b>at that moment</b>.</p>
+<div class="two"><div class="card"><b>Chosen arm is not a best arm</b><p>Greedy would never pick it. So: <b>definitely random</b>.</p></div><div class="card"><b>Chosen arm is a best arm</b><p>Could be greedy, or the random pick landed there. So: <b>possibly random</b>.</p></div></div>
+<p>Arms A, B, C start at Q = 0. Steps: A→1, B→0, A→0, C→1.</p><div class="card" id="ex2"></div>
+<div class="trap"><b>Trap:</b> step 1, when all Q are equal, is “possibly random”, because every arm is tied for best. One old sample key says “definitely”, but the newer keys say “possibly”.</div>
+<div id="p4"></div>
+<details><summary>Pseudocode: ε-greedy bandit (asked for 2 marks in January 2024)</summary><pre>for each action a: Q(a) = 0, N(a) = 0
+repeat forever:
+  with probability 1 − ε:  A = argmax_a Q(a)   (break ties randomly)
+  with probability ε:      A = a random action
+  R = reward received for A
+  N(A) = N(A) + 1
+  Q(A) = Q(A) + (1/N(A)) [ R − Q(A) ]</pre><p>It is cheap: it stores only two numbers, Q and N, for each arm.</p></details>`,
+init(r){onS(r,['ep'],e=>{const p=S.eps({Dosa:6,Pasta:4,Burger:2},e);$('#eb',r).innerHTML=bars([['Dosa (best)',[[1-e,'#0b6e69'],[e/3,'#a78bd0']],f(p.Dosa)],['Pasta',[[p.Pasta,'#a78bd0']],f(p.Pasta)],['Burger',[[p.Burger,'#a78bd0']],f(p.Burger)]],1);$('#et',r).innerHTML=`Green = greedy share (${f(1-e)}). Purple = random share, ${f(e)} ÷ 3 = ${f(e/3)} each.`});
+ steps($('#ex',r),['Given: Q = 6, 4, 2 and ε = 0.3. There are m = 3 arms. Greedy arm = Dosa.','Random slice for every arm: ε/m = 0.3/3 = 0.1','Dosa: 1 − 0.3 + 0.1 = <b>0.8</b>','Pasta = <b>0.1</b>, Burger = <b>0.1</b>','Check the total: 0.8 + 0.1 + 0.1 = 1. Correct.']);
+ steps($('#ex2',r),['<b>Step 1:</b> before it, Q = (0, 0, 0). All tied. A is one of the best. <b>Possibly random.</b> Then Q(A) = 1.','<b>Step 2:</b> before it, Q = (1, 0, 0). Best is A, but B was chosen. <b>Definitely random.</b> Q(B) stays 0.','<b>Step 3:</b> before it, Q = (1, 0, 0). Best is A and A was chosen. <b>Possibly random.</b> Then Q(A) = (1+0)/2 = 0.5.','<b>Step 4:</b> before it, Q = (0.5, 0, 0). Best is A, but C was chosen. <b>Definitely random.</b>','Always update Q <b>after</b> judging the step.']);
+ practice($('#p4',r),'eps',[{n:'Probabilities',g:gEps},{n:'Random or not?',g:gDet}])}});
+
+/* ================= UCB ================= */
+const gUcb=()=>{let z,c,u,t;do{z=bandit(ri(7,9),1);c=pick([1,1.5,2]);t=z.s.length;u=S.ucb(z.Q,z.N,c,t)}while(best(u).length>1);
+ return{q:`<p>After these steps, use UCB with c = <b>${c}</b> to choose the next arm. Take t = ${t} (plays so far).</p>${stTable(z.s)}`,fields:[...z.A.map(a=>({l:`UCB(${a}) =`,a:u[a]})),{l:'Next arm:',a:best(u)[0],o:z.A}],hint:'First count N and find the average Q for each arm. Then add c × √(ln t / N).',
+ sol:`<p>ln ${t} = ${f(Math.log(t))}</p>`+tbl(['Arm','N','Q','Bonus','UCB'],z.A.map(a=>[a,z.N[a],V(z.Q[a]),`${c}×√(${f(Math.log(t))}/${z.N[a]}) = ${f(u[a]-z.Q[a])}`,`<b>${f(u[a])}</b>`]))+`<p>Highest UCB: <b>${best(u)[0]}</b></p>`}};
+add({t:'Smart exploring: UCB',tag:'must',time:'30 min',h:()=>`
+<h2>Smart exploring: UCB</h2><p class="meta">Uses: Q and N from lesson 2, exploring from lesson 4, ln and √ from lesson 1</p>
+<p>ε-greedy explores blindly. A smarter idea: give a bonus to arms you have tried only a few times, because you are less sure about them.</p>
+${W('UCB (Upper Confidence Bound)','choose the arm with the highest “Q + bonus”. The bonus is large when the arm has been tried only a few times.')}
+<div class="fx">UCB(a) = ${V('Q(a)')} + c × √( ln t / N(a) )</div>
+${tbl(['Symbol','Meaning'],[['Q(a)','average reward of arm a so far'],['N(a)','how many times arm a was chosen'],['t','number of plays so far'],['c','how much you like exploring. Bigger c, bigger bonus. This is the “confidence level”.']])}
+<div class="card"><p>After 8 plays: X (Q=0.667, N=3), Y (Q=0.75, N=4), Z (Q=0.5, N=1).</p>${slider('uc','c =',0,2,.1,1)}<div id="ub"></div><p id="ut"></p></div>
+<h3>Solved example (c = 1)</h3><div class="card" id="ex"></div>
+<div class="trap"><b>Trap:</b> what is t? The June 2026 keys use plays completed so far. Some other material counts the next play too. Write one line: “Taking t = number of plays so far = 8”.</div>
+<p><b>An arm never tried?</b> N = 0 would mean dividing by zero. Choose that arm first.</p>
+<div id="p5"></div>
+<h3>One more trick: optimistic initial values</h3>
+${W('Optimistic initial values','start every Q too high, for example 10 when real rewards are about 5. Each arm disappoints when tried, so the agent moves on and tries them all.')}
+<p>It explores strongly at the start only. If the world changes later, the push to explore is already gone.</p>
+<div class="exam"><b>Comparison table (asked for 3 marks in June 2025)</b>${tbl(['Method','Good','Bad'],[['ε-greedy','Simple, never stops exploring','Explores blindly, even clearly bad arms'],['Optimistic values','Tries every arm early, no extra randomness','Only helps at the start, poor for non-stationary problems'],['UCB','Explores the arms it is least sure about','More calculation, harder for changing rewards or many states']])}</div>
+<details><summary>Backup: gradient bandit (in the syllabus, not a numerical in the past mid-sems)</summary>
+${W('Preference H(a) and softmax','instead of a Q, keep a liking score H(a). Turn scores into probabilities with softmax: P(a) = e<sup>H(a)</sup> ÷ (sum of e<sup>H</sup> over all arms).')}
+<p>After reward R, with average reward so far B (called the <b>baseline</b>):<br>chosen arm: H + α(R − B)(1 − P)<br>other arms: H − α(R − B)P</p>
+<p><b>Example.</b> H(A) = H(B) = 0, so P = 0.5 each. α = 0.1, B = 2. A is chosen and gives R = 5.<br>H(A) = 0 + 0.1×3×0.5 = <b>0.15</b>. H(B) = 0 − 0.1×3×0.5 = <b>−0.15</b>.<br>New P(A) = e<sup>0.15</sup>/(e<sup>0.15</sup> + e<sup>−0.15</sup>) = 1.162/2.023 = <b>0.574</b>. A beat the baseline, so it is now more likely.</p></details>`,
+init(r){const Q={X:2/3,Y:.75,Z:.5},N={X:3,Y:4,Z:1};onS(r,['uc'],c=>{const u=S.ucb(Q,N,c,8);$('#ub',r).innerHTML=bars(Object.keys(Q).map(a=>[`${a} (N=${N[a]})`,[[Q[a],'#1559b8'],[u[a]-Q[a],'#e0a800']],f(u[a])]),3.5);$('#ut',r).innerHTML=`Blue = Q, yellow = bonus. UCB picks <b>${best(u)[0]}</b>. ${c===0?'With c = 0 there is no bonus, so this is just greedy.':''}`});
+ steps($('#ex',r),['Write the formula and t: UCB = Q + c√(ln t / N), with t = 8 and ln 8 = 2.079',`X: ${V(.667)} + 1×√(2.079/3) = 0.667 + 0.833 = <b>1.499</b>`,`Y: ${V(.75)} + 1×√(2.079/4) = 0.75 + 0.721 = <b>1.471</b>`,`Z: ${V(.5)} + 1×√(2.079/1) = 0.5 + 1.442 = <b>1.942</b>`,'Highest is Z. <b>Choose Z.</b> It has the lowest Q, but it was tried only once.']);
+ practice($('#p5',r),'ucb',[{n:'UCB',g:gUcb}])}});
+
+/* ================= RETURNS ================= */
+const gRet=()=>{const n=ri(3,5),g=pick([.5,.8,.9]),rs=Array(n).fill(0).map(()=>ri(-4,9)),G_=S.ret(rs,g);return{q:`<p>γ = ${G(g)}, episode ends at T = ${n}. ${rs.map((x,i)=>`R<sub>${i+1}</sub> = ${R(x)}`).join(', ')}. Find every return.</p>`,fields:rs.map((_,i)=>({l:`G<sub>${i}</sub> =`,a:G_[i]})),hint:`Start from the end: G<sub>${n}</sub> = 0, so G<sub>${n-1}</sub> = R<sub>${n}</sub>. Then go backwards with G = R + ${g}×(next G).`,sol:`<p>${retwork(rs,g)}</p>`}};
+const gInf=()=>{const g=pick([.5,.6,.7,.8,.9]),a=ri(-3,8),b=ri(1,6),g1=b/(1-g);return{q:`<p>A task never ends. γ = ${G(g)}, R<sub>1</sub> = ${R(a)}, and every reward after that is ${R(b)} forever. Find G<sub>1</sub> and G<sub>0</sub>.</p>`,fields:[{l:'G<sub>1</sub> =',a:g1},{l:'G<sub>0</sub> =',a:a+g*g1}],hint:'G₁ starts from R₂, so it is a constant reward forever: R ÷ (1 − γ). Then G₀ = R₁ + γG₁.',sol:`<p>G<sub>1</sub> = ${fr(R(b),`1 − ${g}`)} = <b>${f(g1)}</b><br>G<sub>0</sub> = ${R(a)} + ${G(g)}×${V(g1)} = <b>${f(a+g*g1)}</b></p>`}};
+add({t:'Adding future rewards: return G',tag:'must',time:'30 min',h:()=>`
+<h2>Adding future rewards: return G</h2><p class="meta">Uses: reward and episode from lesson 2</p>
+<p>In bandits, each choice stood alone. Now one choice leads to the next, as with the robot in the corridor. So we must add up rewards over time.</p>
+<p>Would you like ₹100 today or ₹100 next year? Today. In the same way, a later reward counts for a bit less.</p>
+${W('Discount factor γ (gamma)','a number from 0 to 1. Each step you wait, a reward is multiplied by γ once more.')}
+${W('Return G<sub>t</sub>','the total of all rewards after time t, with later ones discounted: G<sub>t</sub> = R<sub>t+1</sub> + γR<sub>t+2</sub> + γ²R<sub>t+3</sub> + …')}
+<p>Doing this from the front is slow. Go <b>backwards</b> from the end instead:</p>
+<div class="fx">G<sub>t</sub> = ${R('R<sub>t+1</sub>')} + ${G('γ')} × G<sub>t+1</sub>, &nbsp; and G at the end = 0</div>
+<div class="card"><p>Rewards 2, −1, 4, 8. Press the button to fill in returns from the right.</p>${slider('ga','γ =',0,1,.1,.5)}<div class="chips" id="gc"></div><div class="row"><button class="pri" id="gn">Fill next return</button><button id="gr">Clear</button></div><p id="gt"></p></div>
+<div class="trap"><b>Trap:</b> G<sub>0</sub> starts with R<sub>1</sub>, not R<sub>0</sub>. The reward comes one step <b>after</b> the action.</div>
+<h3>What does γ change?</h3>
+<p>γ near 0: only the next reward matters. The agent is <b>short-sighted</b> (exam word: <b>myopic</b>). γ near 1: far future rewards matter almost as much as today’s.</p>
+<h3>Tasks that never end</h3>
+${W('Episodic and continuing tasks','episodic tasks have an end (a game). Continuing tasks go on forever (a power plant controller).')}
+<p>If the same reward R comes forever, tomorrow looks exactly like today. So G = R + γG. Solve for G:</p>
+<div class="fx">G = ${fr(R('R'),'1 − '+G('γ'))} &nbsp; (same reward forever, γ below 1)</div>
+<h3>Solved example</h3><p>γ = 0.7, R<sub>1</sub> = 4, then 3 forever. Find G<sub>1</sub> and G<sub>0</sub>. (June 2026 pattern)</p><div class="card" id="ex"></div>
+<div class="exam"><b>How to write it</b><p>Formula first. Then “G<sub>T</sub> = 0”. Then one line per return, going backwards. If asked “episodic or continuing?”, name the exact event that ends the episode.</p></div>
+<div id="p6"></div>`,
+init(r){let k=0;const rs=[2,-1,4,8];const d=()=>{const g=+$('#ga',r).value;$('#gao',r).textContent=f(g);const o=S.ret(rs,g);$('#gc',r).innerHTML=rs.map((x,i)=>`<div class="chip ${i===4-k?'act':''}"><small>R<sub>${i+1}</sub></small>${R(x)}<small>G<sub>${i}</sub></small>${i>=4-k?V(o[i]):'?'}</div>`).join('')+`<div class="chip"><small>end</small>■<small>G<sub>4</sub></small>${V(0)}</div>`;
+  $('#gt',r).innerHTML=k?`G<sub>${4-k}</sub> = ${R(rs[4-k])} + ${G(g)}×${V(o[5-k])} = <b>${f(o[4-k])}</b>`:'Start at the end, where G = 0.';$('#gn',r).disabled=k===4};
+ $('#ga',r).oninput=d;$('#gn',r).onclick=()=>{k++;d()};$('#gr',r).onclick=()=>{k=0;d()};d();
+ steps($('#ex',r),['G<sub>1</sub> uses R<sub>2</sub>, R<sub>3</sub>, … which are all 3. That is “same reward forever”.',`G<sub>1</sub> = ${fr(R(3),'1 − 0.7')} = 3/0.3 = <b>10</b>`,`G<sub>0</sub> = R<sub>1</sub> + γG<sub>1</sub> = ${R(4)} + ${G(.7)}×${V(10)} = <b>11</b>`]);
+ practice($('#p6',r),'ret',[{n:'Episode that ends',g:gRet},{n:'Goes on forever',g:gInf}])}});
+
+/* ================= MDP ================= */
+const M={S:['High','Low'],T:{High:{Deliver:[[.7,'High',4],[.3,'Low',2]],Rest:[[1,'High',1]]},Low:{Deliver:[[.4,'Low',4],[.6,'High',-5]],Rest:[[1,'High',0]]}}};
+const mdpSvg=on=>`<svg viewBox="0 0 760 404" role="img" aria-label="Scooter diagram with states High and Low">
+<defs><marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#46525e"/></marker></defs>
+<g fill="none" stroke="#46525e" stroke-width="2">
+<path d="M190 175L300 125"/><path d="M300 125C290 40 150 30 145 142" marker-end="url(#ar)"/><path d="M300 125C400 90 500 110 569 172" marker-end="url(#ar)"/>
+<path d="M135 235L105 310"/><path d="M105 310C20 320 20 225 101 207" marker-end="url(#ar)"/>
+<path d="M568 210L470 245"/><path d="M470 245C380 270 270 245 195 213" marker-end="url(#ar)"/><path d="M470 245C480 330 590 320 604 241" marker-end="url(#ar)"/>
+<path d="M635 230L680 310"/><path d="M680 310C560 420 260 420 163 238" marker-end="url(#ar)"/></g>
+<g stroke="#1d2733" stroke-width="2"><circle cx="150" cy="190" r="46" fill="${on==='High'?'#ffe08a':'#e6f0fd'}"/><circle cx="612" cy="190" r="46" fill="${on==='Low'?'#ffe08a':'#e6f0fd'}"/></g>
+<g font-size="18" font-weight="700" text-anchor="middle"><text x="150" y="196">High</text><text x="612" y="196">Low</text></g>
+<g fill="#1d2733"><circle cx="300" cy="125" r="8"/><circle cx="105" cy="310" r="8"/><circle cx="470" cy="245" r="8"/><circle cx="680" cy="310" r="8"/></g>
+<g font-size="16" font-weight="600"><text x="306" y="156">Deliver</text><text x="118" y="334">Rest</text><text x="494" y="256">Deliver</text><text x="692" y="332">Rest</text></g>
+<g font-size="16"><text x="222" y="44"><tspan fill="#6f35b0">0.7</tspan>, <tspan fill="#a84b00">+4</tspan></text><text x="425" y="96"><tspan fill="#6f35b0">0.3</tspan>, <tspan fill="#a84b00">+2</tspan></text><text x="8" y="222"><tspan fill="#6f35b0">1</tspan>, <tspan fill="#a84b00">+1</tspan></text><text x="300" y="282"><tspan fill="#6f35b0">0.6</tspan>, <tspan fill="#a84b00">−5</tspan></text><text x="512" y="330"><tspan fill="#6f35b0">0.4</tspan>, <tspan fill="#a84b00">+4</tspan></text><text x="392" y="394"><tspan fill="#6f35b0">1</tspan>, <tspan fill="#a84b00">0</tspan></text></g></svg>`;
+const gDyn=()=>{const nm=pick([['Working','Resting','start'],['Clear','Blocked','fly'],['Healthy','Sick','treat']]),ps=pick([[.3,.2,.4,.1],[.4,.1,.3,.2],[.2,.2,.5,.1],[.5,.1,.1,.3]]),rs=[ri(3,8),ri(1,2),ri(-1,0),ri(-6,-2)];const d=[nm[0],nm[0],nm[1],nm[1]];
+ return{q:`<p>In state ${nm[1]}, action “${nm[2]}” has these outcomes:</p>${tbl(['Next state','Reward','Probability'],ps.map((p,i)=>[d[i],R(rs[i]),P(p)]))}<p>Find the total probability of each next state, and the expected immediate reward.</p>`,
+ fields:[{l:`p(${nm[0]} | ${nm[1]}, ${nm[2]}) =`,a:ps[0]+ps[1]},{l:`p(${nm[1]} | ${nm[1]}, ${nm[2]}) =`,a:ps[2]+ps[3]},{l:'Expected reward =',a:sum(ps.map((p,i)=>p*rs[i]))}],hint:'Same next state appearing twice? Add those probabilities. Expected reward uses all four rows.',
+ sol:`<p>p(${nm[0]}) = ${ps[0]} + ${ps[1]} = <b>${f(ps[0]+ps[1])}</b><br>p(${nm[1]}) = ${ps[2]} + ${ps[3]} = <b>${f(ps[2]+ps[3])}</b> (total is 1)<br>Expected reward = ${ps.map((p,i)=>`${P(p)}×(${R(rs[i])})`).join(' + ')} = <b>${f(sum(ps.map((p,i)=>p*rs[i])))}</b></p>`}};
+add({t:'Turning a story into an MDP',tag:'must',time:'40 min',h:()=>`
+<h2>Turning a story into an MDP</h2><p class="meta">Uses: state, action, reward, γ, expected value</p>
+<p>Meet the delivery scooter. We will use it for the next four lessons. Its battery is High or Low. It can Deliver or Rest. The result is partly luck.</p>
+${W('Transition probability p(s′ | s, a)','the chance of landing in state s′, given that you were in state s and took action a. Read the bar “|” as “given”. s′ (say “s dash”) means the next state.')}
+${W('MDP (Markov Decision Process)','a full description of a step-by-step decision problem: states, actions, transition probabilities, rewards, and γ.')}
+<div class="card"><p>Big circles are states. Black dots are actions. Each arrow after a dot shows ${P('probability')}, ${R('reward')}. Drive it:</p><div id="ms"></div><div class="row"><button class="pri" data-d="Deliver">Deliver</button><button data-d="Rest">Rest</button><button data-d="x">Run Deliver 100 times from High</button></div><p id="mt" role="status">The scooter starts in High.</p></div>
+<p>The same information as a table. This is the “rule book”, the <b>model</b> from lesson 2:</p>${mdpTable(M)}
+<div class="trap"><b>Check every time:</b> the probabilities leaving one black dot must add to 1.</div>
+<h3>From story to MDP in five steps</h3>
+<ol><li><b>States:</b> what must the agent know to decide? List them.</li><li><b>Actions:</b> what can it choose in each state?</li><li><b>Transitions:</b> for each state and action, where can it go, with what probability?</li><li><b>Rewards:</b> one number for each arrow.</li><li><b>Diagram:</b> circles, dots, arrows labelled (probability, reward). Mark any end state.</li></ol>
+${W('Terminal state','an end state. The episode stops there, so nothing more is earned after it.')}
+<h3>Solved example: story to MDP</h3>
+<p><i>A robot waters a plant. Soil is Dry or Moist. Watering dry soil makes it moist 90% of the time (+5), otherwise it stays dry (−1). Waiting while dry keeps it dry (−2). Watering moist soil wastes water and it stays moist (−1). Waiting while moist keeps it moist 60% of the time (+2), otherwise it dries (0).</i></p>
+<div class="card" id="ex"></div>
+<h3>Expected immediate reward</h3><p>Average the rewards on the arrows of one dot. Deliver from High: ${P(.7)}×${R(4)} + ${P(.3)}×${R(2)} = <b>3.4</b>. If the same next state appears in two rows, add those probabilities to get its total chance.</p>
+<h3>Bandit or MDP?</h3>
+<p>This was asked in all four June 2026 papers. Ask one question: <b>does my action change the situation I face next?</b></p>
+${W('Markov property','the current state tells you everything needed to predict what comes next. The older history adds nothing.')}
+${W('Contextual bandit','you see some information before choosing (like the customer’s age), but your action still does not change what comes next. Also called associative search.')}
+${tbl(['Does the action change the next situation?','See information first?','It is a'],[['No','No','Multi-armed bandit'],['No','Yes','Contextual bandit'],['Yes','Yes, the state','MDP']])}
+<div class="card" id="qz"></div>
+<div class="exam"><b>How to write it (2 marks)</b><p>“This is not a bandit, because the action [name it] changes the next state [name it], so today’s choice affects later rewards. An MDP fits, because it has states, transitions and long-term reward.” Always use words from the story.</p></div>
+<div id="p7"></div>`,
+init(r){let s='High';const go=a=>{const o=M.T[s][a];let u=Math.random(),k=0;while(k<o.length-1&&u>o[k][0])u-=o[k++][0];return o[k]};const d=()=>$('#ms',r).innerHTML=mdpSvg(s);d();
+ $$('[data-d]',r).forEach(b=>b.onclick=()=>{const a=b.dataset.d;if(a==='x'){s='High';let h=0;for(let i=0;i<100;i++)h+=go('Deliver')[1]==='High';$('#mt',r).innerHTML=`Stayed High ${h} times, dropped to Low ${100-h} times. The rule book says about 70 and 30.`;return d()}const[p,n,w]=go(a);$('#mt',r).innerHTML=`From <b>${s}</b>, ${a}: landed in <b>${n}</b> (chance ${P(p)}), reward ${R(sg(w))}.`;s=n;d()});
+ steps($('#ex',r),['<b>States:</b> {Dry, Moist}. The soil is all the robot needs to know.','<b>Actions:</b> {Water, Wait} in both states.','<b>Transitions and rewards from Dry:</b>'+tbl(['Action','Next','Prob','Reward'],[['Water','Moist',P(.9),R('+5')],['Water','Dry',P(.1),R('−1')],['Wait','Dry',P(1),R('−2')]]),'<b>From Moist:</b>'+tbl(['Action','Next','Prob','Reward'],[['Water','Moist',P(1),R('−1')],['Wait','Moist',P(.6),R('+2')],['Wait','Dry',P(.4),R('0')]]),'<b>Check:</b> 0.9 + 0.1 = 1 and 0.6 + 0.4 = 1.','<b>Diagram:</b> draw 2 circles and 4 dots like the scooter. The story has no end, so this is a continuing task. Choose γ, for example 0.9.']);
+ quiz($('#qz',r),[{q:'A website shows one of 4 banners to each new visitor. Visitors do not affect each other.',o:['Bandit','Contextual bandit','MDP'],a:0,w:'No state, and the action does not change the next visitor.',h:'Does showing a banner change who comes next?'},{q:'A lift chooses which floor to visit next. People keep waiting on other floors.',o:['Bandit','Contextual bandit','MDP'],a:2,w:'The chosen floor changes the lift position and the queue, so future rewards change.',h:'After moving, is the lift in the same situation?'},{q:'A site sees your age group, then picks one advert. The next visitor is unrelated.',o:['Bandit','Contextual bandit','MDP'],a:1,w:'Information is seen first, but the action has no effect on the next situation.',h:'It sees something first. Does its action change what comes next?'},{q:'A self-driving car sees its speed, lane and distance now. Is the Markov property reasonable here?',o:['Yes','No'],a:0,w:'The current readings are enough to decide and predict what comes next. The June 2026 key says the same.',h:'Does the car need last minute’s readings if it has the current ones?'}]);
+ practice($('#p7',r),'mdp',[{n:'Read the model',g:gDyn}])}});
+
+/* ================= BELLMAN ================= */
+const NM=[['Calm','Busy','Jam'],['Full','Half','Empty'],['Hot','Warm','Cold']],AC=[['Go','Hold'],['Search','Wait'],['Push','Stay']];
+function rmdp(n){const s=pick(NM).slice(0,n),a=pick(AC),T={};s.forEach(x=>{const o=shuf(s),p=pick([.2,.3,.4,.5,.6,.7,.8]);T[x]={[a[0]]:[[p,o[0],ri(1,9)],[+(1-p).toFixed(1),o[1],ri(-6,2)]],[a[1]]:[[1,pick(s),ri(-2,3)]]}});return{S:s,T}}
+const gQ=()=>{let m,v,s,q,A;do{m=rmdp(3);v={};m.S.forEach(x=>v[x]=ri(0,12));s=pick(m.S);A=Object.keys(m.T[s]);q=A.map(a=>S.q(m.T[s][a],v,.9))}while(near(q[0],q[1]));const g=.9,p=pick([.3,.4,.6,.7]),vp=p*q[0]+(1-p)*q[1];
+ return{q:`<p>γ = ${G(g)}. Current values: ${m.S.map(x=>`V(${x}) = ${V(v[x])}`).join(', ')}. From state <b>${s}</b>:</p>${mdpTable(m,s)}<p>The policy picks ${A[0]} with probability ${P(p)} and ${A[1]} with ${P(1-p)}.</p>`,
+ fields:[{l:`q(${s}, ${A[0]}) =`,a:q[0]},{l:`q(${s}, ${A[1]}) =`,a:q[1]},{l:`v for this policy =`,a:vp},{l:'best value =',a:Math.max(...q)}],hint:'q = Σ probability × [reward + γ × value of next state]. Then average the q’s with the policy, or take the max.',
+ sol:`<p>${A.map(a=>`q(${s}, ${a}) = ${qwork(m.T[s][a],v,g)}`).join('<br>')}<br>v for the policy = ${P(p)}×${f(q[0])} + ${P(1-p)}×${f(q[1])} = <b>${f(vp)}</b><br>best value = max(${f(q[0])}, ${f(q[1])}) = <b>${f(Math.max(...q))}</b></p>`}};
+const gSelf=()=>{const g=pick([.5,.8,.9]),p=pick([.2,.4,.5]),r1=ri(2,9),r2=ri(-3,3),k=p*r1+(1-p)*r2,c=(1-p)*g,x=k/(1-c);return{q:`<p>In state S there is one action. With probability ${P(p)} it ends the episode with reward ${R(r1)}. With probability ${P(1-p)} it stays in S with reward ${R(r2)}. γ = ${G(g)}. Find V(S).</p>`,fields:[{l:'V(S) =',a:x}],hint:'Write V = … with V on both sides. The end state has value 0. Then collect the V terms.',sol:`<p>V = ${P(p)}[${R(r1)} + ${G(g)}×0] + ${P(1-p)}[${R(r2)} + ${G(g)}V]<br>V = ${f(k)} + ${f(c)}V<br>V(1 − ${f(c)}) = ${f(k)}<br>V = ${f(k)} / ${f(1-c)} = <b>${f(x)}</b></p>`}};
+const gThr=()=>{const g=pick([.8,.9]),p=pick([.6,.7,.8]),a=ri(8,15),b=ri(1,6),c=ri(5,11),qa=g*(p*a+(1-p)*b),t=qa-g*c;return{q:`<p>γ = ${G(g)}. From S, action a gives reward 0 and leads to X (V = ${V(a)}) with probability ${P(p)}, or Y (V = ${V(b)}) with ${P(1-p)}. Action b gives reward R and leads to Z (V = ${V(c)}). For which R are both actions equally good?</p>`,fields:[{l:'q(S, a) =',a:qa},{l:'R =',a:t}],hint:'Find q(S,a) as a number. Write q(S,b) = R + γ×V(Z). Set them equal.',sol:`<p>q(S,a) = ${P(p)}[0 + ${G(g)}×${V(a)}] + ${P(1-p)}[0 + ${G(g)}×${V(b)}] = <b>${f(qa)}</b><br>q(S,b) = R + ${G(g)}×${V(c)} = R + ${f(g*c)}<br>Equal when R = ${f(qa)} − ${f(g*c)} = <b>${f(t)}</b>. For smaller R, action a is strictly better.</p>`}};
+const tree=(q,pd,mode)=>`<svg viewBox="0 0 760 330" role="img" aria-label="Tree from High through actions to next states">
+<g stroke="#46525e" stroke-width="2"><path d="M80 165L275 85M80 165L275 250M275 85L520 45M275 85L520 130M275 250L520 250"/></g>
+<circle cx="80" cy="165" r="44" fill="#ffe08a" stroke="#1d2733" stroke-width="2"/><text x="80" y="171" text-anchor="middle" font-size="17" font-weight="700">High</text>
+<circle cx="275" cy="85" r="9"/><circle cx="275" cy="250" r="9"/><g font-size="16" font-weight="600"><text x="275" y="38" text-anchor="middle">Deliver</text><text x="275" y="298" text-anchor="middle">Rest</text></g>
+${mode==='avg'?`<text x="150" y="112" font-size="16" fill="#6f35b0" font-weight="700">${f(pd)}</text><text x="150" y="228" font-size="16" fill="#6f35b0" font-weight="700">${f(1-pd)}</text>`:''}
+<g font-size="15"><text x="355" y="48"><tspan fill="#6f35b0">0.7</tspan>, <tspan fill="#a84b00">+4</tspan></text><text x="355" y="132"><tspan fill="#6f35b0">0.3</tspan>, <tspan fill="#a84b00">+2</tspan></text><text x="370" y="241"><tspan fill="#6f35b0">1</tspan>, <tspan fill="#a84b00">+1</tspan></text></g>
+${[[45,'High',10],[130,'Low',6],[250,'High',10]].map(([y,n,v])=>`<rect x="520" y="${y-22}" width="128" height="44" rx="22" fill="#e6f0fd" stroke="#1559b8"/><text x="584" y="${y+6}" text-anchor="middle" font-size="16">${n}: <tspan fill="#1559b8" font-weight="700">V=${v}</tspan></text>`).join('')}
+<g font-size="16" font-weight="700"><text x="275" y="62" text-anchor="middle">q = ${f(q[0])}</text><text x="275" y="279" text-anchor="middle">q = ${f(q[1])}</text></g></svg>`;
+add({t:'Bellman: the formula behind everything',tag:'must',time:'50 min',h:()=>`
+<h2>Bellman: the formula behind everything</h2><p class="meta">Uses: return G (lesson 6), the scooter MDP (lesson 7), expected value (lesson 1). Take your time here. Lessons 9 and 10 only repeat this step.</p>
+<p>In lesson 2 a value was “how much total reward you can expect from now on”. “Total reward” now has an exact name: the return G. So:</p>
+${W('State value v(s)','the expected return if you start in state s. Small v is the true value. Capital V is our current estimate of it.')}
+${W('Action value q(s, a)','the expected return if you start in s, take action a first, and then carry on as usual. In bandits this was Q(a). Now it also depends on the state.')}
+<h3>One step at a time</h3>
+<p>Suppose somebody already told you the value of each next state. Then the value of an action is easy:</p>
+<p style="text-align:center"><b>reward now + γ × value of where you land</b>, averaged over the possible landings.</p>
+<div class="fx">q(s, a) = Σ ${P('probability')} × [ ${R('reward')} + ${G('γ')} × ${V('V(next state)')} ]</div>
+<p>Someone tells us ${V('V(High) = 10')} and ${V('V(Low) = 6')}, with ${G('γ = 0.9')}. What is each action worth from High?</p>
+<div class="card" id="ex"></div>
+<h3>From q to v: average or max</h3>
+${W('π(a | s)','the symbol for a policy (say “pie”). It is the probability of taking action a in state s. A deterministic policy always takes the same action in a state. A stochastic policy uses probabilities.')}
+<div class="card"><div class="tabs"><button data-o="avg" class="on">Follow a given policy: average</button><button data-o="max">Act in the best way: max</button></div>${slider('pd','π(Deliver | High) =',0,1,.1,.5)}<div id="tr"></div><p id="trt"></p></div>
+<p>This tree picture is called a <b>backup diagram</b>, because values flow backwards from right to left.</p>
+${W('Bellman equation','an equation that writes the value of a state using the values of the next states. There are two versions.')}
+<div class="two"><div class="card"><h4 style="margin-top:0">Bellman expectation equation</h4><p>Value of <b>a given policy</b> π:</p><p>v<sub>π</sub>(s) = Σ<sub>a</sub> ${P('π(a|s)')} Σ ${P('p')} [ ${R('r')} + ${G('γ')}${V('v<sub>π</sub>(s′)')} ]</p></div><div class="card"><h4 style="margin-top:0">Bellman optimality equation</h4><p>Value of the <b>best possible</b> policy, marked with *:</p><p>v*(s) = <b>max<sub>a</sub></b> Σ ${P('p')} [ ${R('r')} + ${G('γ')}${V('v*(s′)')} ]</p></div></div>
+<p>The only difference: “average over actions” becomes “max over actions”. In books, p is written p(s′, r | s, a): the chance of landing in s′ with reward r.</p>
+${W('Optimal policy π*','in each state, take the action with the highest q. In other words, argmax.')}
+<p>For action values the same idea is: q<sub>π</sub>(s,a) = Σ ${P('p')} [ ${R('r')} + ${G('γ')} Σ<sub>a′</sub> ${P('π(a′|s′)')} ${V('q<sub>π</sub>(s′,a′)')} ]. This is the “recursive form” asked for 2 marks. Recursive means today’s value is written using the next step’s value.</p>
+<div class="trap"><b>Trap:</b> a terminal state has V = 0. The reward for <b>entering</b> it still counts.</div>
+<h3>When V appears on both sides</h3>
+<p>Resting forever in High earns 1 each time and stays in High. So V = 1 + 0.9V. Move the V terms together: 0.1V = 1, so V = 10. This is the same as R ÷ (1 − γ) from lesson 6.</p>
+<div class="exam"><b>How to write “the Bellman equation for this problem”</b><p>Put the numbers from the story into it. The June 2025 key says a copied general formula gets 0. For High:<br>v*(High) = max{ 0.7[4 + γv*(High)] + 0.3[2 + γv*(Low)], 1 + γv*(High) }</p><p><b>If a penalty is changed to 0:</b> recompute q, compare the actions again, then say whether the choice changes and why.</p></div>
+<div id="p8"></div>`,
+init(r){const v={High:10,Low:6},q=['Deliver','Rest'].map(a=>S.q(M.T.High[a],v,.9));let mode='avg';
+ steps($('#ex',r),['From High, Deliver has two landings: High (0.7, +4) and Low (0.3, +2).',`Landing in High is worth ${R(4)} + ${G(.9)}×${V(10)} = <b>13</b>`,`Landing in Low is worth ${R(2)} + ${G(.9)}×${V(6)} = <b>7.4</b>`,`Average them: q(High, Deliver) = ${P(.7)}×13 + ${P(.3)}×7.4 = 9.1 + 2.22 = <b>11.32</b>`,`Rest has one landing: q(High, Rest) = ${R(1)} + ${G(.9)}×${V(10)} = <b>10</b>`,'Deliver is better: 11.32 against 10.']);
+ const d=()=>{const p=+$('#pd',r).value;$('#pdo',r).textContent=f(p);$('#pd',r).disabled=mode==='max';$('#tr',r).innerHTML=tree(q,p,mode);$('#trt',r).innerHTML=mode==='avg'?`v = ${P(p)}×${f(q[0])} + ${P(1-p)}×${f(q[1])} = <b>${f(p*q[0]+(1-p)*q[1])}</b>`:`v* = max(${f(q[0])}, ${f(q[1])}) = <b>${f(Math.max(...q))}</b>, so the best action is <b>Deliver</b>.`};
+ $('#pd',r).oninput=d;$$('[data-o]',r).forEach(b=>b.onclick=()=>{mode=b.dataset.o;$$('[data-o]',r).forEach(x=>x.classList.toggle('on',x===b));d()});d();
+ practice($('#p8',r),'bel',[{n:'q, average, max',g:gQ},{n:'V on both sides',g:gSelf},{n:'Find the tie point',g:gThr}])}});
+
+/* ================= VALUE ITERATION ================= */
+const viSol=(m,v,g,x)=>`<div class="tw"><table><tr><th>State</th><th>Action</th><th>Working</th><th>New V</th></tr>${(x.order||m.S).map(s=>Object.keys(m.T[s]).map((a,i)=>`<tr><td>${s}</td><td>${a}</td><td>${qwork(m.T[s][a],x.q[s]._src,g)}</td>${i?'':`<td rowspan="${Object.keys(m.T[s]).length}"><b>${f(x.V[s])}</b><br>(${x.pi[s].join(' / ')})</td>`}</tr>`).join('')).join('')}</table></div>`;
+const gVi=(zero,inp)=>()=>{let m,v,x,ord;const g=pick([.5,.8,.9]);do{m=rmdp(3);v={};m.S.forEach(s=>v[s]=zero?0:ri(0,10));ord=inp?shuf(m.S):null;x=S.vi(m,v,g,ord);x.order=ord}while(m.S.some(s=>x.pi[s].length>1));
+ return{q:`<p>Do one sweep of <b>${inp?'in-place':'synchronous'}</b> value iteration. γ = ${G(g)}. Start: ${m.S.map(s=>`V(${s}) = ${V(v[s])}`).join(', ')}.${inp?` Update in the order <b>${ord.join(', ')}</b>.`:''}</p>${mdpTable(m)}`,
+ fields:[...m.S.map(s=>({l:`V(${s}) =`,a:x.V[s]})),...m.S.map(s=>({l:`Best in ${s}:`,a:x.pi[s][0],o:Object.keys(m.T[s])}))],hint:inp?'In-place: once a state is updated, use its new value straight away for the next states.':'For each state, find q for both actions using only the old V. New V = the bigger one.',sol:viSol(m,v,g,x)}};
+add({t:'Value iteration',tag:'must',time:'50 min',h:()=>`
+<h2>Value iteration</h2><p class="meta">Uses: q and max from lesson 8. Appeared in 8 of the 12 past papers, often for 4 marks.</p>
+<p>In lesson 8 somebody told us the values. Now nobody does. The trick: start with a wrong guess of 0 everywhere, apply the Bellman optimality step to every state, and repeat. The guesses get better each time.</p>
+${W('Sweep (iteration)','updating every state once.')}
+${W('Converge','the values stop changing, or change by a tiny amount only.')}
+${W('Value iteration','repeat: new V(s) = max over actions of Σ p[r + γ × old V(s′)]. Stop when the values hardly change. Then pick the argmax action in each state.')}
+<h3>Watch values spread</h3>
+<p>A robot on a 3×3 grid. Entering the goal gives +10 and ends the episode. Every other move gives −1. Bumping a wall keeps it in place (−1).</p>
+<div class="card">${slider('gg','γ =',.1,1,.1,.9)}<div class="grid3" id="gd"></div><div class="row"><button class="pri" id="gs">Do one sweep</button><button id="g0">Reset to 0</button></div><p id="gm"></p></div>
+<h3>Solved example: the scooter, two sweeps</h3><p>γ = 0.9, start V(High) = 0 and V(Low) = 0.</p>${mdpTable(M)}<div class="card" id="ex"></div>
+<h3>Synchronous or in-place?</h3>
+${W('Synchronous update','use only the old values from the previous sweep for every state.')}
+${W('In-place (asynchronous) update','as soon as a state gets a new value, use it for the next states in the same sweep. The order of states matters.')}
+<p>If the paper says “synchronous”, keep two rows on your sheet, old and new. If it says “asynchronous” or “in-place”, overwrite as you go.</p>
+<div class="trap"><b>Trap:</b> starting from V = 0, γ has no effect in sweep 1, because γ × 0 = 0. It matters from sweep 2. This was worth 1 mark in June 2026.</div>
+<div class="exam"><b>How to write it (4 marks)</b><p>1. Formula: V<sub>k+1</sub>(s) = max<sub>a</sub> Σ p(s′|s,a)[r + γV<sub>k</sub>(s′)].<br>2. A table with columns State, Action, Working, Value.<br>3. V<sub>1</sub>(s) = max(…, …) = … for each state.<br>4. The policy: π(s) = the action that gave the max.</p></div>
+<details><summary>Pseudocode: value iteration (asked in the 2025 makeup)</summary><pre>V(s) = 0 for all states
+repeat
+  Δ = 0
+  for each state s:
+    old = V(s)
+    V(s) = max_a Σ p(s',r | s,a) [ r + γ V(s') ]
+    Δ = max(Δ, |old − V(s)|)
+until Δ &lt; θ        (θ is a tiny number, Δ is the biggest change)
+output the deterministic policy π(s) = argmax_a Σ p(s',r | s,a) [ r + γ V(s') ]</pre></details>
+<div id="p9"></div>
+<h3>What this method needs</h3>
+${W('Dynamic programming (DP)','methods that compute values using a known model. Value iteration is one. They need every probability and reward.')}
+${W('Model-based and model-free','model-based methods use the rule book (probabilities and rewards). Model-free methods learn from experience without it.')}`,
+init(r){let v,k;const key=(i,j)=>i+','+j,nx=(i,j,d)=>[Math.min(2,Math.max(0,i+d[0])),Math.min(2,Math.max(0,j+d[1]))],D={'↑':[-1,0],'↓':[1,0],'→':[0,1],'←':[0,-1]};
+ const qs=(i,j,g)=>Object.fromEntries(Object.entries(D).map(([n,d])=>{const[a,b]=nx(i,j,d),gl=a===2&&b===2;return[n,(gl?10:-1)+g*(gl?0:v[key(a,b)])]}));
+ const d=()=>{let h='';const g=+$('#gg',r).value;$('#ggo',r).textContent=f(g);for(let i=0;i<3;i++)for(let j=0;j<3;j++){if(i===2&&j===2){h+='<div style="background:#1b7a3d;color:#fff">GOAL<small>V = 0</small></div>';continue}const x=v[key(i,j)],o=qs(i,j,g);h+=`<div style="background:rgba(21,89,184,${Math.max(0,Math.min(.45,x/22))})">${f(x,2)}<small>${k?best(o).join(''):''}</small></div>`}$('#gd',r).innerHTML=h;
+  $('#gm',r).innerHTML=k===0?'All values start at 0.':`After sweep ${k}. Arrows show the best action using these values. ${k===1?'Only cells next to the goal know about the +10.':k<5?'The good news moves one cell further each sweep.':'The values have stopped changing. Done.'}`};
+ const z=()=>{v={};k=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)v[key(i,j)]=0;d()};z();$('#g0',r).onclick=z;$('#gg',r).oninput=z;$('#gs',r).onclick=()=>{const g=+$('#gg',r).value,n={...v};for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(i!==2||j!==2)n[key(i,j)]=Math.max(...Object.values(qs(i,j,g)));v=n;k++;d()};
+ const v0={High:0,Low:0},a=S.vi(M,v0,.9),b=S.vi(M,a.V,.9),ln=(s,x)=>['Deliver','Rest'].map(q=>`${s}, ${q}: ${qwork(M.T[s][q],x.q[s]._src,.9)}`).join('<br>')+`<br>V(${s}) = max = <b>${f(x.V[s])}</b>`;
+ steps($('#ex',r),['<b>Sweep 1.</b> Old values: High = 0, Low = 0.<br>'+ln('High',a),ln('Low',a),`After sweep 1: V = (${f(a.V.High)}, ${f(a.V.Low)}). Policy so far: High → Deliver, Low → Rest.`,`<b>Sweep 2.</b> Old values: High = ${f(a.V.High)}, Low = ${f(a.V.Low)}.<br>`+ln('High',b),ln('Low',b),`After sweep 2: V = (<b>${f(b.V.High)}</b>, <b>${f(b.V.Low)}</b>). Policy: High → Deliver, Low → Rest.`]);
+ practice($('#p9',r),'vi',[{n:'Start from 0',g:gVi(1,0)},{n:'Start from other values',g:gVi(0,0)},{n:'In-place',g:gVi(0,1)}])}});
+
+/* ================= POLICY ITERATION ================= */
+const gPi=()=>{let m,pi,v0,v1,x;const g=pick([.5,.8,.9]);do{m=rmdp(2);pi={};v0={};m.S.forEach(s=>{pi[s]=pick(Object.keys(m.T[s]));v0[s]=0});v1=S.ev(m,pi,v0,g);x=S.vi(m,v1,g)}while(m.S.some(s=>x.pi[s].length>1));const fs=[];m.S.forEach(s=>fs.push({l:`V<sub>1</sub>(${s}) =`,a:v1[s]}));m.S.forEach(s=>Object.keys(m.T[s]).forEach(a=>fs.push({l:`q(${s}, ${a}) =`,a:x.q[s][a]})));m.S.forEach(s=>fs.push({l:`New policy in ${s}:`,a:x.pi[s][0],o:Object.keys(m.T[s])}));
+ return{q:`<p>Starting policy: ${m.S.map(s=>`π(${s}) = <b>${pi[s]}</b>`).join(', ')}. V<sub>0</sub> = 0, γ = ${G(g)}. Do one synchronous evaluation sweep, then one improvement step.</p>${mdpTable(m)}`,fields:fs,hint:'Evaluation: only the action the policy picks, no max. Improvement: q for every action using V₁, then the bigger one.',
+ sol:`<p><b>Evaluate</b> (policy’s action only)<br>${m.S.map(s=>`V<sub>1</sub>(${s}) = ${qwork(m.T[s][pi[s]],v0,g)}`).join('<br>')}</p><p><b>Improve</b> (all actions, using V<sub>1</sub>)</p>${viSol(m,v1,g,x).replace('New V','Best q')}<p>New policy: ${m.S.map(s=>`π(${s}) = <b>${x.pi[s][0]}</b>`).join(', ')}. ${m.S.every(s=>x.pi[s][0]===pi[s])?'Nothing changed in this step.':'It changed, so evaluate again.'}</p>`}};
+const gEv=()=>{const n=pick([['Good','Weak'],['Up','Down']]),g=pick([.8,.9]),r1=ri(2,6),r2=ri(-2,2),p=pick([.6,.7,.8]),q=pick([.3,.4,.5]),a2=r1+g*(p*r1+(1-p)*r2),b2=r2+g*(q*r1+(1-q)*r2);return{q:`<p>A fixed policy is followed. In ${n[0]} the reward is ${R(r1)}, and the next state is ${n[0]} (${P(p)}) or ${n[1]} (${P(1-p)}). In ${n[1]} the reward is ${R(r2)}, and the next state is ${n[0]} (${P(q)}) or ${n[1]} (${P(1-q)}). γ = ${G(g)}, V<sub>0</sub> = 0. Do two synchronous sweeps.</p>`,
+ fields:[{l:`V<sub>1</sub>(${n[0]}) =`,a:r1},{l:`V<sub>1</sub>(${n[1]}) =`,a:r2},{l:`V<sub>2</sub>(${n[0]}) =`,a:a2},{l:`V<sub>2</sub>(${n[1]}) =`,a:b2}],hint:'V(s) = reward + γ × [average of the next values]. There is no max, because the policy is fixed.',sol:`<p>V(${n[0]}) = ${R(r1)} + ${G(g)}[${P(p)}V(${n[0]}) + ${P(1-p)}V(${n[1]})]<br>V(${n[1]}) = ${R(r2)} + ${G(g)}[${P(q)}V(${n[0]}) + ${P(1-q)}V(${n[1]})]<br>Sweep 1: all old V are 0, so V<sub>1</sub> = (<b>${f(r1)}</b>, <b>${f(r2)}</b>)<br>Sweep 2: ${R(r1)} + ${G(g)}[${P(p)}×${V(r1)} + ${P(1-p)}×${V(r2)}] = <b>${f(a2)}</b><br>${R(r2)} + ${G(g)}[${P(q)}×${V(r1)} + ${P(1-q)}×${V(r2)}] = <b>${f(b2)}</b></p>`}};
+add({t:'Policy iteration',tag:'must',time:'45 min',h:()=>`
+<h2>Policy iteration</h2><p class="meta">Uses: the two Bellman equations (lesson 8), sweeps (lesson 9)</p>
+<p>Value iteration improves the numbers. Policy iteration improves the <b>rule</b> directly: check how good the current rule is, then fix it. Like a cricket captain who reviews the current batting order, then changes it.</p>
+${W('Policy evaluation','find the value of each state under the current policy. Use only the action the policy picks. No max.')}
+${W('Policy improvement','using those values, compute q for every action and switch each state to its best action.')}
+${W('Policy iteration','repeat evaluate, improve, evaluate, improve. Stop when the policy does not change (it is “stable”). It is then optimal.')}
+<div class="card"><svg viewBox="0 0 760 130" role="img" aria-label="Loop: policy, evaluate, values, improve, back to policy"><defs><marker id="a2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#46525e"/></marker></defs><g fill="#e3f3f1" stroke="#0b6e69" stroke-width="2"><rect x="40" y="35" width="180" height="56" rx="12"/><rect x="540" y="35" width="180" height="56" rx="12"/></g><g text-anchor="middle" font-size="18" font-weight="700"><text x="130" y="69">Policy π</text><text x="630" y="69">Values V</text></g><g fill="none" stroke="#46525e" stroke-width="2"><path d="M224 48H534" marker-end="url(#a2)"/><path d="M536 80H228" marker-end="url(#a2)"/></g><g text-anchor="middle" font-size="16"><text x="380" y="36">Evaluate: follow the policy, no max</text><text x="380" y="106">Improve: compare all actions, argmax</text></g></svg></div>
+<h3>Solved example: the scooter</h3><p>Start with a lazy policy: Rest in both states. V<sub>0</sub> = 0, γ = 0.9. One evaluation sweep, then one improvement.</p>${mdpTable(M)}<div class="card" id="ex"></div>
+<div class="trap"><b>Trap:</b> do not use max during evaluation. And use V<sub>1</sub>, not V<sub>0</sub>, during improvement (unless the question says otherwise).</div>
+<div id="p10"></div>
+<h3>Pseudocode (2 marks, learn it)</h3>
+<pre>1. Initialise V(s) and π(s) arbitrarily for all s
+2. Policy evaluation
+   repeat
+     Δ = 0
+     for each state s:
+       old = V(s)
+       V(s) = Σ p(s',r | s,π(s)) [ r + γ V(s') ]
+       Δ = max(Δ, |old − V(s)|)
+   until Δ &lt; θ        (θ is a tiny number)
+3. Policy improvement
+   stable = true
+   for each state s:
+     old_action = π(s)
+     π(s) = argmax_a Σ p(s',r | s,a) [ r + γ V(s') ]
+     if old_action ≠ π(s): stable = false
+   if stable: stop, else go to 2</pre>
+<div class="exam"><b>Policy iteration or value iteration? (2 marks)</b>${tbl(['','Policy iteration','Value iteration'],[['Rounds needed','Fewer: the policy often settles before the exact values do','More: values must settle'],['Cost of each round','High: full evaluation plus improvement','Low: one max update per state'],['Best when','Few states, policy settles quickly','A full evaluation is too expensive']])}<p>Both find the optimal policy for a finite MDP (a limited number of states and actions) with γ below 1. Policy iteration must stop, because there are only finitely many policies.</p></div>
+${W('Generalised policy iteration (GPI)','the general idea of letting evaluation and improvement take turns, even if evaluation is not finished fully.')}`,
+init(r){const g=.9,v0={High:0,Low:0},pi={High:'Rest',Low:'Rest'},v1=S.ev(M,pi,v0,g),x=S.vi(M,v1,g);
+ steps($('#ex',r),['<b>Evaluate.</b> The policy says Rest everywhere, so ignore Deliver completely.',`V<sub>1</sub>(High) = ${qwork(M.T.High.Rest,v0,g)}<br>V<sub>1</sub>(Low) = ${qwork(M.T.Low.Rest,v0,g)}`,'<b>Improve.</b> Now compare every action using V<sub>1</sub> = (1, 0).',`High, Deliver: ${qwork(M.T.High.Deliver,v1,g)}<br>High, Rest: ${qwork(M.T.High.Rest,v1,g)}<br>Best in High: <b>Deliver</b>. It changed!`,`Low, Deliver: ${qwork(M.T.Low.Deliver,v1,g)}<br>Low, Rest: ${qwork(M.T.Low.Rest,v1,g)}<br>Best in Low: <b>Rest</b>. Same as before.`,'New policy: High → Deliver, Low → Rest. One state changed, so the policy is not stable yet. Evaluate again.']);
+ practice($('#p10',r),'pi',[{n:'Evaluate + improve',g:gPi},{n:'Evaluate, two sweeps',g:gEv}])}});
+
+/* ================= MONTE CARLO PREDICTION ================= */
+const epTxt=(e,q)=>e.map(x=>`${q?x.s+', '+x.a:x.k} (${R(sg(x.r))})`).join(' → ')+' → End';
+const mcSol=(z,g,eps)=>z.det.map((rows,i)=>`<p><b>Episode ${i+1}</b></p>${tbl(['Time','Visited','Reward','Return G','Visit'],rows.map((x,t)=>[t,x.k,R(x.r),`${R(x.r)} + ${G(g)}×${V(rows[t+1]?.G||0)} = <b>${f(x.G)}</b>`,x.fst?'<b>first</b>':'repeat']))}`).join('');
+const avgTxt=a=>`(${a.map(x=>f(x)).join(' + ')}) / ${a.length} = <b>${f(mean(a))}</b>`;
+const gMc=()=>{let eps,z;const g=pick([.5,.8,.9]),N=pick([['A','B'],['P','Q'],['S1','S2']]);do{eps=Array(ri(2,3)).fill(0).map(()=>Array(ri(2,4)).fill(0).map(()=>({k:pick(N),r:ri(-5,9)})));z=S.mc(eps,g)}while(N.some(n=>!z.first[n])||N.every(n=>z.first[n].length===z.every[n].length));
+ return{q:`<p>γ = ${G(g)}. The reward in brackets is received on leaving that state.</p>${eps.map((e,i)=>`<p>E${i+1}: ${epTxt(e)}</p>`).join('')}<p>Estimate both state values with each method.</p>`,fields:[...N.map(n=>({l:`First-visit V(${n}) =`,a:mean(z.first[n])})),...N.map(n=>({l:`Every-visit V(${n}) =`,a:mean(z.every[n])}))],hint:'Find all returns backwards in each episode. First-visit: at most one return per episode for each state.',
+ sol:mcSol(z,g,eps)+N.map(n=>`<p><b>${n}</b> first-visit: ${avgTxt(z.first[n])}<br><b>${n}</b> every-visit: ${avgTxt(z.every[n])}</p>`).join('')}};
+const DEMO=[{k:'A',r:2},{k:'B',r:0},{k:'A',r:8}];
+add({t:'Monte Carlo: learn from full episodes',tag:'must',time:'45 min',h:()=>`
+<h2>Monte Carlo: learn from full episodes</h2><p class="meta">Uses: backward returns (lesson 6), state value (lesson 8). First-visit numericals came in 11 of the 12 past papers.</p>
+<p>Lessons 9 and 10 needed the rule book. Now throw it away. We only have recordings of what happened. How do we find v(s)?</p>
+<p>v(s) is the <i>expected</i> return from s. So collect real returns from s and take a plain average. That is the whole idea.</p>
+${W('Monte Carlo (MC) method','estimate values by averaging the actual returns seen in complete episodes. It is model-free: no probabilities needed.')}
+<h3>What if a state appears twice in one episode?</h3>
+${W('First-visit MC','in each episode, use only the return from the first time the state appears.')}
+${W('Every-visit MC','use the return from every appearance.')}
+<div class="card"><p>Episode: A (+2) → B (0) → A (+8) → End, γ = 0.5. Work from the right.</p><div class="chips" id="mc"></div><div class="row"><button class="pri" id="mn">Next</button><button id="mr">Start again</button></div><p id="mt" role="status"></p></div>
+<h3>Solved example: two episodes</h3><p>γ = 0.5.<br>E1: A (${R('+2')}) → B (${R('0')}) → A (${R('+8')}) → End<br>E2: B (${R('+4')}) → A (${R('+6')}) → End</p><div class="card" id="ex"></div>
+<div class="trap"><b>Trap:</b> calculate returns backwards, but choose “first” by reading <b>forwards</b> in time. The first A you meet going backwards is the last A.</div>
+<div class="trap"><b>Trap:</b> divide by the number of returns you used, not always by the number of episodes. A state may be missing from an episode.</div>
+<div class="exam"><b>How to write it</b><p>1. G<sub>t</sub> = R<sub>t+1</sub> + γG<sub>t+1</sub>, G<sub>T</sub> = 0.<br>2. For each episode, list G for every step.<br>3. Mark first visits.<br>4. V(s) = average of the marked returns. Show the sum and the count.</p></div>
+<div id="p11"></div>
+<h3>Monte Carlo or dynamic programming?</h3>${tbl(['','Dynamic programming','Monte Carlo'],[['Needs the model?','Yes','No'],['When it updates','Every sweep, using other states’ estimates','Only after an episode ends'],['Main weakness','Model often unknown, slow with many states','High variance: averages jump around with few episodes. Needs episodes that end']])}
+<div class="exam"><b>“Why is DP unsuitable here?” (2 marks, June 2026)</b><p>“DP needs the transition probabilities and rewards of the environment, and these are not given. Only sample episodes are available, so Monte Carlo fits, because it averages observed returns without a model.”</p></div>`,
+init(r){const g=.5,z=S.mc([DEMO],g).det[0];let k=0;const d=()=>{$('#mc',r).innerHTML=DEMO.map((x,i)=>`<div class="chip ${k<=3?(i===3-k?'act':''):(z[i].fst?'fst':'rep')}"><small>time ${i}</small><b>${x.k}</b><small>reward</small>${R(x.r)}<small>return</small>${i>=3-k?V(z[i].G):'?'}${k>3?`<small>${z[i].fst?'first visit':'repeat visit'}</small>`:''}</div>`).join('')+'<div class="chip"><small>end</small>■</div>';
+  $('#mt',r).innerHTML=k===0?'After the end, the return is 0.':k<=3?`G<sub>${3-k}</sub> = ${R(z[3-k].r)} + ${G(g)}×${V(z[4-k]?.G||0)} = <b>${f(z[3-k].G)}</b>`:'First-visit uses only the green A (4). Every-visit uses both: (4 + 8)/2 = 6.';$('#mn',r).disabled=k===4};d();$('#mn',r).onclick=()=>{k++;d()};$('#mr',r).onclick=()=>{k=0;d()};
+ steps($('#ex',r),[`<b>E1 backwards:</b> G<sub>2</sub> = 8. G<sub>1</sub> = 0 + 0.5×8 = 4. G<sub>0</sub> = 2 + 0.5×4 = 4.`,`<b>E2 backwards:</b> G<sub>1</sub> = 6. G<sub>0</sub> = 4 + 0.5×6 = 7.`,'<b>A’s returns:</b> E1 time 0: 4 (first), E1 time 2: 8 (repeat), E2 time 1: 6 (first).','<b>First-visit V(A)</b> = (4 + 6)/2 = <b>5</b>','<b>Every-visit V(A)</b> = (4 + 8 + 6)/3 = <b>6</b>','<b>B’s returns:</b> E1: 4, E2: 7. Never repeated, so both methods give (4 + 7)/2 = <b>5.5</b>']);
+ practice($('#p11',r),'mc',[{n:'First and every visit',g:gMc}])}});
+
+/* ================= MC CONTROL ================= */
+const gCtl=()=>{const g=pick([.5,.8,.9]),e=pick([.1,.2,.4]),SS=['X','Y'],A=['go','stay'];let eps,z,ks=SS.flatMap(s=>A.map(a=>s+', '+a)),q,bst;do{eps=Array(3).fill(0).map(()=>Array(ri(3,4)).fill(0).map(()=>{const s=pick(SS),a=pick(A);return{s,a,k:s+', '+a,r:ri(-3,9)}}));z=S.mc(eps,g)}while(ks.some(k=>!z.first[k])||SS.some(s=>Math.abs(mean(z.first[s+', go'])-mean(z.first[s+', stay']))<.05));
+ q=Object.fromEntries(ks.map(k=>[k,mean(z.first[k])]));bst=Object.fromEntries(SS.map(s=>[s,q[s+', go']>q[s+', stay']?'go':'stay']));
+ return{q:`<p>γ = ${G(g)}, ε = <b>${e}</b>, two actions. Use first-visit MC for Q(s, a), then give the new ε-soft policy.</p>${eps.map((x,i)=>`<p>E${i+1}: ${epTxt(x,1)}</p>`).join('')}`,
+ fields:[...ks.map(k=>({l:`Q(${k}) =`,a:q[k]})),...SS.map(s=>({l:`π(go | ${s}) =`,a:bst[s]==='go'?1-e+e/2:e/2}))],hint:'Treat each (state, action) pair as its own item. First visit means the first time that <b>pair</b> appears in the episode.',
+ sol:mcSol(z,g,eps)+ks.map(k=>`<p><b>Q(${k})</b> = ${avgTxt(z.first[k])}</p>`).join('')+SS.map(s=>`<p>Best in ${s}: <b>${bst[s]}</b>, so it gets 1 − ${e} + ${e}/2 = ${f(1-e+e/2)}. The other gets ${f(e/2)}.</p>`).join('')}};
+const gIs=()=>{const g=pick([.5,.8,.9,1]),pl=pick([.8,.75,.9,.6]),E=[0,1].map(()=>Array(2).fill(0).map(()=>({a:pick(['L','R']),r:ri(0,8)})));if(E[0].every((x,i)=>x.a===E[1][i].a))E[1][0].a=E[1][0].a==='L'?'R':'L';const pr=a=>a==='L'?pl:1-pl,rh=E.map(e=>e.reduce((p,x)=>p*pr(x.a)/.5,1)),gs=E.map(e=>S.ret(e.map(x=>x.r),g)[0]),num=rh[0]*gs[0]+rh[1]*gs[1];
+ return{q:`<p>Behaviour policy b: L and R with 0.5 each. Target policy π: L with ${P(pl)}, R with ${P(1-pl)}, in every state. γ = ${G(g)}. Both episodes start in S.</p>${E.map((e,i)=>`<p>E${i+1}: ${e.map(x=>`${x.a} (${R(sg(x.r))})`).join(' → ')} → End</p>`).join('')}`,fields:[{l:'ρ<sub>1</sub> =',a:rh[0]},{l:'ρ<sub>2</sub> =',a:rh[1]},{l:'Ordinary v(S) =',a:num/2},{l:'Weighted v(S) =',a:num/(rh[0]+rh[1])}],hint:'ρ = product over the episode of π(action) / b(action). Ordinary divides by the number of episodes, weighted divides by the sum of ρ.',
+ sol:E.map((e,i)=>`<p>E${i+1}: ρ = ${e.map(x=>`(${f(pr(x.a))}/0.5)`).join('×')} = <b>${f(rh[i])}</b>, G = ${R(e[0].r)} + ${G(g)}×${R(e[1].r)} = ${f(gs[i])}, ρG = ${f(rh[i]*gs[i])}</p>`).join('')+`<p>Ordinary = ${f(num)} / 2 = <b>${f(num/2)}</b><br>Weighted = ${f(num)} / ${f(rh[0]+rh[1])} = <b>${f(num/(rh[0]+rh[1]))}</b></p>`}};
+add({t:'Monte Carlo that improves the policy',tag:'must',time:'45 min',h:()=>`
+<h2>Monte Carlo that improves the policy</h2><p class="meta">Uses: first-visit MC (lesson 11), q(s, a) (lesson 8), ε-greedy probabilities (lesson 4)</p>
+<p>Knowing V(s) says how good a state is. It does not say <b>which action</b> to take. To find that from V you would need the rule book, which we do not have. So we estimate Q(s, a) directly.</p>
+<p>The method is the same as lesson 11. Only the label changes: instead of “state A”, track the pair “state A with action x”.</p>
+${W('ε-soft policy','a policy where every action always keeps some chance, at least ε/m. ε-greedy is the most common ε-soft policy.')}
+${W('Monte Carlo control','run episodes, average returns to get Q(s, a), make the policy ε-greedy using those Q values, and repeat.')}
+<h3>Solved example</h3><p>States T and R, actions x and y. γ = 0.5, ε = 0.2.<br>E1: T, x (${R('+4')}) → R, y (${R('+6')}) → T, x (${R('+2')}) → End<br>E2: T, y (${R('+1')}) → R, x (${R('+2')}) → End</p><div class="card" id="ex"></div>
+<div class="trap"><b>Trap:</b> a pair can be a first visit even if its state was seen before. “T, y” after “T, x” is still the first visit of the pair “T, y”.</div>
+<div class="trap"><b>Trap:</b> if the question gives starting Q values and a pair never appears in the episode, keep its old Q.</div>
+<div class="exam"><b>How to write it</b><p>1. Returns table for each episode.<br>2. Q(s, a) = average of first-visit returns for each pair.<br>3. State the greedy action for each state.<br>4. Policy: greedy gets 1 − ε + ε/|A|, others get ε/|A|. |A| means the number of actions.</p></div>
+<div id="p12"></div>
+<h3>Why keep exploring?</h3>
+<p>If the policy always takes the same action in a state, no return is ever seen for the others. The agent may never find a better one. Two fixes:</p>
+${W('Exploring starts','begin episodes from random state-action pairs, so every pair gets tried.')}
+<p>The second fix is an ε-soft policy, which keeps every action possible at all times. It is easier in real life, because you often cannot choose where an episode starts.</p>
+<h3>Learning from somebody else’s episodes</h3>
+${W('On-policy and off-policy','on-policy: improve the same policy that produces the episodes. Off-policy: learn about one policy using episodes made by another.')}
+<p>Everything above was on-policy: the ε-soft policy made the episodes, and we improved that same policy.</p>
+<details><summary>Pseudocode: on-policy MC control with an ε-soft policy (asked in the 2025 makeup)</summary><pre>start with any ε-soft policy π, any Q(s,a), empty lists Returns(s,a)
+repeat forever:
+  generate an episode using π
+  G = 0
+  for each step t, from the last back to the first:
+    G = R(t+1) + γ G
+    if the pair (S_t, A_t) does not appear earlier in the episode:
+      add G to Returns(S_t, A_t)
+      Q(S_t, A_t) = average of Returns(S_t, A_t)
+      best = argmax_a Q(S_t, a)
+      π(a | S_t) = 1 − ε + ε/|A|  if a is best,  else ε/|A|</pre></details>
+${W('Target policy π and behaviour policy b','in off-policy learning, π is the one we want to know about, b is the one that made the episodes. b must have a non-zero chance for every action π might take. This is called coverage.')}
+<p>An episode that π likes more than b does should count more. The correction is a weight:</p>
+<div class="fx">ρ = product of ${fr('π(action | state)','b(action | state)')} over all steps</div>
+${W('Importance sampling','multiply each return by its weight ρ (say “rho”) before averaging, to correct for using the wrong policy.')}
+${tbl(['Type','Formula','Behaviour'],[['Ordinary','sum of ρG ÷ number of episodes','Correct on average (“unbiased”), but the estimate can jump around a lot (“high variance”)'],['Weighted','sum of ρG ÷ sum of ρ','Slightly off with few episodes (“biased”), but much steadier (“lower variance”). Usually preferred']])}
+<p><b>Example.</b> b picks L or R with 0.5 each. π picks L with 0.8, R with 0.2. Episode 1: L, L with G = 6. Episode 2: L, R with G = 2.</p><div class="card" id="ex2"></div>
+<div id="p12b"></div>`,
+init(r){const eps=[[['T','x',4],['R','y',6],['T','x',2]],[['T','y',1],['R','x',2]]];
+ steps($('#ex',r),['<b>E1 backwards:</b> G<sub>2</sub> = 2. G<sub>1</sub> = 6 + 0.5×2 = 7. G<sub>0</sub> = 4 + 0.5×7 = 7.5.','<b>E2 backwards:</b> G<sub>1</sub> = 2. G<sub>0</sub> = 1 + 0.5×2 = 2.','<b>First visit of each pair:</b> (T, x) at E1 time 0: 7.5. The later (T, x) with G = 2 is a repeat, so skip it.<br>(R, y): 7. (T, y): 2. (R, x): 2.',tbl(['State','Q for x','Q for y','Greedy'],[['T','<b>7.5</b>','2','x'],['R','2','<b>7</b>','y']]),'<b>ε-soft policy:</b> ε/|A| = 0.2/2 = 0.1. Greedy gets 1 − 0.2 + 0.1 = 0.9.',tbl(['State','π(x)','π(y)'],[['T','<b>0.9</b>','0.1'],['R','0.1','<b>0.9</b>']])]);
+ steps($('#ex2',r),['Episode 1: ρ = (0.8/0.5)×(0.8/0.5) = 1.6×1.6 = <b>2.56</b>','Episode 2: ρ = (0.8/0.5)×(0.2/0.5) = 1.6×0.4 = <b>0.64</b>','Weighted returns: 2.56×6 = 15.36 and 0.64×2 = 1.28. Sum = 16.64.','Ordinary: 16.64 / 2 = <b>8.32</b>. Notice this is bigger than any real return. That is the high variance.','Weighted: 16.64 / (2.56 + 0.64) = 16.64/3.2 = <b>5.2</b>']);
+ practice($('#p12',r),'ctl',[{n:'Q and new policy',g:gCtl}]);practice($('#p12b',r),'is',[{n:'Importance sampling',g:gIs}])}});
+
+/* ================= TD ================= */
+const gTd=()=>{const g=pick([.8,.9]),al=pick([.1,.3,.5]),v=ri(1,9),n=ri(1,12),rr=ri(-3,6),d=rr+g*n-v;return{q:`<p>V(s) = ${V(v)}. The agent gets reward ${R(rr)} and lands in s′ with V(s′) = ${V(n)}. α = ${al}, γ = ${G(g)}.</p>`,fields:[{l:'TD error δ =',a:d},{l:'New V(s) =',a:v+al*d}],hint:'δ = R + γV(s′) − V(s). New V = old V + α×δ.',sol:`<p>Target = ${R(rr)} + ${G(g)}×${V(n)} = ${f(rr+g*n)}<br>δ = ${f(rr+g*n)} − ${V(v)} = <b>${f(d)}</b><br>New V(s) = ${V(v)} + ${al}×(${f(d)}) = <b>${f(v+al*d)}</b></p>`}};
+const gCt=()=>{const g=.9,al=pick([.1,.5]),e=pick([.1,.2,.4]),q=ri(1,6),rr=ri(-2,5),a=ri(5,10),b=ri(0,4),ex=(1-e/2)*a+e/2*b,u=x=>q+al*(rr+g*x-q);return{q:`<p>Q(s, a) = ${V(q)}, R = ${R(rr)}, α = ${al}, γ = ${G(g)}. In s′: Q(s′, left) = ${V(a)}, Q(s′, right) = ${V(b)}. The policy is ε-greedy with ε = ${e}. The action really taken in s′ is <b>right</b>. Find the new Q(s, a) with each method.</p>`,fields:[{l:'SARSA =',a:u(b)},{l:'Q-learning =',a:u(a)},{l:'Expected SARSA =',a:u(ex)}],hint:'Only the “next value” changes. SARSA: right. Q-learning: the biggest. Expected SARSA: the average using ε-greedy probabilities.',
+ sol:`<p><b>SARSA:</b> next value = ${V(b)}<br>new Q = ${V(q)} + ${al}[${R(rr)} + 0.9×${V(b)} − ${V(q)}] = <b>${f(u(b))}</b><br><b>Q-learning:</b> next value = max = ${V(a)}<br>new Q = ${V(q)} + ${al}[${R(rr)} + 0.9×${V(a)} − ${V(q)}] = <b>${f(u(a))}</b><br><b>Expected SARSA:</b> next value = ${f(1-e/2)}×${V(a)} + ${f(e/2)}×${V(b)} = ${f(ex)}<br>new Q = ${V(q)} + ${al}[${R(rr)} + 0.9×${f(ex)} − ${V(q)}] = <b>${f(u(ex))}</b></p>`}};
+add({t:'TD, SARSA, Q-learning (backup)',tag:'back',time:'45 min',h:()=>`
+<h2>TD, SARSA, Q-learning</h2><p class="meta">Uses: step size α (lesson 3), Q(s, a) and ε-greedy (lesson 12). SARSA and Q-learning are in your syllabus but did not appear in the 12 past mid-sems. They do appear in end-sems. Do this after lessons 1 to 12.</p>
+<p>Monte Carlo waits for the episode to finish. Imagine driving home and guessing 30 minutes. After 10 minutes you hit a jam. You would change your guess <b>now</b>, not after you reach home. TD does this.</p>
+${W('Temporal-Difference (TD) learning','update a value after every single step, using the reward just received plus the current guess of the next state’s value.')}
+<p>It is the lesson 3 formula again. Only the target is new:</p>
+<div class="fx">V(s) ← ${V('V(s)')} + α[ ${R('R')} + ${G('γ')}${V('V(s′)')} − ${V('V(s)')} ]</div>
+${W('TD target and TD error δ','the target is R + γV(s′). The error δ (say “delta”) is target minus old value, the part in brackets.')}
+${W('TD(0)','the name of this simplest TD method, which looks one step ahead.')}
+${W('Bootstrapping','updating a guess using another guess. TD and DP do it. Monte Carlo does not.')}
+<p><b>Example.</b> V(s) = 5, R = 3, V(s′) = 4, α = 0.3, γ = 0.9. Target = 3 + 3.6 = 6.6. δ = 1.6. New V(s) = 5 + 0.3×1.6 = <b>5.48</b>.</p>
+<h3>Three ways to learn Q</h3><p>All three use Q(s,a) ← Q(s,a) + α[ R + γ × <b>next value</b> − Q(s,a) ]. They differ only in the “next value”.</p>
+${W('SARSA','next value = Q of the action really taken next. The name is the order State, Action, Reward, State, Action. On-policy.')}
+${W('Q-learning','next value = the highest Q in the next state, whatever the agent really does. Off-policy.')}
+${W('Expected SARSA','next value = average of the next Qs, weighted by the policy’s probabilities.')}
+<div class="card"><p>Q(s,a) = 2, R = 1, α = 0.5, γ = 0.9. Next state: Q(left) = 6, Q(right) = 2. The agent really goes right.</p>${slider('te','ε =',0,1,.1,.2)}<div id="tb"></div><p id="tt"></p></div>
+<div class="trap"><b>Trap:</b> if the next state is terminal, the next value is 0 for all three.</div>
+<div id="p13"></div>
+<h3>Between TD and Monte Carlo</h3>
+${W('n-step return','use n real rewards, then the guess. For two steps: R<sub>1</sub> + γR<sub>2</sub> + γ²V(S<sub>2</sub>). One step is TD(0). All the way to the end is Monte Carlo.')}
+<p><b>Example.</b> R<sub>1</sub> = 2, R<sub>2</sub> = 3, V(S<sub>2</sub>) = 10, γ = 0.5: 2 + 1.5 + 0.25×10 = <b>6</b>.</p>
+${W('TD(λ)','instead of choosing one n, blend all n-step returns. λ (lambda) from 0 to 1 sets the blend. λ = 0 gives TD(0), λ = 1 gives Monte Carlo.')}
+<p>The n-step return gets weight (1 − λ)λ<sup>n−1</sup>, and the full return gets whatever weight is left. <b>Example:</b> an episode ends after 2 steps, one-step return = 4, full return = 3.5, λ = 0.5. Blend = 0.5×4 + 0.5×3.5 = <b>3.75</b>.</p>
+<h3>All methods together</h3>${tbl(['','DP','Monte Carlo','TD'],[['Needs the model','Yes','No','No'],['Bootstraps','Yes','No','Yes'],['Updates','each sweep','end of episode','every step'],['Works without episode end','Yes','No','Yes'],['Variance','None from sampling','High','Lower than MC']])}
+${W('Value-based and policy-based','value-based methods learn values and then pick the best action (Q-learning). Policy-based methods learn the policy’s probabilities directly. Policy-based methods come after the mid-sem.')}`,
+init(r){onS(r,['te'],e=>{const u=x=>2+.5*(1+.9*x-2),ex=(1-e/2)*6+e/2*2;$('#tb',r).innerHTML=bars([['SARSA',[[u(2),'#0b6e69']],f(u(2))],['Expected',[[u(ex),'#6f35b0']],f(u(ex))],['Q-learning',[[u(6),'#1559b8']],f(u(6))]],5);$('#tt',r).innerHTML=`Next values: SARSA uses 2 (right). Q-learning uses 6 (max). Expected SARSA uses ${f(1-e/2)}×6 + ${f(e/2)}×2 = ${f(ex)}. ${e===0?'With ε = 0 the policy is greedy, so Expected SARSA equals Q-learning.':'Expected SARSA lies between the lowest and highest because it is an average.'}`});
+ practice($('#p13',r),'td',[{n:'TD(0)',g:gTd},{n:'SARSA, Q-learning, Expected',g:gCt}])}});
+
+/* ================= THEORY ================= */
+const CARDS=[
+['How is RL different from supervised learning?','RL learns from rewards by trying actions, and nobody gives the correct action. Supervised learning learns from examples that already carry the correct answer.'],
+['How is RL different from unsupervised learning?','Unsupervised learning finds patterns in data with no goal signal. RL chooses actions to get the most total reward.'],
+['Name the four elements of RL.','Policy: which action to take in each state. Reward: the immediate number received. Value: expected total future reward. Model: predicts the next state and reward.'],
+['Immediate reward or long-term value?','Reward is what you get right now. Value is the total discounted reward expected from now on, so a low-reward action can still have a high value.'],
+['Why is V(s) not enough to choose actions without a model?','V(s) does not say which action caused the return. Without transition probabilities we cannot look one step ahead, so we need q(s, a) to compare actions.'],
+['Why might a fixed deterministic policy with Monte Carlo miss the best policy?','It always takes the same action, so other actions never get a return. Fix: ε-soft policies or exploring starts.'],
+['What happens with a very small γ?','The agent becomes short-sighted (myopic). It prefers immediate reward and may ignore a large reward further away.'],
+['What happens with γ = 0?','The future term disappears: v*(s) = max over actions of the expected immediate reward. The agent acts only for the next reward.'],
+['Two limitations of Monte Carlo compared with DP.','It must wait until an episode ends, so it does not suit continuing tasks. It has high variance because it averages sampled returns.'],
+['When is DP suitable?','When all transition probabilities and rewards are known and the number of states is small. Example: a small grid robot with a known map.'],
+['One model-based and one model-free algorithm?','Model-based: value iteration (needs the rule book). Model-free: Monte Carlo control or Q-learning (learns from experience).'],
+['Role of recursion in q(s, a)?','It writes q as immediate reward plus discounted next value. So we can improve estimates step by step from other estimates, without waiting for a full episode.'],
+['A maze robot gets +1 for escaping and 0 otherwise, with no discount. Why does it not improve?','Every escape gives a return of 1, fast or slow, so there is no reason to hurry. Fix: give −1 per step, or use γ below 1.'],
+['What if every reward is multiplied by 10?','All values are multiplied by 10 too. The order of actions stays the same, so the optimal policy does not change.'],
+['What if the same constant is added to every reward?','In a continuing task every value rises by c/(1 − γ), so the policy stays the same. In an episodic task it can change behaviour, because longer episodes collect the constant more times.'],
+['Is an ε-greedy policy ε-soft?','Yes. ε-soft means every action has probability at least ε/|A|. ε-greedy meets this and gives all the remaining probability to the best action.'],
+['What does c do in UCB?','It controls the size of the exploration bonus. Larger c tries rarely chosen actions more. c = 0 is plain greedy.'],
+['When is greedy better than ε-greedy?','When rewards have no noise and do not change. One try shows each arm’s true reward, so later random picks only lose reward.']];
+add({t:'Short answers (theory marks)',tag:'must',time:'30 min',h:()=>`
+<h2>Short answers</h2><p class="meta">These use only words from lessons 1 to 13. Most were asked in the past papers.</p>
+<p>Say the answer aloud, then flip. Mark the ones you know. In the exam, add one word from the given story to every answer, because the papers penalise vague ones.</p>
+<p><b id="kn"></b></p><div id="cd"></div>`,
+init(r){store.k??={};const n=()=>$('#kn',r).textContent=`Known: ${Object.values(store.k).filter(Boolean).length} of ${CARDS.length}`;$('#cd',r).innerHTML=CARDS.map((c,i)=>`<details><summary>${i+1}. ${c[0]}</summary><p>${c[1]}</p><label><input type="checkbox" data-c="${i}" ${store.k[i]?'checked':''}> I know this one</label></details>`).join('');$('#cd',r).onchange=e=>{store.k[e.target.dataset.c]=e.target.checked;save();n()};n()}});
+
+/* ================= MOCK ================= */
+const mock=()=>{const st=[['X',1],['Y',0],['X',0],['Z',1],['Z',0],['Y',1],['Y',1],['X',0]],A=['X','Y','Z'],z=S.avg(st,A),u=S.ucb(z.Q,z.N,1.5,8);
+ const m={S:['Calm','Busy','Jam'],T:{Calm:{Go:[[.8,'Calm',4],[.2,'Busy',1]],Hold:[[1,'Calm',2]]},Busy:{Go:[[.5,'Calm',3],[.5,'Jam',-4]],Hold:[[1,'Busy',0]]},Jam:{Go:[[.3,'Busy',5],[.7,'Jam',-3]],Hold:[[1,'Jam',-2]]}}},v0={Calm:0,Busy:0,Jam:0},x=S.vi(m,v0,.9);
+ const E=[[['P',2],['Q',-1],['P',4]],[['Q',3],['P',1]],[['P',0],['P',5],['Q',4]]].map(e=>e.map(([k,r])=>({k,r}))),mc=S.mc(E,.5);
+ return[
+ {t:'Question 1: Bandit',i:`<p>A coupon app shows X, Y or Z at each step. All Q start at 0.</p>${stTable(st)}`,p:[
+  ['(a) Find Q(X), Q(Y), Q(Z) by incremental averaging.',2,avgLog(z,A),'0.5 formula, 0.5 for each Q'],
+  ['(b) Use UCB with c = 1.5 to choose the next coupon.',2,`<p>Taking t = 8 plays so far, ln 8 = 2.079.</p>${tbl(['Arm','N','Q','UCB'],A.map(a=>[a,z.N[a],f(z.Q[a]),`${f(z.Q[a])} + 1.5√(2.079/${z.N[a]}) = <b>${f(u[a])}</b>`]))}<p>Choose <b>${best(u)[0]}</b>.</p>`,'0.5 formula, 1 for values, 0.5 for the choice'],
+  ['(c) If ε-greedy with ε = 0.2 is used instead, find the probability of each coupon at step 9.',2,`<p>Greedy = Y (Q = 0.667). ε/m = 0.2/3 = 0.067.<br>P(Y) = 0.8 + 0.067 = <b>0.867</b>, P(X) = P(Z) = <b>0.067</b>.</p>`,'1 greedy arm and formula, 1 values']]},
+ {t:'Question 2: MDP and Bellman',i:`<p>A maintenance agent finds a faulty machine. <b>Repair now:</b> works with probability 0.9 (+8), breaks with 0.1 (−4), then the episode ends. <b>Test first:</b> with probability 0.5 the machine is fine (+6) and the episode ends. Otherwise it needs repair (−1), and a repair with the same chances is done automatically. γ = 0.9.</p>`,p:[
+  ['(a) Define the MDP: states, actions, transitions, rewards. Draw the diagram.',2,`<p>States: F (faulty), N (needs repair), and end states Works, Broken, Fine. Actions: Repair or Test in F. In N the repair is automatic.</p>${tbl(['From','Action','To','Prob','Reward'],[['F','Repair','Works (end)','0.9','+8'],['F','Repair','Broken (end)','0.1','−4'],['F','Test','Fine (end)','0.5','+6'],['F','Test','N','0.5','−1'],['N','auto','Works (end)','0.9','+8'],['N','auto','Broken (end)','0.1','−4']])}`,'0.5 states and actions, 0.5 table, 1 diagram'],
+  ['(b) Write the Bellman optimality equations and find v* for each non-end state.',2,`<p>v*(N) = 0.9[8 + 0] + 0.1[−4 + 0] = 7.2 − 0.4 = <b>6.8</b><br>Repair: 0.9×8 + 0.1×(−4) = 6.8<br>Test: 0.5[6 + 0] + 0.5[−1 + 0.9×6.8] = 3 + 0.5×5.12 = 5.56<br>v*(F) = max(6.8, 5.56) = <b>6.8</b>, so Repair now.</p>`,'1 equations, 0.5 for each value'],
+  ['(c) The reward for “fine” rises from 6 to 10. Does the decision change?',2,`<p>Test: 0.5×10 + 0.5×5.12 = <b>7.56</b>. This beats 6.8, so the agent now tests first, because the fine outcome pays enough to risk the delay.</p>`,'1 recomputation, 1 conclusion with reason']]},
+ {t:'Question 3: Value iteration',i:mdpTable(m),p:[
+  ['(a) Do one synchronous sweep from V₀ = 0 with γ = 0.9.',4,viSol(m,v0,.9,x),'1 for each state, 1 for a clear table'],
+  ['(b) Give the policy after this sweep. Would γ = 0.1 change this sweep? Explain.',2,`<p>${m.S.map(s=>`π(${s}) = <b>${x.pi[s][0]}</b>`).join(', ')}.<br>No change in this sweep, because γ multiplies V₀ = 0. From the second sweep, γ = 0.1 makes the agent short-sighted, so the policy could differ.</p>`,'1 policy, 1 explanation']]},
+ {t:'Question 4: Monte Carlo',i:`<p>γ = 0.5.</p>${E.map((e,i)=>`<p>E${i+1}: ${epTxt(e)}</p>`).join('')}`,p:[
+  ['(a) First-visit estimates of V(P) and V(Q).',2,mcSol(mc,.5)+['P','Q'].map(k=>`<p>V(${k}) = ${avgTxt(mc.first[k])}</p>`).join(''),'1 returns, 1 averages'],
+  ['(b) Every-visit estimates.',2,['P','Q'].map(k=>`<p>V(${k}) = ${avgTxt(mc.every[k])}</p>`).join(''),'1 for all visits listed, 1 averages'],
+  ['(c) Why can we not use dynamic programming here? Two sentences.',2,'<p>DP needs the transition probabilities and rewards of the model, which are not given. Monte Carlo works because it averages the returns seen in these episodes.</p>','1 missing model, 1 why MC fits']]},
+ {t:'Question 5: Short questions',i:'',p:[
+  ['(a) γ = 0.5, T = 4, rewards R₁ to R₄ = 2, −2, 4, 8. Find G₀ to G₄.',2,`<p>${retwork([2,-2,4,8],.5)}</p>`,'1 backward method, 1 values'],
+  ['(b) A warehouse robot picks which shelf to visit next while its battery drains. Bandit or MDP? Justify.',2,'<p>MDP. Each choice changes the robot’s position and battery (the next state), so it affects later rewards. A bandit has no changing state, so it does not fit.</p>','1 class, 1 reason using the story'],
+  ['(c) Compare policy iteration and value iteration on number of rounds and cost per round.',2,'<p>Policy iteration needs fewer rounds, because the policy often settles before the values do. Value iteration is cheaper per round, because it does one max update per state and no full evaluation.</p>','1 for each point']]}]};
+let tick;
+add({t:'Timed mock paper',tag:'fin',time:'2 hours',h:()=>`
+<h2>Timed mock paper</h2><p class="meta">5 questions, 6 marks each, 2 hours. Same layout as the June 2026 papers, with new questions.</p>
+<div class="card"><div class="row"><span class="timer" id="tm">2:00:00</span><button class="pri" id="ts">Start timer</button><button id="tr0">Reset</button></div><p>Use paper and a calculator. Close your notes. Spend about 22 minutes on each question and keep 10 minutes to check. Open the answers only at the end, then give yourself marks.</p></div>
+<div id="mk"></div><div class="card"><b id="tot" style="font-size:22px"></b><p id="adv"></p></div>
+<h3>Next, try a real paper</h3><p>In your “04 Past Year Papers” folder: “DRL - Dec 2025 - Midsem.pdf”. Its answers are in “EC2-Regular Key.pdf”.</p>`,
+init(r){const q=mock();$('#mk',r).innerHTML=q.map((x,i)=>`<div class="card"><h3 style="margin-top:0">${x.t} [6 marks]</h3>${x.i}${x.p.map((p,j)=>`<p><b>${p[0]}</b> [${p[1]}]</p><details><summary>Answer and marks</summary>${p[2]}<p class="ask">Marks: ${p[3]}</p><label>My marks: <select data-m="${i}-${j}"><option value="">choose</option>${Array.from({length:p[1]*2+1},(_,k)=>`<option ${store.marks[i+'-'+j]===String(k/2)?'selected':''}>${k/2}</option>`).join('')}</select></label></details>`).join('')}</div>`).join('');
+ const LS=[[2,4,5],[7,8],[9],[11],[6,7,10]];const t=()=>{let s=0,n=0;const w=[];q.forEach((x,i)=>{let a=0,c=0;x.p.forEach((_,j)=>{const m=store.marks[i+'-'+j];if(m!==undefined&&m!==''){a+=+m;c++;n++}});s+=a;if(c===3||c===x.p.length)if(a<4)w.push(`Question ${i+1}: redo lessons ${LS[i].join(', ')}`)});$('#tot',r).textContent=n?`Your total: ${s} / 30`:'Your total appears here';$('#adv',r).innerHTML=w.length?w.join('<br>'):n===14?'Every question scored 4 or more.':''};t();
+ $('#mk',r).onchange=e=>{if(!e.target.dataset.m)return;store.marks[e.target.dataset.m]=e.target.value;save();t()};
+ let left=7200,end=0;const sh=()=>{const x=Math.max(0,Math.round(left));$('#tm',r).textContent=`${Math.floor(x/3600)}:${String(Math.floor(x%3600/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};clearInterval(tick);
+ $('#ts',r).onclick=e=>{if(tick&&end){clearInterval(tick);end=0;e.target.textContent='Continue';return}end=Date.now()+left*1000;e.target.textContent='Pause';tick=setInterval(()=>{left=(end-Date.now())/1000;sh();if(left<=0){clearInterval(tick);end=0;left=0;$('#tm',r).textContent='Time is up'}},500)};
+ $('#tr0',r).onclick=()=>{clearInterval(tick);end=0;left=7200;sh();$('#ts',r).textContent='Start timer'}}});
+
+/* ================= SHEET ================= */
+add({t:'Formula sheet',tag:'fin',time:'15 min',h:()=>`
+<h2>Formula sheet</h2><p class="meta">The exam is closed book, so practise writing this from memory. It also prints (Ctrl + P).</p>
+${[['Bandits',[['Sample average','Q ← Q + (1/n)(R − Q)'],['Constant step','Q ← Q + α(R − Q)'],['ε-greedy','best arm: 1 − ε + ε/m. Others: ε/m'],['UCB','Q(a) + c√(ln t / N(a))'],['Random or not','chosen arm not among the best before the step: definitely. Otherwise: possibly']]],
+['Returns',[['Backward','G<sub>t</sub> = R<sub>t+1</sub> + γG<sub>t+1</sub>, G<sub>T</sub> = 0'],['Same reward forever','R / (1 − γ)']]],
+['Bellman',[['Action value','q(s,a) = Σ p(s′|s,a)[r + γV(s′)]'],['Given policy','v<sub>π</sub>(s) = Σ<sub>a</sub> π(a|s) q<sub>π</sub>(s,a)'],['Best','v*(s) = max<sub>a</sub> q*(s,a)'],['End state','V = 0']]],
+['Dynamic programming (model known)',[['Value iteration','V<sub>k+1</sub>(s) = max<sub>a</sub> Σ p[r + γV<sub>k</sub>(s′)]'],['Evaluate','V(s) = Σ p[r + γV(s′)] for the policy’s action only'],['Improve','π(s) = argmax<sub>a</sub> Σ p[r + γV(s′)]'],['Synchronous / in-place','old values only / newest values at once']]],
+['Monte Carlo (model not known)',[['V or Q','average of returns G'],['First / every visit','first appearance in each episode / all appearances'],['ε-soft','best: 1 − ε + ε/|A|. Others: ε/|A|'],['Importance ratio','ρ = product of π(a|s) / b(a|s)'],['Ordinary / weighted','ΣρG / number of episodes, or ΣρG / Σρ']]],
+['TD',[['TD(0)','V(s) ← V(s) + α[R + γV(s′) − V(s)]'],['SARSA','target R + γQ(s′, a′)'],['Q-learning','target R + γ max Q(s′, a)'],['Expected SARSA','target R + γ Σ π(a|s′)Q(s′, a)']]]].map(([t,rw])=>`<h3>${t}</h3>${tbl(['Name','Formula'],rw)}`).join('')}
+<h3>Last checks in the exam hall</h3><ul><li>Calculator: “ln”, not “log”.</li><li>Write the formula before the numbers. It earns marks.</li><li>Check that probabilities add to 1.</li><li>Keep 3 decimals until the last line.</li><li>State your assumption at the top (tie-break, meaning of t).</li><li>Stuck on a part? Write the formula and put in the numbers. Move on.</li></ul>`});
+
+/* ---------- shell ---------- */
+LES.forEach((l,i)=>{cur=i;l.html=l.h()});
+const TAG={must:'High marks',base:'Foundation',back:'Backup',fin:'Finish'};
+function nav(i){const n=LES.length,d=LES.filter((_,k)=>store.done[k]).length;
+ $('#nav').innerHTML=`<h1>DRL mid-sem from zero</h1><div class="bar" role="img" aria-label="${d} of ${n} lessons done"><i style="width:${d/n*100}%"></i></div>`+LES.map((l,k)=>`<a href="#${k}" class="${k===i?'on ':''}${store.done[k]?'done':''}" ${k===i?'aria-current="page"':''}><span class="n">${store.done[k]?'✓':k}</span><span>${l.t}<small>${TAG[l.tag]} · ${l.time}</small></span></a>`).join('')+`<button id="wordsBtn">Words so far</button>`;
+ $('#wordsBtn').onclick=()=>{const w=$('#words');w.innerHTML=`<h3 style="margin-top:0">Words so far (up to lesson ${i})</h3>${GLOS.filter(g=>g.i<=i).map(g=>`<p><b>${g.term}</b> <span class="ask">(lesson ${g.i})</span><br>${g.def}</p>`).join('')||'<p>No words yet.</p>'}<button class="pri">Close</button>`;$('button',w).onclick=()=>w.close();w.showModal();w.scrollTop=0}}
+function show(){let i=parseInt(location.hash.slice(1));if(!(i>=0&&i<LES.length))i=0;clearInterval(tick);const l=LES[i],m=$('#main');
+ m.innerHTML=`<span class="tag ${l.tag}">${TAG[l.tag]}</span>${l.html}<div class="foot">${i?`<button data-go="${i-1}">Back</button>`:'<span></span>'}<button class="pri" data-go="${i+1<LES.length?i+1:0}" data-done="1">${i+1<LES.length?`Done. Next: ${LES[i+1].t}`:'Done. Back to start'}</button></div>`;
+ l.init&&l.init(m);nav(i);$('#nav').classList.remove('open');scrollTo(0,0);
+ $$('[data-go]',m).forEach(b=>b.onclick=()=>{if(b.dataset.done){store.done[i]=1;save()}location.hash=b.dataset.go;m.focus({preventScroll:true})})}
+$('#menu').onclick=()=>$('#nav').classList.toggle('open');
+addEventListener('hashchange',show);show();
+
+</script>
+</body>
+</html>

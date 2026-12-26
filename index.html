@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Study Guides — ACI &amp; DRL</title>
+  <style>
+    :root {
+      --ink: #1d2733;
+      --mut: #55626f;
+      --line: #d5dde4;
+      --acc: #0b6e69;
+      --acc-drl: #3b4cca;
+      --bg: #f3f6f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 "Segoe UI", Roboto, system-ui, sans-serif;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    h1 {
+      font-size: 30px;
+      line-height: 1.2;
+      margin: 0 0 6px;
+    }
+    .sub {
+      color: var(--mut);
+      margin: 0 0 28px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .group {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--acc);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .group.drl {
+      border-top-color: var(--acc-drl);
+    }
+    h2 {
+      font-size: 20px;
+      margin: 0 0 14px;
+    }
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    a.card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    }
+    a.card:hover {
+      border-color: var(--acc);
+      background: #f8fbfb;
+      transform: translateY(-1px);
+    }
+    .drl a.card:hover {
+      border-color: var(--acc-drl);
+      background: #f7f8ff;
+    }
+    .card-title {
+      font-weight: 600;
+      font-size: 16px;
+      display: block;
+    }
+    .card-desc {
+      color: var(--mut);
+      font-size: 13.5px;
+      display: block;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Study Guides</h1>
+    <p class="sub">Mid-semester cheat sheets, from-zero study guides, and top probable questions.</p>
+    <div class="grid">
+      <section class="group">
+        <h2>ACI</h2>
+        <div class="links">
+          <a class="card" href="./aci-cheat-sheet.html">
+            <span class="card-title">ACI Cheat Sheet</span>
+            <span class="card-desc">Quick reference of key formulas, methods, and exam traps.</span>
+          </a>
+          <a class="card" href="./aci-ec2-study-guide.html">
+            <span class="card-title">ACI EC2 Study Guide</span>
+            <span class="card-desc">ACI mid-sem from zero — full walkthrough and examples.</span>
+          </a>
+          <a class="card" href="./aci-top-5-questions.html">
+            <span class="card-title">ACI Top 5 Questions</span>
+            <span class="card-desc">The 5 most probable exam questions with worked solutions.</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="group drl">
+        <h2>DRL</h2>
+        <div class="links">
+          <a class="card" href="./drl-cheat-sheet.html">
+            <span class="card-title">DRL Cheat Sheet</span>
+            <span class="card-desc">Quick reference of key formulas, methods, and exam traps.</span>
+          </a>
+          <a class="card" href="./drl-ec2-study-guide.html">
+            <span class="card-title">DRL EC2 Study Guide</span>
+            <span class="card-desc">DRL mid-sem from zero — full walkthrough and examples.</span>
+          </a>
+          <a class="card" href="./drl-top-5-questions.html">
+            <span class="card-title">DRL Top 5 Questions</span>
+            <span class="card-desc">The 5 most probable exam questions with worked solutions.</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
