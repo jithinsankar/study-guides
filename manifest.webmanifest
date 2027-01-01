@@ -1,7 +1,7 @@
 {
-  "name": "ACI & DRL Study Guides",
+  "name": "ACI, DRL, NLP & UDL Study Guides",
   "short_name": "Study Guides",
-  "description": "Offline-ready ACI and DRL mid-semester cheat sheets, study guides, and top probable questions.",
+  "description": "Offline-ready ACI, DRL, NLP, and UDL mid-semester cheat sheets, study guides, and top probable questions.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

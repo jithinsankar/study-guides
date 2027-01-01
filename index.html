@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>Study Guides — ACI &amp; DRL</title>
+  <title>Study Guides — ACI, DRL, NLP &amp; UDL</title>
   <style>
     :root {
       --ink: #1d2733;
@@ -15,6 +15,8 @@
       --line: #d5dde4;
       --acc: #0b6e69;
       --acc-drl: #3b4cca;
+      --acc-nlp: #9a5b13;
+      --acc-udl: #7b3fa0;
       --bg: #f3f6f8;
     }
     * { box-sizing: border-box; }
@@ -93,8 +95,11 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 20px;
+    }
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: 1fr; }
     }
     .group {
       background: #fff;
@@ -103,9 +108,9 @@
       border-radius: 12px;
       padding: 20px;
     }
-    .group.drl {
-      border-top-color: var(--acc-drl);
-    }
+    .group.drl { border-top-color: var(--acc-drl); }
+    .group.nlp { border-top-color: var(--acc-nlp); }
+    .group.udl { border-top-color: var(--acc-udl); }
     h2 {
       font-size: 20px;
       margin: 0 0 14px;
@@ -132,6 +137,14 @@
     .drl a.card:hover {
       border-color: var(--acc-drl);
       background: #f7f8ff;
+    }
+    .nlp a.card:hover {
+      border-color: var(--acc-nlp);
+      background: #fdf9f3;
+    }
+    .udl a.card:hover {
+      border-color: var(--acc-udl);
+      background: #faf6fd;
     }
     .card-title {
       font-weight: 600;
@@ -195,6 +208,42 @@
           </a>
         </div>
       </section>
+
+      <section class="group nlp">
+        <h2>NLP</h2>
+        <div class="links">
+          <a class="card" href="./nlp-cheat-sheet.html">
+            <span class="card-title">NLP Cheat Sheet</span>
+            <span class="card-desc">Quick reference of key formulas, methods, and exam traps.</span>
+          </a>
+          <a class="card" href="./nlp-ec2-study-guide.html">
+            <span class="card-title">NLP EC2 Study Guide</span>
+            <span class="card-desc">NLP mid-sem from zero — full walkthrough and examples.</span>
+          </a>
+          <a class="card" href="./nlp-top-5-questions.html">
+            <span class="card-title">NLP Top 5 Questions</span>
+            <span class="card-desc">The 5 most probable exam questions with worked solutions.</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="group udl">
+        <h2>UDL</h2>
+        <div class="links">
+          <a class="card" href="./udl-cheat-sheet.html">
+            <span class="card-title">UDL Cheat Sheet</span>
+            <span class="card-desc">Quick reference of key formulas, methods, and exam traps.</span>
+          </a>
+          <a class="card" href="./udl-ec2-study-guide.html">
+            <span class="card-title">UDL EC2 Study Guide</span>
+            <span class="card-desc">UDL mid-sem from zero — full walkthrough and examples.</span>
+          </a>
+          <a class="card" href="./udl-top-5-questions.html">
+            <span class="card-title">UDL Top 5 Questions</span>
+            <span class="card-desc">The 5 most probable exam questions with worked solutions.</span>
+          </a>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -207,16 +256,26 @@
     function markReady() {
       pill.classList.add('ready');
       pillText.textContent = navigator.onLine
-        ? 'Ready offline (all 6 guides saved)'
+        ? 'Ready offline (all 12 guides saved)'
         : 'Offline mode (using saved copy)';
     }
 
     if ('serviceWorker' in navigator) {
+      const hadController = !!navigator.serviceWorker.controller;
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController && !refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+
       navigator.serviceWorker.register('./sw.js').then((reg) => {
+        reg.update().catch(() => {});
         if (navigator.serviceWorker.controller || reg.active) {
           markReady();
         } else {
-          pillText.textContent = 'Saving all 6 guides for offline…';
+          pillText.textContent = 'Saving all 12 guides for offline…';
           navigator.serviceWorker.ready.then(markReady);
         }
       }).catch(() => {

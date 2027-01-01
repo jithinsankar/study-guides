@@ -1,4 +1,4 @@
-const CACHE_NAME = 'study-guides-v1';
+const CACHE_NAME = 'study-guides-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,12 @@ const ASSETS = [
   './drl-cheat-sheet.html',
   './drl-ec2-study-guide.html',
   './drl-top-5-questions.html',
+  './nlp-cheat-sheet.html',
+  './nlp-ec2-study-guide.html',
+  './nlp-top-5-questions.html',
+  './udl-cheat-sheet.html',
+  './udl-ec2-study-guide.html',
+  './udl-top-5-questions.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'

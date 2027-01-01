@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UDL mid-sem from zero</title>
+<style>
+:root{--ink:#1d2733;--mut:#5a6775;--line:#d9e0e7;--bg:#f5f7f9;--card:#fff;--acc:#0b6e69;--accbg:#e3f3f1;
+--r:#a84b00;--rb:#fff0e0;--v:#1559b8;--vb:#e6f0fd;--p:#6f35b0;--pb:#f2eafb;--g:#b3205f;--gb:#fde9f1;--ok:#1b7a3d;--okb:#e5f5ea;--no:#b3261e;--nob:#fdeceb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+#app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+nav{background:#fff;border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:18px;margin:0 8px 10px}
+nav .bar{height:8px;background:#e6ebf0;border-radius:8px;margin:0 8px 14px;overflow:hidden}
+nav .bar i{display:block;height:100%;background:var(--acc)}
+nav a{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+nav a:hover{background:#f0f4f7}
+nav a.on{background:var(--accbg);font-weight:600}
+nav a .n{flex:0 0 24px;height:24px;border-radius:50%;background:#e6ebf0;font-size:12px;display:grid;place-items:center;font-weight:600}
+nav a.done .n{background:var(--ok);color:#fff}
+nav small{display:block;color:var(--mut);font-weight:400;font-size:12.5px}
+main{padding:30px 34px 90px;max-width:940px;width:100%;margin:0 auto}
+h2{font-size:30px;line-height:1.2;margin:4px 0 8px}
+h3{font-size:21px;margin:36px 0 8px}
+h4{font-size:17px;margin:18px 0 4px}
+p{margin:9px 0}
+.meta{color:var(--mut);font-size:15px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+.word{background:var(--accbg);border-radius:10px;padding:11px 16px;margin:12px 0}
+.word dfn{font-style:normal;font-weight:700;color:#07504c}
+.word em{font-style:normal;font-size:12.5px;color:#07504c;display:block;font-weight:600}
+.trap{background:var(--nob);border-radius:10px;padding:11px 16px;margin:14px 0}
+.trap>b:first-child{color:var(--no)}
+.exam{background:#fffbe8;border:1px solid #ecdca0;border-radius:10px;padding:13px 18px;margin:16px 0}
+.exam>b:first-child{color:#6d5300}
+.fx{background:#fff;border:2px solid var(--acc);border-radius:12px;padding:13px 18px;margin:14px 0;font-size:20px;text-align:center;overflow-x:auto}
+.r{color:var(--r)}.v{color:var(--v)}.p{color:var(--p)}.g{color:var(--g)}
+.r,.v,.p,.g{font-weight:600}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
+.tag.must{background:var(--nob);color:var(--no)}.tag.base{background:var(--vb);color:var(--v)}.tag.back{background:#eceff2;color:#46525e}.tag.fin{background:var(--okb);color:var(--ok)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.9em;margin:0 3px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+table{border-collapse:collapse;margin:12px 0;font-size:16px;max-width:100%}
+th,td{border:1px solid var(--line);padding:6px 11px;text-align:left;vertical-align:top}
+th{background:#eef2f5;font-weight:600}
+td.hl,tr.hl td{background:#fff6d1}
+.tw{overflow-x:auto}
+button{font:inherit;font-size:15.5px;border:1px solid #b8c3cd;background:#fff;border-radius:8px;padding:7px 15px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0f4f7}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.pri:hover{background:#095954}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input[type=text]{font:inherit;width:104px;padding:6px 9px;border:1px solid #9aa7b3;border-radius:7px}
+select{font:inherit;font-size:15.5px;padding:6px 8px;border:1px solid #9aa7b3;border-radius:7px;background:#fff;max-width:100%}
+input[type=range]{width:210px;accent-color:var(--acc)}
+.fields{display:flex;flex-wrap:wrap;gap:12px 22px;margin:14px 0}
+.fields label{display:flex;gap:8px;align-items:center}
+.good input,.good select{border-color:var(--ok);background:var(--okb)}
+.bad input,.bad select{border-color:var(--no);background:var(--nob)}
+.mk{font-size:14px;font-weight:600}.good .mk{color:var(--ok)}.bad .mk{color:var(--no)}
+.fb{min-height:26px;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.sol{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
+.prac{border:2px solid #b9d9d6}
+.prac>h4{margin-top:0;font-size:19px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.st{padding:9px 0 9px 42px;position:relative;border-top:1px solid #edf1f4}
+.st:first-child{border-top:0}
+.st:before{content:attr(data-n);position:absolute;left:4px;top:11px;width:25px;height:25px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:grid;place-items:center;font-weight:600}
+.st.new{background:#fffdf0}
+.ask{color:var(--mut)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.no{background:var(--nob);border-color:var(--no)}
+.hb{display:grid;grid-template-columns:120px minmax(0,1fr) 74px;gap:9px;align-items:center;margin:7px 0;font-size:15.5px}
+.hb .tr{display:flex;height:25px;background:#edf1f4;border-radius:6px;overflow:hidden}
+.hb .tr i{display:block;height:100%;transition:width .25s}
+.chips{display:flex;gap:7px;flex-wrap:wrap;align-items:stretch;margin:14px 0}
+.chip{border:1px solid var(--line);border-radius:9px;padding:7px 11px;background:#fff;text-align:center;min-width:78px;font-size:15.5px}
+.chip small{display:block;color:var(--mut);font-size:12.5px;line-height:1.3}
+.chip.act{border:2px solid #e0a800;background:#fffbe8}
+.chip.fst{background:var(--okb);border-color:var(--ok)}.chip.rep{background:#f0f0f0;color:#666}
+svg{max-width:100%;height:auto;display:block}
+svg text{font-family:inherit}
+.grid3{display:grid;grid-template-columns:repeat(3,86px);gap:5px;margin:12px 0}
+.grid3 div{height:76px;border-radius:9px;display:grid;place-items:center;text-align:center;font-weight:600;line-height:1.2;border:1px solid var(--line)}
+.grid3 small{display:block;font-weight:400;font-size:12px}
+.corr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:560px;margin:12px 0}
+.corr div{height:74px;border:1px solid var(--line);border-radius:9px;background:#fff;display:grid;place-items:center;font-size:27px;line-height:1.1;text-align:center}
+.corr small{font-size:12px;color:var(--mut)}
+pre{background:#f0f3f6;border-radius:9px;padding:13px 16px;overflow-x:auto;font:15px/1.55 Consolas,monospace}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0;background:#fff}
+summary{cursor:pointer;font-weight:600}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:44px;flex-wrap:wrap}
+#wordsBtn{margin:14px 8px 6px}
+dialog{border:1px solid var(--line);border-radius:14px;max-width:660px;width:calc(100% - 30px);padding:22px;max-height:82vh}
+dialog::backdrop{background:#0006}
+#menu{display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.timer{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:860px){#app{display:block}nav{display:none;position:fixed;z-index:5;width:290px;box-shadow:0 0 40px #0003}nav.open{display:block}#menu{display:block;position:fixed;right:12px;bottom:12px;z-index:6;background:var(--ink);color:#fff}main{padding:20px 15px 90px}.two{grid-template-columns:1fr}.hb{grid-template-columns:84px minmax(0,1fr) 62px}.grid3{grid-template-columns:repeat(3,minmax(0,86px))}}
+@media print{nav,.foot,#menu,button{display:none!important}#app{display:block}main{padding:0;max-width:none}body{background:#fff;font-size:12.5px}.card,.fx{break-inside:avoid;margin:7px 0;padding:8px 12px}.fx{font-size:14px}h3{margin:12px 0 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.qbox{background:#fff;border-left:5px solid var(--ink);border-radius:8px;padding:12px 18px;margin:14px 0;box-shadow:0 0 0 1px var(--line);overflow-x:auto}
+.mx{margin:8px 0;width:auto}.mx td,.mx th{padding:4px 10px;text-align:center}.mx small{display:block;color:var(--mut);font-size:12.5px}.vt td{min-width:86px;height:46px}
+.mrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0;overflow-x:auto}.st,.sol,details{overflow-x:auto}
+.mask td{width:38px;height:34px;font-weight:700}.mask .on{background:#1d2733;color:#fff}.mask .off{color:#9aa7b3}
+</style>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b6e69"><link rel="icon" type="image/png" href="./icon-192.png"></head>
+<body>
+<div id="app"><nav id="nav" aria-label="Lessons"></nav><main id="main" tabindex="-1"></main></div>
+<button id="menu">Lessons</button>
+<dialog id="words"></dialog>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const f=(x,d=3)=>{const r=+(+x).toFixed(d);return String(r===0?0:r).replace('-','−')};
+const sg=x=>(x>0?'+':'')+f(x);
+const R=x=>`<span class="r">${typeof x==='number'?f(x):x}</span>`, P=x=>`<span class="p">${typeof x==='number'?f(x):x}</span>`,
+ G=x=>`<span class="g">${typeof x==='number'?f(x):x}</span>`, V=x=>`<span class="v">${typeof x==='number'?f(x):x}</span>`;
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[ri(0,a.length-1)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const sum=a=>a.reduce((x,y)=>x+y,0), mean=a=>sum(a)/a.length, near=(a,b)=>Math.abs(a-b)<1e-9;
+const best=o=>{const m=Math.max(...Object.values(o));return Object.keys(o).filter(k=>near(o[k],m))};
+const tbl=(h,rows)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+/* ---------- saved progress ---------- */
+let store={done:{},solved:{},marks:{}};
+try{store={...store,...JSON.parse(localStorage.getItem('udl-guide')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('udl-guide',JSON.stringify(store))}catch(e){}};
+
+/* ---------- lesson registry ---------- */
+const LES=[],GLOS=[];let cur=0;
+const add=o=>LES.push(o);
+const W=(term,def)=>{GLOS.push({term,def,i:cur});return `<div class="word"><em>New word</em><dfn>${term}</dfn>: ${def}</div>`};
+
+/* ---------- widgets ---------- */
+function steps(el,arr){let n=1;const draw=nw=>{el.innerHTML=arr.slice(0,n).map((h,i)=>`<div class="st ${nw&&i===n-1?'new':''}" data-n="${i+1}">${h}</div>`).join('')+
+ `<div class="row">${n<arr.length?`<button class="pri" data-a="n">Next step</button><button data-a="all">Show all</button>`:`<button data-a="r">Start again</button>`}<span class="ask">Step ${n} of ${arr.length}${n<arr.length?'. Guess the next line before you click.':''}</span></div>`;};
+ el.onclick=e=>{const a=e.target.dataset.a;if(!a)return;n=a==='n'?n+1:a==='all'?arr.length:1;draw(a==='n');($('[data-a]',el)||el).focus()};draw()}
+
+function quiz(el,qs){el.innerHTML=qs.map((q,i)=>`<div data-q="${i}"><p><b>${i+1}. ${q.q}</b></p>${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<p class="fb" role="status"></p></div>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const w=b.closest('[data-q]'),q=qs[w.dataset.q],ok=+b.dataset.j===q.a;
+  $$('.opt',w).forEach((x,j)=>{x.classList.remove('ok','no');if(ok&&j===q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
+  const m=$('.fb',w);m.className='fb '+(ok?'ok':'no');m.innerHTML=(ok?'Correct. ':'Not this one. ')+(ok?q.w:(q.h||'Try again.'))}}
+
+const parse=s=>{s=s.trim().replace(/[−–]/g,'-').replace(/,/g,'.');const m=s.match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);if(m)return m[1]/m[2];return s===''||!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)?NaN:+s};
+const okNum=(x,a)=>Math.abs(x-a)<=(Math.abs(a)<1?Math.max(Math.abs(a)*.02,1e-9):Math.max(.0151,Math.abs(a)*.006));
+/* gens: [{n:name, g:()=>({q,fields:[{l,a} or {l,a,o:[...]}],hint,sol})}] */
+function practice(el,id,gens){let gi=0,c,right;el.className='card prac';
+ const draw=()=>{c=gens[gi].g();right=false;const k=store.solved[id+gi]||0;
+  el.innerHTML=`<h4>Practice: ${gens[gi].n}</h4>${gens.length>1?`<div class="tabs">${gens.map((x,i)=>`<button data-t="${i}" class="${i===gi?'on':''}">${x.n}</button>`).join('')}</div>`:''}<div>${c.q}</div>
+  <div class="fields">${c.fields.map((x,i)=>`<label data-i="${i}"><span>${x.l}</span>${x.o?`<select><option value="">choose</option>${x.o.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input type="text" inputmode="text" autocomplete="off">`}<span class="mk"></span></label>`).join('')}</div>
+  <div class="row"><button class="pri" data-b="c">Check</button><button data-b="h">Hint</button><button data-b="s">Show working</button><button data-b="n">New numbers</button><span class="ask">Solved: <span class="cnt">${k}</span></span></div>
+  <p class="fb" role="status"></p><div class="sol" hidden></div>`};
+ const check=()=>{let ok=0;$$('.fields label',el).forEach((w,i)=>{const x=c.fields[i],inp=$('input,select',w),v=x.o||x.t?inp.value:parse(inp.value);const g=x.t?NORM[x.t](v)===NORM[x.t](x.a):x.o?(Array.isArray(x.a)?x.a.includes(v):v===x.a):okNum(v,x.a);w.className=g?'good':'bad';$('.mk',w).textContent=g?'✓':'✗';ok+=g});
+  const m=$(':scope>.fb',el),all=ok===c.fields.length;m.className='fb '+(all?'ok':'no');
+  if(all){m.textContent='All correct. Try new numbers.';if(!right&&!c.seen){right=true;store.solved[id+gi]=(store.solved[id+gi]||0)+1;save();$('.cnt',el).textContent=store.solved[id+gi]}}
+  else m.innerHTML=`${ok} of ${c.fields.length} correct. ${c.hint||''}`};
+ el.onclick=e=>{const t=e.target;if(t.dataset.t){gi=+t.dataset.t;draw();$(`[data-t="${gi}"]`,el).focus()}const b=t.dataset.b;if(b==='c')check();if(b==='h'){const m=$(':scope>.fb',el);m.className='fb';m.innerHTML=c.hint}
+  if(b==='s'){c.seen=true;const s=$('.sol',el);s.hidden=false;s.innerHTML='<h4>Full working</h4>'+c.sol}if(b==='n')draw()};
+ el.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')check()};draw();el._gens=gens}
+
+const bars=(rows,max)=>rows.map(([l,segs,t])=>`<div class="hb"><span>${l}</span><span class="tr">${segs.map(([w,c])=>`<i style="width:${Math.max(0,w/max*100)}%;background:${c}"></i>`).join('')}</span><b>${t}</b></div>`).join('');
+const slider=(id,l,min,max,step,val)=>`<label class="row">${l} <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"> <b id="${id}o">${f(val)}</b></label>`;
+const onS=(r,ids,fn)=>{const go=()=>{const v=ids.map(i=>{const x=+$('#'+i,r).value;$('#'+i+'o',r).textContent=f(x);return x});fn(...v)};ids.forEach(i=>$('#'+i,r).oninput=go);go()};
+
+/* ---------- shared by NLP and UDL ---------- */
+const NORM={words:s=>(s.toLowerCase().match(/[a-z0-9]+/g)||['?']).join(' '),
+ mask:s=>(s.match(/[01]/g)||['?']).join('')};
+/* short number: 4 useful digits, never "0" for a small number */
+const sf=x=>{x=+x;if(!x)return'0';const a=Math.abs(x);if(a>=1)return f(x,3);const e=Math.floor(Math.log10(a));if(e<-5){return `${f(x/10**e,2)} × 10<sup>−${-e}</sup>`}return f(x,3-e)};
+const sig=x=>1/(1+Math.exp(-x)),dot=(a,b)=>sum(a.map((x,i)=>x*b[i])),len=a=>Math.sqrt(dot(a,a)),relu=x=>Math.max(0,x);
+const softmax=u=>{const e=u.map(Math.exp),s=sum(e);return e.map(x=>x/s)};
+const vec=(a,d=3)=>'['+a.map(x=>f(x,d)).join(', ')+']';
+const mv=(M,v)=>M.map(r=>dot(r,v));
+const mat=(M,o={})=>`<table class="mx">${o.c?`<tr>${o.r?'<th></th>':''}${o.c.map(x=>`<th>${x}</th>`).join('')}</tr>`:''}${M.map((r,i)=>`<tr>${o.r?`<th>${o.r[i]}</th>`:''}${r.map((x,j)=>`<td class="${o.hl&&o.hl(i,j)?'hl':''}">${typeof x==='number'?f(x,o.d??3):x}</td>`).join('')}</tr>`).join('')}</table>`;
+const row=(...a)=>`<div class="mrow">${a.map(x=>`<div>${x}</div>`).join('')}</div>`;
+const rd=(lo,hi,st=.1)=>+(lo+st*ri(0,Math.round((hi-lo)/st))).toFixed(4);
+const br=x=>x<0?`(${f(x)})`:f(x);
+const dotw=(a,b)=>a.map((x,i)=>`${br(x)}×${br(b[i])}`).join(' + ');
+const Qn=(h,src)=>`<div class="qbox"><b>Question${src?` <span class="ask">(${src})</span>`:''}</b>${h}</div>`;
+const TX='paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round';
+function frames(el,arr){let i=0;const d=()=>{el.innerHTML=arr[i]+`<div class="row"><button data-f="-1" ${i?'':'disabled'}>Back</button><button class="pri" data-f="1" ${i<arr.length-1?'':'disabled'}>Next</button><button data-f="0">Start again</button><span class="ask">${i+1} of ${arr.length}</span></div>`};
+ el.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const k=+b.dataset.f;i=k?Math.min(arr.length-1,Math.max(0,i+k)):0;d();const nb=$(`[data-f="${k}"]:not(:disabled)`,el);nb&&nb.focus()};d()}
+/* layered network picture. layers:[{n:[labels],t:title}], edges(li,i,j)->null|{w,c,on} drawn from layer li node i to li+1 node j. Bottom layer first. */
+function netSvg(L,edge,o={}){const W=o.w||640,H=(L.length-1)*(o.lh||96)+90,r=o.r||23,lm=o.lm??110,X=(l,i)=>lm+(W-lm-20)*(i+.5)/L[l].n.length,Y=l=>H-45-l*(o.lh||96);let E='',T='',N='';
+ L.forEach((la,l)=>{if(l<L.length-1)la.n.forEach((_,i)=>L[l+1].n.forEach((_,j)=>{const e=edge(l,i,j);if(!e)return;const x=X(l,i),y=Y(l)-r,u=X(l+1,j),v=Y(l+1)+r;E+=`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${e.c||'#6b7885'}" stroke-width="${e.on?3.4:1.8}"/>`;if(e.w){const k=L[l].n.length<L[l+1].n.length?.62:.3;T+=`<text x="${x+(u-x)*k}" y="${y+(v-y)*k+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${e.c||'#a84b00'}" style="${TX}">${e.w}</text>`}}));
+  if(la.t)N+=`<text x="4" y="${Y(l)+5}" font-size="14" font-weight="600" fill="#46525e">${la.t}</text>`;
+  la.n.forEach((n,i)=>{const c=la.c&&la.c[i];N+=`<circle cx="${X(l,i)}" cy="${Y(l)}" r="${r}" fill="${c||'#fff'}" stroke="#1d2733" stroke-width="2"/><text x="${X(l,i)}" y="${Y(l)+5}" text-anchor="middle" font-size="${String(n).length>4?12.5:16}" font-weight="700">${n}</text>`})});
+ return`<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${o.alt||'Network picture'}">${E}${T}${N}</svg>`}
+/* mock paper with a timer: qs=[{m,q,s:[steps]}] */
+let tick;
+const mockH=(intro,qs)=>`${intro}<div class="card row"><span class="timer" id="tm">2:00:00</span><button class="pri" id="ts">Start timer</button><button id="tr0">Reset</button></div>${qs.map((x,i)=>`<h3>Question ${i+1} <span class="ask">(${x.m} marks)</span></h3>${Qn(x.q)}<details><summary>Show the solution</summary>${x.s.map(y=>`<div style="margin:12px 0">${y}</div>`).join('')}</details>`).join('')}`;
+function mockI(r){let left=7200,end=0;const sh=()=>{const x=Math.max(0,Math.round(left));$('#tm',r).textContent=`${Math.floor(x/3600)}:${String(Math.floor(x%3600/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};clearInterval(tick);
+ $('#ts',r).onclick=e=>{if(end){clearInterval(tick);end=0;e.target.textContent='Continue';return}if(left<=0)return;end=Date.now()+left*1000;e.target.textContent='Pause';tick=setInterval(()=>{left=(end-Date.now())/1000;sh();if(left<=0){clearInterval(tick);end=0;left=0;$('#tm',r).textContent='Time is up'}},500)};
+ $('#tr0',r).onclick=()=>{clearInterval(tick);end=0;left=7200;sh();$('#ts',r).textContent='Start timer'}}
+
+/* ---------- UDL solvers ---------- */
+const U={
+ eig2(a,b,d){const T=a+d,D=a*d-b*b,r=Math.sqrt(T*T-4*D),l=[(T+r)/2,(T-r)/2],v=l.map(x=>{let u=Math.abs(b)<1e-12?(Math.abs(x-a)<1e-9?[1,0]:[0,1]):[b,x-a];const n=len(u);u=u.map(k=>k/n);return u[0]<0?u.map(k=>-k):u});return{l,v,T,D}},
+ cov(X){const n=X.length,m=X[0].map((_,j)=>mean(X.map(r=>r[j]))),c=X.map(r=>r.map((x,j)=>x-m[j]));return{m,c,C:m.map((_,i)=>m.map((_,j)=>sum(c.map(r=>r[i]*r[j]))/n))}},
+ ae({x,w,eta,act,out}){const z=w[0]*x[0]+w[1]*x[1],A={sigmoid:[sig,h=>h*(1-h)],tanh:[Math.tanh,h=>1-h*h],relu:[relu,()=>z>0?1:0],linear:[k=>k,()=>1]}[act],h=A[0](z),sl=A[1](h),o=[w[2]*h,w[3]*h].map(k=>out==='sigmoid'?sig(k):k),e=o.map((k,i)=>k-x[i]),b=e[0]*w[2]+e[1]*w[3],g=[b*sl*x[0],b*sl*x[1],e[0]*h,e[1]*h];
+  return{z,h,sl,o,e,b,g,w2:w.map((k,i)=>k-eta*g[i]),loss:out==='sigmoid'?-sum(x.map((t,i)=>t*Math.log(o[i])+(1-t)*Math.log(1-o[i]))):sum(e.map(k=>k*k))/2}},
+ conv:(k,i,o)=>(k*k*i+1)*o,dense:(i,o)=>(i+1)*o,
+ lap(d){const s=[...d].sort((a,b)=>a-b),n=s.length,mu=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2,S=sum(s.map(x=>Math.abs(x-mu)));return{s,mu,S,b:S/n,sg:Math.SQRT2*S/n}},
+ mask:(from,to,type)=>to.map(t=>from.map(f=>+(type==='A'?f<t:f<=t))),
+ dil:(x,w,d)=>x.map((_,t)=>sum(w.map((k,i)=>k*(x[t-i*d]??0)))),
+ gauss:z=>Math.exp(-dot(z,z)/2)/(2*Math.PI)**(z.length/2)
+};
+/* ================= 0 START ================= */
+add({t:'Start here',tag:'base',time:'5 min',h:()=>`
+<h2>UDL mid-sem from zero</h2><p class="meta">Unsupervised Deep Learning (UDL) means learning from data that has no answers attached: finding its structure, or creating new data like it. This guide assumes you know nothing yet.</p>
+<h3>What the papers ask</h3>
+${tbl(['Topic','26 Dec 2026','June 2026 (both sets)','June 2026 makeup','Dec 2025','Sem 2 2024-25'],[
+['Autoencoders: parameters, weight update, link to PCA','16','4','7','10','8'],['Flow models: change of variables, RealNVP','4','6','7','6','9'],['PCA, kernel PCA, ICA','0','8','8','4','0'],['MADE masks','6','0','0','7','6'],['PixelCNN family (theory)','4','0','8','3','2'],['Laplace distribution, maximum likelihood','0','6','0','0','5'],['WaveNet, dilated convolution','0','6','0','0','0'],['<b>Total</b>','30','30','30','30','30']])}
+<div class="exam"><b>If time is short</b><p>Read lesson 1, then do 4 and 5 (autoencoders), 7 (MADE), 9 and 10 (flows), 2 (PCA), 6 (Laplace) and 8 (WaveNet and PixelCNN). Lesson 3 is kernel PCA and ICA. Lessons 11 and 12 are backup.</p></div>
+<h3>How to use this guide</h3>
+<ol><li>Go in order. A lesson uses only words from earlier lessons.</li><li>Each worked example begins with the full question in a box. Read it before the steps.</li><li>Click one step at a time and guess the next line.</li><li>Do the practice until you get two right in a row without help.</li></ol>
+<p class="ask">Your progress is saved on this device. “Words so far” in the lesson list shows every definition you have met. The exam is closed book: 30 marks in 2 hours, about 4 minutes per mark.</p>`});
+
+/* ================= 1 TOOLKIT ================= */
+const gDet=()=>{const a=ri(-3,5),b=ri(-3,5),c=ri(-3,5),d=ri(-3,5),x=ri(-3,4),y=ri(-3,4);return{q:`${row('A =',mat([[a,b],[c,d]]),'x =',mat([[x],[y]]))}<p>Find A x and the determinant of A.</p>`,fields:[{l:'A x, top =',a:a*x+b*y},{l:'A x, bottom =',a:c*x+d*y},{l:'det A =',a:a*d-b*c}],hint:'Row times column. Determinant = top-left × bottom-right − top-right × bottom-left.',sol:`<p>Top: ${dotw([a,b],[x,y])} = <b>${f(a*x+b*y)}</b><br>Bottom: ${dotw([c,d],[x,y])} = <b>${f(c*x+d*y)}</b><br>det = ${br(a)}×${br(d)} − ${br(b)}×${br(c)} = <b>${f(a*d-b*c)}</b></p>`}};
+const gSl=()=>{const n=ri(2,5),a=ri(1,4),x=ri(1,3),z=rd(-1.5,1.5);return{q:`<p>(a) Slope of ${a}x<sup>${n}</sup> at x = ${x}. (b) σ(${f(z)}) and its slope. (c) tanh(${f(z)}).</p>`,fields:[{l:'(a) =',a:a*n*x**(n-1)},{l:'σ =',a:sig(z)},{l:'slope of σ =',a:sig(z)*(1-sig(z))},{l:'tanh =',a:Math.tanh(z)}],hint:'Bring the power down and reduce it by 1. Slope of σ = σ × (1 − σ).',sol:`<p>(a) ${a}×${n}×${x}<sup>${n-1}</sup> = <b>${f(a*n*x**(n-1))}</b><br>(b) σ = 1/(1 + e<sup>${f(-z)}</sup>) = <b>${sf(sig(z))}</b>, slope = ${sf(sig(z))} × ${sf(1-sig(z))} = <b>${sf(sig(z)*(1-sig(z)))}</b><br>(c) <b>${sf(Math.tanh(z))}</b></p>`}};
+add({t:'The small maths toolkit',tag:'base',time:'35 min',h:()=>`
+<h2>The small maths toolkit</h2><p class="meta">Uses: school arithmetic. Every later lesson uses this page, so do not skip it.</p>
+<h3>1. Vectors and matrices</h3>
+${W('Vector','a list of numbers, like [3, 1, 2]. How many numbers it has is its <b>dimension</b>.')}
+${W('Matrix','a table of numbers. “3 × 2” means 3 rows, 2 columns.')}
+${W('Dot product','multiply matching numbers, then add. [1, 2] · [3, 4] = 3 + 8 = 11.')}
+<p><b>Matrix × vector:</b> dot product of each row with the vector.</p>
+${row(mat([[4,2],[2,4]]),'×',mat([[1],[1]]),'=',mat([['4×1 + 2×1 = <b>6</b>'],['2×1 + 4×1 = <b>6</b>']]))}
+${W('Transpose, Aᵀ','turn rows into columns. A row vector becomes a column vector.')}
+${W('Identity matrix, I','1s on the diagonal, 0s elsewhere. It changes nothing: I x = x.')}
+${W('Determinant, det','one number for a square matrix. It tells how much the matrix stretches area. For 2 × 2: <b>ad − bc</b>.')}
+<p>${row('det',mat([['a','b'],['c','d']]),'= ad − bc')}</p>
+<p><b>Triangular matrix</b> (all zeros above, or all zeros below, the diagonal): the determinant is just the diagonal numbers multiplied. You will use this in lesson 10.</p>
+<h3>2. Useful functions</h3>
+${W('e to the power x','a calculator button. e is about 2.718. ln undoes it: ln(e<sup>x</sup>) = x. In this course “log” usually means ln.')}
+${W('Sigmoid, σ(x)','1 / (1 + e<sup>−x</sup>). Output between 0 and 1.')}
+${W('tanh(x)','a calculator button. Output between −1 and 1.')}
+${W('ReLU(x)','keep positive numbers, turn negative numbers into 0.')}
+<div class="card">${slider('ax','x =',-4,4,.1,1)}<div id="af"></div></div>
+<h3>3. Slope</h3>
+${W('Slope (derivative)','how fast the output changes when the input moves a tiny bit. Written dy/dx. If several inputs exist and we change only one, it is written ∂y/∂x.')}
+<p>These rules are all you need:</p>
+${tbl(['Function','Slope'],[['a number alone','0'],['3x','3'],['x<sup>n</sup>','n x<sup>n−1</sup> &nbsp; (x⁴ → 4x³)'],['e<sup>x</sup>','e<sup>x</sup>'],['ln x','1/x'],['σ(x)','σ × (1 − σ)'],['tanh(x)','1 − tanh²'],['ReLU(x)','1 if x &gt; 0, else 0']])}
+<h3>4. Density</h3>
+${W('Probability density, p(x)','a curve that shows where values are likely. The total area under it is 1. The height itself may be bigger than 1.')}
+${W('Uniform distribution on [0, 1]','every value between 0 and 1 is equally likely. Its density is 1 there and 0 elsewhere.')}
+${W('Gaussian (normal) distribution','the bell curve. “Standard” means centre 0 and spread 1.')}
+<div class="fx">standard Gaussian: p(z) = ${fr('1','√(2π)')} e<sup>−z²/2</sup> &nbsp;&nbsp; in 2-D: ${fr('1','2π')} e<sup>−(z₁² + z₂²)/2</sup></div>
+<div class="trap"><b>Careful:</b> for a continuous value, the probability of one exact number is 0. “What is the probability of x = 0 for a Gaussian?” Answer: <b>0</b> (2024-25 makeup, 1 mark). The density there is 0.399, but density is not probability.</div>
+<div id="p1"></div>`,
+init(r){onS(r,['ax'],x=>{const F=[['σ',sig,'#1559b8'],['tanh',Math.tanh,'#b3205f'],['ReLU',relu,'#1b7a3d']],X=v=>40+(v+4)*65,Y=v=>150-v*50;$('#af',r).innerHTML=`<svg viewBox="0 0 600 215" role="img" aria-label="Three activation curves"><line x1="40" y1="150" x2="560" y2="150" stroke="#9aa7b3"/><line x1="300" y1="10" x2="300" y2="205" stroke="#d9e0e7"/>${F.map(([n,g,c])=>{let d='';for(let v=-4;v<=4.01;v+=.1){const y=Y(g(v));if(y>8)d+=(d?'L':'M')+X(v)+' '+y}return`<path d="${d}" fill="none" stroke="${c}" stroke-width="3"/>`}).join('')}${F.map(([n,g,c])=>`<circle cx="${X(x)}" cy="${Math.max(8,Y(g(x)))}" r="6" fill="${c}"/>`).join('')}</svg><p>${F.map(([n,g,c])=>`<b style="color:${c}">${n}(${f(x)}) = ${sf(g(x))}</b>`).join(' &nbsp; ')}<br>Slopes: σ ${sf(sig(x)*(1-sig(x)))}, tanh ${sf(1-Math.tanh(x)**2)}, ReLU ${x>0?1:0}. Notice that σ and tanh become flat far from 0.</p>`});
+ practice($('#p1',r),'tool',[{n:'Matrix and determinant',g:gDet},{n:'Slopes and functions',g:gSl}])}});
+
+/* ================= 2 PCA ================= */
+const gPca=()=>{const a=ri(3,8),b=pick([1,2,-1,-2]),c=ri(1,a-Math.abs(b)-1<1?1:a-Math.abs(b)-1),L=[a+Math.abs(b),a-Math.abs(b),c].sort((x,y)=>y-x),x=[ri(-3,4),ri(-3,4),ri(-3,4)],s=b>0?1:-1,z=(x[0]+s*x[1])/Math.SQRT2;return{q:`${row('Covariance =',mat([[a,b,0],[b,a,0],[0,0,c]]),`x = ${vec(x)}`)}<p>Find the eigenvalues, the variance kept by the first two components, and the size of the PC1 score of x (ignore its sign).</p>`,fields:[{l:'λ1 =',a:L[0]},{l:'λ2 =',a:L[1]},{l:'λ3 =',a:L[2]},{l:'variance kept, % =',a:100*(L[0]+L[1])/sum(L)},{l:'|score| =',a:Math.abs(z)}],hint:'The block [a b; b a] has eigenvalues a + b and a − b. The lonely number is an eigenvalue by itself.',
+ sol:`<p>Block: ${a} + ${br(b)} = ${a+b} and ${a} − ${br(b)} = ${a-b}. Alone: ${c}. Sorted: <b>${L.join(', ')}</b>.<br>Kept = (${L[0]} + ${L[1]}) / ${sum(L)} = <b>${f(100*(L[0]+L[1])/sum(L))}</b>%<br>PC1 = [1, ${s}, 0]/√2. Score = (${br(x[0])} ${s>0?'+':'−'} ${br(x[1])})/√2, size <b>${sf(Math.abs(z))}</b></p>`}};
+const gCov=()=>{const X=Array.from({length:4},()=>[ri(0,5),ri(0,5)]);const{m,c,C}=U.cov(X),e=U.eig2(C[0][0],C[0][1],C[1][1]);if(e.l[0]-e.l[1]<.3)return gCov();return{q:`<p>Data: ${X.map(x=>vec(x)).join(', ')}. Divide by n = 4. Find the covariance matrix and the largest eigenvalue.</p>`,fields:[{l:'C11 =',a:C[0][0]},{l:'C12 =',a:C[0][1]},{l:'C22 =',a:C[1][1]},{l:'largest λ =',a:e.l[0]}],hint:'Subtract the mean first. λ = (T + √(T² − 4D)) / 2.',sol:`<p>Mean ${vec(m)}. Centred: ${c.map(x=>vec(x)).join(', ')}.<br>C11 = (${c.map(x=>f(x[0]*x[0],4)).join(' + ')})/4 = <b>${sf(C[0][0])}</b><br>C12 = (${c.map(x=>br(x[0]*x[1])).join(' + ')})/4 = <b>${sf(C[0][1])}</b><br>C22 = (${c.map(x=>f(x[1]*x[1],4)).join(' + ')})/4 = <b>${sf(C[1][1])}</b><br>T = ${sf(e.T)}, D = ${sf(e.D)}. λ = <b>${sf(e.l[0])}</b></p>`}};
+const PX=[[-1,-1.5],[-2,-2.5],[2,-.5],[1,4.5]];
+const PSET=[[2,0],[0,2],[3,1],[1,3]];
+const pcaPic=an=>{const pts=[[2,1.6],[1.2,.7],[-.6,-.9],[-1.8,-1.2],[.4,.9],[-1,-.2],[2.4,2.3],[-2.2,-2.2],[-.4,-.0]],a=an*Math.PI/180,u=[Math.cos(a),Math.sin(a)],X=x=>300+x*70,Y=y=>170-y*62,s=pts.map(p=>dot(p,u)),v=mean(s.map(x=>x*x))-mean(s)**2;return`<svg viewBox="0 0 600 340" role="img" aria-label="Points projected on a line"><line x1="${X(-4*u[0])}" y1="${Y(-4*u[1])}" x2="${X(4*u[0])}" y2="${Y(4*u[1])}" stroke="#b3205f" stroke-width="3"/>${pts.map((p,i)=>`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(s[i]*u[0])}" y2="${Y(s[i]*u[1])}" stroke="#9aa7b3" stroke-dasharray="4 3"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="6" fill="#1559b8"/><circle cx="${X(s[i]*u[0])}" cy="${Y(s[i]*u[1])}" r="5" fill="#b3205f"/>`).join('')}</svg><p>Spread (variance) of the pink points: <b>${f(v)}</b>. ${v>3.9?'This is near the maximum: you found PC1.':'Turn the line until this is as big as possible.'}</p>`};
+add({t:'PCA by hand',tag:'must',time:'60 min',h:()=>`
+<h2>PCA by hand</h2><p class="meta">Uses: matrix × vector, dot product (lesson 1). 8 marks in both June 2026 regular sets.</p>
+<h3>1. The idea</h3>
+<p>You have data with many columns. You want fewer columns but keep most of the information. PCA finds the direction where the data is <b>most spread out</b> and measures everything along it.</p>
+<div class="card">${slider('pa','line angle',0,180,1,100)}<div id="pp"></div></div>
+${W('PCA (principal component analysis)','finds new directions, ordered by how much the data spreads along them.')}
+${W('Principal component (PC)','one of these directions. PC1 has the most spread, PC2 the next, and so on. They are at right angles.')}
+${W('Variance','the average squared distance from the mean. It measures spread.')}
+<h3>2. The covariance matrix</h3>
+${W('Mean-centring','subtract the mean of each column, so that every column has mean 0.')}
+${W('Covariance matrix, C or Σ','a square table. Diagonal: the variance of each column. Off the diagonal: do two columns rise together (+) or opposite (−)?')}
+<div class="fx">C = (1/n) × X<sup>T</sup>X, &nbsp; X = centred data</div>
+<p class="ask">Some books divide by n − 1. The directions are the same. Only the sizes of λ change. Write which one you used.</p>
+<h3>3. Eigenvalues and eigenvectors</h3>
+${W('Eigenvector and eigenvalue','a direction v that the matrix only stretches and does not turn: C v = λ v. The stretch factor λ is the eigenvalue.')}
+<p>For a covariance matrix: <b>eigenvectors are the principal components, eigenvalues are the variances along them.</b></p>
+<div class="fx" style="font-size:18px">Find λ: det(C − λI) = 0 &nbsp;→&nbsp; find v: (C − λI) v = 0 &nbsp;→&nbsp; divide v by its length</div>
+<div class="card"><b>Shortcuts that save time</b><ul><li>[a b; b a] has λ = <b>a + b</b> with v = [1, 1]/√2, and λ = <b>a − b</b> with v = [1, −1]/√2.</li><li>Any 2 × 2: λ = (T ± √(T² − 4D))/2, with T = sum of the diagonal, D = determinant. Then v = [b, λ − a].</li><li>A number alone in its row and column is an eigenvalue by itself.</li><li>Check: the eigenvalues must add up to the sum of the diagonal.</li></ul></div>
+<h3>4. The exam question</h3>
+${Qn(`<p>A robot’s centred data has this covariance matrix (LiDAR, camera, IMU):</p>${mat([[4,2,0],[2,4,0],[0,0,1]])}<p>(i) Compute the normalized eigenvectors and identify PC1, PC2 and PC3. [3] (ii) Only the first two components are kept. How much variance is preserved? [1] (iii) A new centred observation is x = [3, 1, 2]ᵀ. Project it onto PC1 and compute its PCA score. [1]</p>`,'June 2026 set 1')}
+<div class="card" id="pe"></div>
+<details><summary>What if the 3 × 3 matrix has no zeros? (June 2026 set 2)</summary><p>Matrix [6 2 1; 2 5 2; 1 2 4]. Characteristic equation: λ³ − (sum of diagonal)λ² + (sum of the three small 2 × 2 determinants)λ − det = 0. Here λ³ − 15λ² + 65λ − 83 = 0.</p><p>Try numbers on the calculator until it is near 0: λ ≈ <b>8.505, 4.135, 2.360</b> (they add to 15 ✓).</p><p>Eigenvector for 8.505: take two rows of C − λI: [−2.505, 2, 1] and [2, −3.505, 2]. The vector at right angles to both is their cross product [2×2 − 1×(−3.505), 1×2 − (−2.505)×2, (−2.505)×(−3.505) − 2×2] = [7.505, 7.010, 4.780]. Divide by its length 11.33: <b>[0.663, 0.619, 0.422]</b>.</p><p>Variance kept: (8.505 + 4.135)/15 = 84.3%. Score of [2, 3, 1] = 1.325 + 1.857 + 0.422 = <b>3.60</b>.</p><div class="trap"><b>Key check:</b> the official key gives PC1 = [0.766, 0.589, 0.255] and score 3.554. That vector does not satisfy C v = λ v. Test it yourself: row 3 gives 0.766 + 1.178 + 1.020 = 2.964, but 8.505 × 0.255 = 2.17. The method in the key is right, the numbers are not.</div></details>
+<h3>5. From raw data, with reconstruction</h3>
+${W('Reconstruction','go back from the short version to the original columns: x̂ = score × PC. What is lost is the reconstruction error.')}
+${Qn(`<p>Dataset X: ${PX.map(x=>vec(x)).join(', ')}. (a) Find the principal component with the largest eigenvalue. (b) If only this one is used, what is the reconstruction error for X?</p>`,'2023-24')}
+<div class="card" id="pr"></div>
+<h3>6. Computational cost (3 marks, asked again and again)</h3>
+${W('O(…)','how the amount of work grows. N = number of data points, d = number of columns, k = components kept.')}
+${tbl(['Method','Cost','Why'],[['Standard PCA','<b>O(Nd² + d³)</b>','build the d × d covariance, then its eigenvectors'],['Randomized PCA','<b>O(Ndk)</b>','finds only the top k directions, using random projections'],['Kernel PCA (lesson 3)','<b>O(N²d + N³)</b>','build an N × N table, then its eigenvectors']])}
+<p class="ask">The Dec 2025 key writes randomized PCA as O(Nk²) + O(k³). The June 2026 keys write O(Ndk). Use O(Ndk) and say what each letter means.</p>
+<div class="exam"><b>Two negatives of incremental PCA</b> (PCA done batch by batch)<p>“It has extra computing overhead for each batch, and its result is only approximate, so it is a little less accurate.”</p></div>
+<div id="p2"></div>`,
+init(r){onS(r,['pa'],a=>$('#pp',r).innerHTML=pcaPic(a));
+ steps($('#pe',r),['<b>Find λ.</b> det(C − λI) = 0. The 1 is alone, so (1 − λ) × [(4 − λ)² − 2×2] = 0.','(4 − λ)² = 4 → 4 − λ = ±2 → λ = 6 or 2. And λ = 1. Sorted: <b>6, 2, 1</b>. Check: 6 + 2 + 1 = 9 = 4 + 4 + 1 ✓','<b>PC1 (λ = 6).</b> (C − 6I)v = 0: −2x + 2y = 0 → x = y. −5z = 0 → z = 0. v = [1, 1, 0]. Its length is √2. <b>PC1 = [0.7071, 0.7071, 0]</b>','<b>PC2 (λ = 2).</b> 2x + 2y = 0 → x = −y. −z = 0 → z = 0. <b>PC2 = [0.7071, −0.7071, 0]</b>','<b>PC3 (λ = 1).</b> 3x + 2y = 0 and 2x + 3y = 0 → x = y = 0. <b>PC3 = [0, 0, 1]</b>','<b>(ii)</b> (6 + 2)/9 = 0.8889 = <b>88.9%</b>','<b>(iii) Score</b> = PC1 · x = 0.7071×3 + 0.7071×1 + 0×2 = 4/√2 = <b>2.828</b>','<b>Projected point</b> (if asked) = score × PC1 = 2.828 × [0.7071, 0.7071, 0] = <b>[2, 2, 0]</b>. A sign flip of a PC is also correct.']);
+ const S=[[10/3,10/3],[10/3,29/3]],e=U.eig2(10/3,10/3,29/3),sc=PX.map(x=>dot(x,e.v[0])),rec=sc.map(k=>e.v[0].map(z=>z*k)),er=sum(PX.map((x,i)=>sum(x.map((k,j)=>(k-rec[i][j])**2))));
+ steps($('#pr',r),['<b>Mean.</b> Column 1: −1 − 2 + 2 + 1 = 0. Column 2: −1.5 − 2.5 − 0.5 + 4.5 = 0. Already centred.','<b>Covariance</b> (the key divides by n − 1 = 3):<br>C11 = (1 + 4 + 4 + 1)/3 = 3.333<br>C12 = (1.5 + 5 − 1 + 4.5)/3 = 3.333<br>C22 = (2.25 + 6.25 + 0.25 + 20.25)/3 = 9.667',`<b>Eigenvalues.</b> T = 13, D = 32.22 − 11.11 = 21.11. √(169 − 84.44) = 9.195. λ = (13 ± 9.195)/2 = <b>${f(e.l[0])}</b> and <b>${f(e.l[1])}</b>`,`<b>PC1.</b> v = [b, λ − a] = [3.333, 7.764]. Length 8.45. <b>PC1 = ${vec(e.v[0])}</b>`,'<b>Score and reconstruction.</b>'+tbl(['x','score = x · PC1','x̂ = score × PC1'],PX.map((x,i)=>[vec(x),f(sc[i]),vec(rec[i])])),`<b>Error</b> = sum of all (x − x̂)² = <b>${f(er)}</b>. Shortcut: (n − 1) × the λ you threw away = 3 × ${f(e.l[1])} = ${f(3*e.l[1])} ✓`]);
+ practice($('#p2',r),'pca',[{n:'PCA on a 3 × 3 matrix',g:gPca},{n:'Covariance from data',g:gCov}])}});
+
+/* ================= 3 KERNEL PCA, ICA ================= */
+const KX=[[1,0],[0,1],[-1,0],[0,-1]];
+const kpca=(X,p)=>{const G=X.map(a=>X.map(b=>dot(a,b))),K=G.map(r=>r.map(x=>(x+1)**p)),m=K.map(mean),M=mean(m);return{G,K,m,M,C:K.map((r,i)=>r.map((x,j)=>x-m[i]-m[j]+M))}};
+const gKer=()=>{const X=Array.from({length:3},()=>[ri(-1,2),ri(-1,2)]),z=kpca(X,2);return{q:`<p>Points ${X.map((x,i)=>`x${i+1} = ${vec(x)}`).join(', ')}. Kernel (x · y + 1)². Find these entries.</p>`,fields:[{l:'K12 =',a:z.K[0][1]},{l:'K13 =',a:z.K[0][2]},{l:'mean of row 1 =',a:z.m[0]},{l:'overall mean =',a:z.M},{l:'centred K12 =',a:z.C[0][1]}],hint:'Centred = K − row mean − column mean + overall mean. K is symmetric, so column 2’s mean = row 2’s mean.',sol:row('K =',mat(z.K),'centred =',mat(z.C))+`<p>K12 = (${f(z.G[0][1])} + 1)² = <b>${f(z.K[0][1])}</b>, K13 = (${f(z.G[0][2])} + 1)² = <b>${f(z.K[0][2])}</b><br>Row means: ${z.m.map(x=>sf(x)).join(', ')}. Overall: <b>${sf(z.M)}</b><br>Centred K12 = ${f(z.K[0][1])} − ${sf(z.m[0])} − ${sf(z.m[1])} + ${sf(z.M)} = <b>${sf(z.C[0][1])}</b> ${f(z.C[0][1])}</p>`}};
+const gIca=()=>{const A=[[ri(1,3),ri(1,2)],[pick([.5,1,2]),ri(1,3)]],S=[[ri(0,3),ri(0,3),ri(0,3)],[ri(0,3),ri(0,3),ri(0,3)]],X=A.map(a=>S[0].map((_,j)=>a[0]*S[0][j]+a[1]*S[1][j]));return{q:`${row('A =',mat(A),'S =',mat(S))}<p>Find X = A S.</p>`,fields:X.flatMap((r,i)=>r.map((x,j)=>({l:`X${i+1}${j+1} =`,a:x}))),hint:'Row of A times column of S.',sol:X.map((r,i)=>`<p>Row ${i+1}: ${r.map((x,j)=>`${f(A[i][0])}×${S[0][j]} + ${f(A[i][1])}×${S[1][j]} = <b>${f(x)}</b>`).join(', ')}</p>`).join('')}};
+add({t:'Kernel PCA and ICA',tag:'must',time:'40 min',h:()=>`
+<h2>Kernel PCA and ICA</h2><p class="meta">Uses: PCA, eigenvectors, centring (lesson 2). 8 marks in the June 2026 makeup.</p>
+<h3>1. Kernel PCA: PCA for curved data</h3>
+<p>PCA only finds straight lines. If the data lies on a circle, no straight line helps. Kernel PCA imagines the data in a bigger space where it becomes straight, and does PCA there.</p>
+${W('Kernel, k(x, y)','a formula that gives the dot product in the bigger space without going there. Example: (x · y + 1)².')}
+${W('Kernel matrix, K','an N × N table with k(xᵢ, xⱼ) for every pair of points.')}
+<ol><li>Fill K with the kernel formula.</li><li>Centre it: K<sub>c</sub> = K − row mean − column mean + overall mean.</li><li>Find the eigenvalues and eigenvectors of K<sub>c</sub>.</li></ol>
+${Qn('<p>Four observations: x1 = (1, 0), x2 = (0, 1), x3 = (−1, 0), x4 = (0, −1). Kernel k(x, y) = (xᵀy + 1)². (A) Compute K. [2] (B) Centre it, find its eigenvalues, and identify the principal component of the largest one. [3]</p>','June 2026 makeup')}
+<div class="card" id="kp"></div>
+<h3>2. ICA: separating mixed signals</h3>
+<p>Two people speak at once. Two microphones each record a mix. ICA gets the two voices back.</p>
+${W('ICA (independent component analysis)','finds the original independent sources from their mixtures.')}
+${W('Mixing: X = A S','S = sources (one per row), A = mixing matrix, X = what we record.')}
+${Qn(`<p>s1 = [1, 2, 3], s2 = [2, 1, 0], A = [1 1; 0.5 2], X = A S. (i) Compute the observed signals. (ii) Why can PCA alone not recover s1 and s2? [3]</p>`,'June 2026 makeup')}
+<div class="card" id="ic"></div>
+<div class="exam"><b>One application of ICA (1 mark, asked twice)</b><p>“Blind source separation: separating voices recorded together, or removing eye-blink signals from brain recordings (EEG).”<br><b>Limits:</b> sources must be independent and not Gaussian (at most one may be), and the order and size of the sources cannot be recovered.</p></div>
+<h3>3. One line for each other method</h3>
+${tbl(['Method','In one line'],[['Probabilistic PCA','PCA as a probability model with Gaussian noise'],['Sparse PCA','components with many zeros, easier to explain'],['Factor analysis','like probabilistic PCA, but each column has its own noise'],['CCA','finds directions in two datasets that are most correlated'],['LLE','each point is written as a mix of its near neighbours; find a low-dimensional map that keeps the same mix']])}
+<p>“You need features for a <b>non-linear</b> classification problem. Which PCA?” Answer: <b>kernel PCA</b>.</p>
+<div id="p3"></div>`,
+init(r){const z=kpca(KX,2);steps($('#kp',r),['<b>(A) Dot products G</b> for every pair. Example: x1 · x3 = 1×(−1) + 0×0 = −1.'+mat(z.G),'<b>Apply the kernel</b> to each entry: 1 → (1+1)² = 4. 0 → (0+1)² = 1. −1 → (−1+1)² = 0.<br>K ='+mat(z.K),'<b>(B) Means.</b> Each row adds to 4 + 1 + 0 + 1 = 6, so each row mean = 1.5. Column means = 1.5. Overall mean = 24/16 = 1.5.','<b>Centre:</b> K − 1.5 − 1.5 + 1.5 = K − 1.5.<br>K<sub>c</sub> ='+mat(z.C),'<b>Eigenvalues: test simple vectors.</b> Multiply K<sub>c</sub> by each and see the stretch.'+tbl(['v','K<sub>c</sub> v','λ'],[['[1, 0, −1, 0]','[4, 0, −4, 0]','<b>4</b>'],['[0, 1, 0, −1]','[0, 4, 0, −4]','<b>4</b>'],['[1, −1, 1, −1]','[2, −2, 2, −2]','<b>2</b>'],['[1, 1, 1, 1]','[0, 0, 0, 0]','<b>0</b>']])+'Check: 4 + 4 + 2 + 0 = 10 = 4 × 2.5 ✓','<b>Answer:</b> the largest eigenvalue is 4, and it appears twice. Principal components: [1, 0, −1, 0]/√2 and [0, 1, 0, −1]/√2. Any mix of these two is also correct, so <b>PC1 is not unique</b>.']);
+ steps($('#ic',r),['<b>Put the sources in rows:</b> S = [1 2 3; 2 1 0].','<b>Row 1 of X</b> = 1×s1 + 1×s2 = [1+2, 2+1, 3+0] = <b>[3, 3, 3]</b>','<b>Row 2 of X</b> = 0.5×s1 + 2×s2 = [0.5+4, 1+2, 1.5+0] = <b>[4.5, 3, 1.5]</b>','<b>(ii)</b> “PCA only makes components <b>uncorrelated</b> and at right angles, using variance. The sources are <b>independent</b>, which is stronger, and the mixing directions are not at right angles. ICA uses higher-order statistics, so it can separate them.”']);
+ practice($('#p3',r),'ker',[{n:'Kernel matrix',g:gKer},{n:'Mix the signals',g:gIca}])}});
+
+/* ================= 4 AUTOENCODER BASICS ================= */
+const gPar=()=>{const s=pick([28,32,16]),ch=pick([1,3]),a=pick([4,8,16]),b=pick([8,16,32]),k=pick([3,5]),L=pick([16,32,64]),q=s/4,fl=q*q*b,c1=U.conv(k,ch,a),c2=U.conv(k,a,b),d=U.dense(fl,L);return{q:`<p>Input ${s} × ${s} × ${ch}. Encoder: Conv ${a} filters ${k}×${k} (same) → MaxPool 2 → Conv ${b} filters ${k}×${k} (same) → MaxPool 2 → Flatten → Dense ${L}.</p>`,fields:[{l:'Conv 1 =',a:c1},{l:'Conv 2 =',a:c2},{l:'Flatten length =',a:fl},{l:'Dense =',a:d},{l:'Encoder total =',a:c1+c2+d},{l:'reduction % =',a:100*(1-L/fl)}],hint:'Conv: (k × k × channels in + 1) × filters. Dense: (in + 1) × out. Two poolings divide the size by 4.',sol:`<p>Conv 1: (${k}×${k}×${ch} + 1) × ${a} = <b>${c1}</b><br>Conv 2: (${k}×${k}×${a} + 1) × ${b} = <b>${c2}</b><br>Size after two poolings: ${s} → ${s/2} → ${q}. Flatten: ${q}×${q}×${b} = <b>${fl}</b><br>Dense: (${fl} + 1) × ${L} = <b>${d}</b><br>Total = <b>${c1+c2+d}</b><br>Reduction = (${fl} − ${L})/${fl} = <b>${f(100*(1-L/fl))}</b>%</p>`}};
+const LQ=[['Pixels between 0 and 1','Sigmoid','Binary cross-entropy or MSE'],['Yes/no (0 or 1) inputs','Sigmoid','Binary cross-entropy'],['Any real numbers','Linear','MSE'],['One-hot input (exactly one 1)','Softmax','Categorical cross-entropy']];
+add({t:'Autoencoders: parts and parameters',tag:'must',time:'45 min',h:()=>`
+<h2>Autoencoders: parts and parameters</h2><p class="meta">Uses: sigmoid, ReLU, matrices (lesson 1), PCA, mean-centring (lesson 2). 10 marks on 26 Dec 2026.</p>
+<h3>1. The idea</h3>
+<p>Squeeze the input into a few numbers, then rebuild the input from them. If the rebuild is good, the few numbers hold the important information. The correct answer is the input itself, so no labels are needed.</p>
+<div class="card">${netSvg([{n:['x1','x2','x3','x4'],t:'input'},{n:['h1','h2'],t:'code',c:['#ffe08a','#ffe08a']},{n:['x̂1','x̂2','x̂3','x̂4'],t:'output'}],()=>({}),{lh:80})}</div>
+${W('Autoencoder (AE)','a network trained to copy its input to its output through a middle layer.')}
+${W('Encoder and decoder','encoder: input → code. Decoder: code → output.')}
+${W('Latent code (bottleneck)','the small middle vector. Also called the latent representation.')}
+${W('Undercomplete / overcomplete','the code is smaller / bigger than the input. An overcomplete one can simply copy, so it needs extra rules.')}
+<h3>2. Counting trainable parameters</h3>
+${W('Trainable parameters','all the numbers the network learns: weights and biases.')}
+${W('Dense (fully connected) layer','every input connects to every output. Each output also has one bias.')}
+${W('Convolution layer','small square filters slide over the image. Each filter is k × k × (channels in) weights + 1 bias. It makes one output channel.')}
+<div class="fx" style="font-size:18px">Dense: (inputs + 1) × outputs<br>Conv: (k × k × channels in + 1) × filters<br>Pooling, Flatten, Reshape, UpSampling: <b>0</b></div>
+<p><b>Sizes:</b> “same” padding keeps height and width. MaxPooling 2 halves them. UpSampling 2 doubles them.</p>
+${Qn(`<p>Input (28, 28, 1).<br><b>Encoder:</b> Conv2D(8, 3, same) → MaxPooling 2 → Conv2D(16, 3, same) → MaxPooling 2 → Flatten → Dense(32) = latent.<br><b>Decoder:</b> Dense(7×7×16) → Reshape(7, 7, 16) → UpSampling 2 → Conv2D(8, 3, same) → UpSampling 2 → Conv2D(1, 3, same).</p><p>(i) Parameters in the latent layer. (ii) In the decoder dense layer. (iii) Total in the encoder. (iv) Total in the decoder. (v) What percentage reduction in dimension does the latent code give compared with the flattened encoder output? [5]</p>`,'26 Dec 2026')}
+<div class="card" id="cv"></div>
+<div class="trap"><b>Careful:</b> do not forget the <b>+ 1</b> for the bias, and use the number of <b>channels coming in</b>, not the image size, for a convolution.</div>
+<h3>3. A linear autoencoder with 0 or 1 weights</h3>
+${Qn('<p>An autoencoder has 3 real-valued inputs, 1 hidden layer with 3 nodes, and 3 outputs. All nodes are linear, no bias. After training, the weights can be only 0.0 or 1.0. Show the weights in a diagram. What is the training error for any dataset? [3]</p>','26 Dec 2026')}
+<div class="card">${netSvg([{n:['x1','x2','x3'],t:'input'},{n:['h1','h2','h3'],t:'hidden'},{n:['x̂1','x̂2','x̂3'],t:'output'}],(l,i,j)=>i===j?{w:'1',on:1,c:'#1b7a3d'}:{w:'',c:'#d9e0e7'})}<p>Green = weight 1, grey = weight 0. Both matrices are the <b>identity matrix I</b>. Then h = I x = x and x̂ = I h = x.</p><p><b>Training error = 0 for any dataset</b>, because output = input. (The hidden nodes may be in another order, if the decoder undoes it.)</p></div>
+<p class="ask">Dec 2025 asked the same with 2-2-2 and x = [1, 0]. Answer: I and I, loss 0. For that one input, [1 0; 0 0] twice also gives loss 0.</p>
+<h3>4. When is an autoencoder the same as PCA?</h3>
+<div class="exam"><b>26 Dec 2026, 2 marks. Write</b><p>“A trained autoencoder spans the same subspace as the first k principal components when: (1) all activations are <b>linear</b>, (2) the loss is <b>squared error (MSE)</b>, (3) the data is <b>mean-centred</b>, (4) the code has k &lt; d units (<b>undercomplete</b>), and (5) training reaches the global minimum. The space is the same, but the weights need not be the principal components themselves. They can be a mix of them.”</p></div>
+${W('Tied weights','the decoder uses the encoder’s matrix turned around (transpose). Only one matrix to learn.')}
+${Qn(`<p>A linear autoencoder has 2 inputs, 1 hidden neuron and tied weights. Data: ${PSET.map(x=>vec(x)).join(', ')}. Mean-centre the data and normalize it for unit covariance. Derive the optimal encoder weights. [4]</p>`,'June 2026 set 1')}
+<div class="card" id="tw"></div>
+<h3>5. Choosing the output activation and the loss</h3>
+${W('Mean squared error (MSE)','average of (input − output)². For real numbers.')}
+${W('Binary cross-entropy (BCE)','−[x ln(o) + (1 − x) ln(1 − o)], added over outputs. For values between 0 and 1.')}
+${tbl(['The input is','Output activation','Loss'],LQ)}
+${Qn(`<pre>encoder = Dense(30, activation='sigmoid')\ndecoder = Dense(784, activation='sigmoid')\nautoencoder.compile(optimizer='adam', loss='categorical_crossentropy')</pre><p>(A) Two conceptual errors. [3] (B) Why is categorical cross-entropy unsuitable for images? [1] (C) Suggest a better loss with its formula. [1] (D) How would the reported reconstruction SNR be affected? [2]</p>`,'June 2026 makeup')}
+<div class="exam"><b>Write</b><p><b>(A)</b> 1. The loss is wrong: categorical cross-entropy is for choosing one class. 2. Sigmoid in the bottleneck squeezes the code to 0–1 and becomes flat, so gradients vanish. Use linear or ReLU.<br><b>(B)</b> It assumes exactly one of 784 pixels is “the right class” and outputs add to 1. Pixels are independent values.<br><b>(C)</b> MSE = (1/784) Σ (xᵢ − x̂ᵢ)². (Binary cross-entropy also works for pixels in 0–1.)<br><b>(D)</b> SNR = 10 log<sub>10</sub>(signal power ÷ MSE). Training did not reduce the MSE directly, so MSE stays high and the <b>SNR is lower</b>.</p></div>
+${W('SNR (signal-to-noise ratio)','how strong the real signal is compared with the error. Higher is better.')}
+<h3>6. Types of autoencoder</h3>
+${tbl(['Type','What is added','Why'],[['Denoising','give a noisy input, ask for the clean one','learns real structure, cannot just copy'],['Sparse','penalty that keeps most hidden units near 0','each unit learns a useful feature'],['Contractive','penalty on the slope of the code','small input changes do not change the code'],['Deep','more layers','needs fewer units for complicated data']])}
+<p>Uses: compression, noise removal, finding unusual items (they rebuild badly), features for another model.</p>
+<div id="p4"></div>`,
+init(r){steps($('#cv',r),['<b>Follow the size.</b> 28×28×1 → Conv 8 → 28×28×8 → pool → 14×14×8 → Conv 16 → 14×14×16 → pool → 7×7×16 → flatten → 7×7×16 = <b>784</b>.','<b>(i) Latent layer:</b> (784 + 1) × 32 = <b>25,120</b>','<b>(ii) Decoder dense layer:</b> 32 in, 784 out: (32 + 1) × 784 = <b>25,872</b>','<b>(iii) Encoder:</b><br>Conv 1: (3×3×1 + 1) × 8 = 80<br>Conv 2: (3×3×8 + 1) × 16 = 1,168<br>Dense: 25,120<br>Total = <b>26,368</b>','<b>(iv) Decoder:</b><br>Dense: 25,872<br>Conv: 16 channels in, 8 filters: (3×3×16 + 1) × 8 = 1,160<br>Conv: 8 channels in, 1 filter: (3×3×8 + 1) × 1 = 73<br>Total = <b>27,105</b>','<b>(v) Reduction:</b> (784 − 32)/784 = 0.959 = <b>95.9%</b>']);
+ steps($('#tw',r),['<b>Mean</b> = [1.5, 1.5]. Centred: [0.5, −1.5], [−1.5, 0.5], [1.5, −0.5], [−0.5, 1.5].','<b>Covariance</b> (n = 4): C11 = (0.25 + 2.25 + 2.25 + 0.25)/4 = <b>1.25</b>. C22 = <b>1.25</b>. C12 = (−0.75 − 0.75 − 0.75 − 0.75)/4 = <b>−0.75</b>.','<b>Linear + tied + squared error = PCA.</b> So the best w is the top eigenvector. [a b; b a] gives λ = 1.25 + 0.75 = <b>2</b> with [1, −1]/√2, and λ = 0.5 with [1, 1]/√2.','<b>If only each column is scaled to variance 1</b> (divide by √1.25), the direction does not change: <b>w = [0.7071, −0.7071]</b> (or with flipped signs). This is the set 1 key’s answer.','<b>If the data is fully whitened</b> (covariance becomes I), both eigenvalues are 1 and every direction is equally good. Then <b>any unit vector is optimal</b>, and training only rescales the start vector to length 1: w = w0/|w0|. Example w0 = [0.3, 0.8] → [0.351, 0.937]. This is the set 2 key’s answer.','<b>Write both lines</b> in the exam, because the two official keys treat “unit covariance” differently.<div class="trap"><b>Key check:</b> the set 1 key prints C11 = 1.0 and C12 = −1.0. The sums give 1.25 and −0.75. The final w is still right, but the claim of “zero reconstruction error” is not, because the second eigenvalue is 0.5, not 0.</div>']);
+ practice($('#p4',r),'par',[{n:'Count parameters',g:gPar}])}});
+
+/* ================= 5 BACKPROP ================= */
+const aeSvg=o=>netSvg([{n:['x1','x2'],t:'input'},{n:['h'],t:'hidden'},{n:['o1','o2'],t:'output'}],(l,i,j)=>({w:l?`w${j+3}=${f(o.w[j+2])}`:`w${i+1}=${f(o.w[i])}`,c:'#a84b00'}),{w:430,lh:92,lm:80});
+const ACT={sigmoid:['1/(1 + e<sup>−z</sup>)','h(1 − h)'],tanh:['tanh(z)','1 − h²'],relu:['ReLU(z)','1 if z &gt; 0, else 0']};
+const aeWork=(o,want)=>{const z=U.ae(o),x=o.x,w=o.w,S=o.out==='sigmoid',R_=[`<b>Forward, hidden.</b> z = w1 x1 + w2 x2 = ${dotw([w[0],w[1]],x)} = <b>${f(z.z)}</b><br>h = ${ACT[o.act][0]} = <b>${sf(z.h)}</b>`,
+ `<b>Forward, outputs.</b><br>o1 = ${S?'σ(':''}w3 h${S?')':''} = ${S?'σ(':''}${br(w[2])} × ${sf(z.h)}${S?')':''} = <b>${sf(z.o[0])}</b><br>o2 = ${S?'σ(':''}w4 h${S?')':''} = ${S?'σ(':''}${br(w[3])} × ${sf(z.h)}${S?')':''} = <b>${sf(z.o[1])}</b>`,
+ `<b>Loss.</b> ${S?`Σ −[x ln o + (1 − x) ln(1 − o)] = ${x.map((t,i)=>t?`−ln(${sf(z.o[i])})`:`−ln(1 − ${sf(z.o[i])})`).join(' ')}`:`½ Σ (o − x)² = ½(${z.e.map(k=>`${br(k)}²`).join(' + ')})`} = <b>${sf(z.loss)}</b>`,
+ `<b>Errors at the outputs (o − x).</b><br>e1 = ${sf(z.o[0])} − ${f(x[0])} = <b>${sf(z.e[0])}</b><br>e2 = ${sf(z.o[1])} − ${f(x[1])} = <b>${sf(z.e[1])}</b>`];
+ if(want.some(k=>k<2))R_.push(`<b>Send the errors back to the hidden node.</b> Each error returns through its own weight:<br>e1 × w3 + e2 × w4 = ${br(+f(z.e[0],4).replace('−','-'))}×${br(w[2])} + ${br(+f(z.e[1],4).replace('−','-'))}×${br(w[3])} = <b>${sf(z.b)}</b><br>Multiply by the slope of the hidden activation, ${ACT[o.act][1]} = <b>${sf(z.sl)}</b>. Hidden error δ = ${sf(z.b)} × ${sf(z.sl)} = <b>${sf(z.b*z.sl)}</b>`);
+ want.forEach(k=>R_.push(k<2?`<b>w${k+1}.</b> Gradient = δ × x${k+1} = ${sf(z.b*z.sl)} × ${f(x[k])} = <b>${sf(z.g[k])}</b><br>New w${k+1} = ${f(w[k])} − ${o.eta} × ${br(+z.g[k].toFixed(4))} = <b>${sf(z.w2[k])}</b>`:`<b>w${k+1}.</b> Gradient = e${k-1} × h = ${br(+z.e[k-2].toFixed(4))} × ${sf(z.h)} = <b>${sf(z.g[k])}</b><br>New w${k+1} = ${f(w[k])} − ${o.eta} × ${br(+z.g[k].toFixed(4))} = <b>${sf(z.w2[k])}</b>`));return R_};
+const gBp=()=>{const act=pick(['sigmoid','tanh','relu']),out=pick(['sigmoid','sigmoid','linear']),x=out==='sigmoid'?pick([[1,0],[0,1],[1,1]]):[rd(.2,.9,.05),rd(.2,.9,.05)],w=[ri(-1,1),ri(0,2),pick([1,.5,2]),pick([0,1,-1])],o={x,w,eta:pick([.1,.2,.25,.5]),act,out},z=U.ae(o),k=x[1]?1:0;if(Math.abs(z.z)<.01||Math.abs(z.b)<.02&&z.b)return gBp();
+ return{q:`${aeSvg(o)}<p>x = ${vec(x)}. Hidden: <b>${act}</b>. Output: <b>${out}</b>. Loss: ${out==='sigmoid'?'binary cross-entropy':'½ sum of squared errors'}. No bias. η = ${o.eta}.</p>`,fields:[{l:'h =',a:z.h},{l:'o1 =',a:z.o[0]},{l:'o2 =',a:z.o[1]},{l:'new w3 =',a:z.w2[2]},{l:`new w${k+1} =`,a:z.w2[k]}],hint:'Gradient of w3 = e1 × h. For the first layer: (e1 w3 + e2 w4) × slope × its input.',sol:aeWork(o,[2,k]).map(y=>`<p>${y}</p>`).join('')}};
+const D26={x:[0,1],w:[0,1,1,0],eta:.25,act:'sigmoid',out:'sigmoid'};
+add({t:'Update one autoencoder weight',tag:'must',time:'60 min',h:()=>`
+<h2>Update one autoencoder weight</h2><p class="meta">Uses: sigmoid, slope (lesson 1), autoencoder, loss (lesson 4). 6 marks on 26 Dec 2026, and this same small network appears in five papers.</p>
+<h3>1. How a network learns</h3>
+${W('Gradient','the slope of the loss for one weight. It says which way the loss goes up. We move the opposite way.')}
+${W('Learning rate, η','the step size.')}
+${W('Gradient descent','new weight = old weight − η × gradient. Repeat many times.')}
+${W('Backpropagation','working out the gradients from the output back to the input.')}
+<div class="fx">new w = w − η × gradient</div>
+<h3>2. The network they always draw</h3>
+<div class="card">${aeSvg(D26)}<p>h = act(w1 x1 + w2 x2). o1 = out(w3 h). o2 = out(w4 h). The targets are the inputs: o1 should be x1, o2 should be x2.</p></div>
+<h3>3. The two gradient rules</h3>
+<div class="fx" style="font-size:18px">Top weight: gradient = (output error) × h<br>Bottom weight: gradient = (e1 w3 + e2 w4) × slope of hidden × its input</div>
+<p>Output error is e = o − x in both common cases: sigmoid with binary cross-entropy, and linear with ½ squared error. That is why these pairs are chosen: the messy parts cancel.</p>
+<h3>4. The exam question</h3>
+${Qn(`<p>A fully connected autoencoder has two-dimensional binary input and one hidden layer with <b>sigmoid</b> activation. At iteration t the weights are w1 = 0, w2 = 1, w3 = 1, w4 = 0, and the input is x1 = 0, x2 = 1. All biases are 0. Learning rate 0.25.</p>${aeSvg(D26)}<p>(i) Which activation at the output node? (ii) Which loss? (iii) What is w2 at iteration t + 1 with ordinary gradient descent? [6]</p>`,'26 Dec 2026')}
+<div class="card" id="b1"></div>
+<div class="trap"><b>Careful:</b><ul><li>For w1 and w2, add the errors from <b>both</b> outputs, each times its own weight.</li><li>If the input is 0, that weight does not change. Here x1 = 0, so w1 stays 0.</li><li>Multiply by the input. The 2023-24 makeup key forgot this: x2 = 0.65, but it used 1 and got 0.94. The correct value is <b>0.961</b>.</li><li>Use the slope of the hidden activation named in the question.</li></ul></div>
+<h3>5. The same network, other activations</h3>
+${tbl(['Paper','Hidden','Input','Output, loss','η','Asked'],[['2024-25 Sem 1','sigmoid','[1, 0]','sigmoid, BCE','0.25','w1, w3'],['2024-25 Sem 2','ReLU','[1, 0]','sigmoid, BCE','0.25','w1, w3'],['2023-24','tanh','[1, 1]','sigmoid, BCE','0.25','w1, w3'],['2023-24 makeup','ReLU','[0.35, 0.65]','linear, ½ squared error','0.2','w2']])}
+<div class="card"><div class="row" id="bt">${['2024-25 Sem 1','2024-25 Sem 2','2023-24','2023-24 makeup'].map((x,i)=>`<button data-k="${i}">${x}</button>`).join('')}</div><div id="bv"></div></div>
+<h3>6. One extra word: momentum</h3>
+${W('Momentum','add a part of the previous step to this step: new w = w − η × gradient + m × (w − previous w).')}
+<p>Some papers give a momentum constant 0.75 and old weights, but then say “ordinary gradient descent”. Ordinary means <b>no momentum</b>. The Sem 2 2024-25 key still added it: w1 = 0 − 0 + 0.75 × (0 − (−0.5)) = 0.375 and w3 = 1 + 0.75 × 0.5 = 1.375. Safe answer: give the ordinary result, then add “with momentum it would be …”.</p>
+<div id="p5"></div>
+<h3>7. Sparse autoencoder update (Dec 2025, 6 marks)</h3>
+${W('Sparsity target, ρ','how active each hidden unit should be on average, for example 0.1. ρ̂ is its real average activity.')}
+<p>The hidden error gets one extra term, which pushes ρ̂ towards ρ:</p>
+<div class="fx" style="font-size:18px">extra = −ρ/ρ̂ + (1 − ρ)/(1 − ρ̂) &nbsp;&nbsp; δ = (W2ᵀ e + extra) × h(1 − h)</div>
+${Qn(`<p>Sparse autoencoder 2-2-2, sigmoid hidden, linear output, sparsity 0.1, x = [1, 0], zero biases, η = 1.</p>${row('W1 =',mat([[.5,-.4],[.3,.2]]),'W2 =',mat([[.6,.1],[-.2,.3]]))}<p>Find W1 after one gradient descent step. [6]</p>`,'Dec 2025')}
+<div class="card" id="sp"></div>`,
+init(r){const z=U.ae(D26);steps($('#b1',r),['<b>(i) Sigmoid.</b> “The inputs are binary, so each output should be between 0 and 1.”','<b>(ii) Binary cross-entropy</b>, summed over the two outputs. “It fits 0/1 targets.”',...aeWork(D26,[1]),`<b>Check the size:</b> h(1 − h) = 0.7311 × 0.2689 = 0.1966. 0.6750 × 0.1966 = 0.1327. 1 − 0.25 × 0.1327 = <b>${sf(z.w2[1])}</b>`]);
+ const C=[[{x:[1,0],w:[0,1,1,0],eta:.25,act:'sigmoid',out:'sigmoid'},[2,0]],[{x:[1,0],w:[0,1,1,0],eta:.25,act:'relu',out:'sigmoid'},[2,0]],[{x:[1,1],w:[0,1,1,0],eta:.25,act:'tanh',out:'sigmoid'},[2,0]],[{x:[.35,.65],w:[0,1,1,0],eta:.2,act:'relu',out:'linear'},[1]]],nt=['','<p class="ask">h is 0, so nothing changes with ordinary gradient descent.</p>','<p class="ask">The 2023-24 key has o1 = 0.467 here. Check on your calculator: σ(0.7616) = 0.6817.</p>',''];const go=k=>{$('#bv',r).innerHTML=aeWork(...C[k]).map(y=>`<p>${y}</p>`).join('')+nt[k];$$('#bt button',r).forEach((b,i)=>b.className=i===k?'pri':'')};$('#bt',r).onclick=e=>{if(e.target.dataset.k)go(+e.target.dataset.k)};go(0);
+ steps($('#sp',r),['<b>Hidden.</b> z = W1 x = first column of W1 = [0.5, 0.3]. h = σ(z) = <b>[0.6225, 0.5744]</b>','<b>Output.</b> o = W2 h = [0.6×0.6225 + 0.1×0.5744, −0.2×0.6225 + 0.3×0.5744] = <b>[0.4309, 0.0478]</b>','<b>Error</b> e = o − x = <b>[−0.5691, 0.0478]</b>','<b>Send back.</b> W2ᵀ e = [0.6×(−0.5691) − 0.2×0.0478, 0.1×(−0.5691) + 0.3×0.0478] = <b>[−0.3510, −0.0426]</b>','<b>Sparsity extra.</b> One example, so ρ̂ = h.<br>Unit 1: −0.1/0.6225 + 0.9/0.3775 = <b>2.2232</b><br>Unit 2: −0.1/0.5744 + 0.9/0.4256 = <b>1.9408</b>','<b>Add, then × h(1 − h)</b> = [0.2350, 0.2445].<br>δ = [1.8722 × 0.2350, 1.8982 × 0.2445] = <b>[0.4400, 0.4640]</b>','<b>Update.</b> Gradient = δ × xᵀ. x = [1, 0], so only the first column changes.<br>W1 = [0.5 − 0.4400, −0.4; 0.3 − 0.4640, 0.2] = <b>[0.0600, −0.4; −0.1640, 0.2]</b>','<b>Write the assumption:</b> “The weight of the sparsity penalty is 1.”']);
+ practice($('#p5',r),'bp',[{n:'Update the weights',g:gBp}])}});
+
+/* ================= 6 LAPLACE ================= */
+const gLap=()=>{const n=5,mu=ri(-2,6),d=shuf([mu,mu+ri(1,3),mu+ri(4,7),mu-ri(1,3),mu-ri(4,6)]),z=U.lap(d),x0=mu+pick([-3,-2,-1,1,2,3]),s=ri(0,1);return{q:`<p>Data: ${d.map(x=>f(x)).join(', ')}. ${s?'The density is p(x) = (1/(√2 σ)) e<sup>−√2 |x − μ|/σ</sup>.':'The density is f(x) = (1/(2b)) e<sup>−|x − μ|/b</sup>.'}</p><p>Find the maximum likelihood estimates${s?'':`, then the density at x = ${f(x0)}`}.</p>`,fields:[{l:'μ =',a:z.mu},s?{l:'σ =',a:z.sg}:{l:'b =',a:z.b},...(s?[]:[{l:`f(${f(x0)}) =`,a:Math.exp(-Math.abs(x0-z.mu)/z.b)/2/z.b}])],hint:'Sort the data. μ is the middle one. Then average the distances from it.',sol:`<p>Sorted: ${z.s.map(x=>f(x)).join(', ')}. Middle: μ = <b>${f(z.mu)}</b><br>Distances: ${z.s.map(x=>f(Math.abs(x-z.mu))).join(' + ')} = ${f(z.S)}<br>${s?`σ = √2 × ${f(z.S)}/5 = <b>${sf(z.sg)}</b>`:`b = ${f(z.S)}/5 = <b>${sf(z.b)}</b><br>f = 1/(${sf(2*z.b)}) × e<sup>−${f(Math.abs(x0-z.mu))}/${sf(z.b)}</sup> = <b>${sf(Math.exp(-Math.abs(x0-z.mu)/z.b)/2/z.b)}</b>`}</p>`}};
+add({t:'Maximum likelihood with the Laplace distribution',tag:'must',time:'35 min',h:()=>`
+<h2>Maximum likelihood with the Laplace distribution</h2><p class="meta">Uses: density, ln, slope (lesson 1). 6 marks in both June 2026 regular sets, 5 marks twice in 2024-25.</p>
+<h3>1. The idea</h3>
+<p>We have data and a curve shape with some unknown numbers. Which numbers make our data most likely? Choose those.</p>
+${W('Parameter','an unknown number in a formula that we want to find, such as μ or b.')}
+${W('Likelihood','the density of all data points multiplied together, seen as a function of the parameters.')}
+${W('Maximum likelihood estimate (MLE)','the parameter values that make the likelihood biggest. A hat marks an estimate: μ̂.')}
+<p>We use ln(likelihood), because ln turns a product into a sum and has its maximum at the same place.</p>
+<h3>2. The Laplace distribution</h3>
+${W('Laplace distribution','a sharp peak at μ that falls equally on both sides. b says how wide it is.')}
+<div class="fx">f(x) = ${fr('1','2b')} e<sup>−|x − μ|/b</sup></div>
+<div class="card"><p>Data: 2, 3, 5, 8, 10. Find the best μ and b by hand. Make ln(likelihood) as big as you can.</p>${slider('lm','μ =',0,10,.5,8)}${slider('lb','b =',.5,6,.1,1)}<div id="lp"></div></div>
+<h3>3. The exam question</h3>
+${Qn('<p>Sensor errors follow a Laplace distribution with unknown μ and b: f(x | μ, b) = (1/(2b)) exp(−|x − μ|/b), b &gt; 0. Data: X = {2, 3, 5, 8, 10}, independent and identically distributed.</p><p>(i) Estimate the distribution f(x). [5] (ii) Compute the density at x = 6. [1]</p>','June 2026 set 1')}
+<div class="card" id="la"></div>
+<div class="trap"><b>Careful:</b><ul><li>μ is the <b>median</b> (middle value after sorting), not the mean.</li><li>Take distances from the median.</li><li>For an even number of points, any value between the two middle ones is best. Use their average.</li></ul></div>
+<h3>4. The other form, with σ</h3>
+${Qn('<p>f(x | μ, σ) = (1/(√2 σ)) e<sup>−√2 |x − μ|/σ</sup>. Data {−2, −1, 0, 2, 3}. Find the MLE of (μ, σ). [5]</p>','2024-25 Sem 1')}
+<div class="card"><p>Same steps. It is the same curve with b = σ/√2, so σ̂ = √2 × b̂.</p><p>Median: μ̂ = <b>0</b>. Distances: 2 + 1 + 0 + 2 + 3 = 8.<br>σ̂ = (√2/5) × 8 = 8√2/5 = <b>2.263</b>. (Sem 2 data {2, 1, 0, −1, −3}: sum 7, σ̂ = 7√2/5 = <b>1.980</b>.)</p></div>
+<h3>5. For comparison</h3>
+${tbl(['Distribution','MLE of the centre','MLE of the width'],[['Laplace','median','average distance from the median'],['Gaussian','mean','√(average squared distance from the mean)']])}
+<p>The <b>histogram</b> is the simplest density model of all: count how many points fall in each interval. It fails for images, because the number of intervals explodes with the number of pixels.</p>
+<div id="p6"></div>`,
+init(r){const D=[2,3,5,8,10];onS(r,['lm','lb'],(m,b)=>{const F=x=>Math.exp(-Math.abs(x-m)/b)/2/b,ll=v=>sum(D.map(x=>-Math.log(2*v[1])-Math.abs(x-v[0])/v[1])),X=x=>40+x*44,Y=y=>170-y*290;let d='';for(let x=0;x<=12;x+=.05){const y=Y(F(x));if(y>5)d+=(d?'L':'M')+X(x)+' '+y}$('#lp',r).innerHTML=`<svg viewBox="0 0 600 205" role="img" aria-label="Laplace curve"><line x1="40" y1="170" x2="570" y2="170" stroke="#9aa7b3"/><path d="${d}" fill="none" stroke="#1559b8" stroke-width="3"/>${D.map(x=>`<circle cx="${X(x)}" cy="170" r="7" fill="#b3205f"/><text x="${X(x)}" y="196" text-anchor="middle" font-size="14">${x}</text>`).join('')}</svg><p>ln(likelihood) = <b>${f(ll([m,b]))}</b>. The best possible is ${f(ll([5,2.6]))}. ${m===5&&Math.abs(b-2.6)<.05?'<b>You found it: μ = 5 (the median) and b = 2.6.</b>':m===5?'μ is right. Now b.':'Try μ at the middle data point.'}</p>`});
+ steps($('#la',r),['<b>Write the ln-likelihood.</b> ln L = −n ln(2b) − (1/b) Σ |xᵢ − μ|','<b>Find μ.</b> μ appears only in Σ |xᵢ − μ|, with a minus sign. So make Σ |xᵢ − μ| as <b>small</b> as possible. The value that does this is the <b>median</b>: moving away from the middle point increases more distances than it reduces.','Sorted: 2, 3, <b>5</b>, 8, 10. So <b>μ̂ = 5</b>.','<b>Find b.</b> Slope for b must be 0: −n/b + (1/b²) Σ |xᵢ − μ| = 0. Multiply by b²: n b = Σ |xᵢ − μ|. So <b>b̂ = (1/n) Σ |xᵢ − μ̂|</b>.','Distances from 5: 3 + 2 + 0 + 3 + 5 = 13. <b>b̂ = 13/5 = 2.6</b>','<b>Answer (i):</b> f(x) = (1/5.2) e<sup>−|x − 5|/2.6</sup>','<b>(ii)</b> f(6) = (1/5.2) × e<sup>−1/2.6</sup> = 0.1923 × 0.6807 = <b>0.1309</b>','<b>Set 2 for practice:</b> {1, 4, 6, 7, 12}: μ̂ = 6, distances 5 + 2 + 0 + 1 + 6 = 14, b̂ = 2.8, f(8) = (1/5.6)e<sup>−2/2.8</sup> = <b>0.0874</b>']);
+ practice($('#p6',r),'lap',[{n:'Laplace MLE',g:gLap}])}});
+
+/* ================= 7 MADE ================= */
+const mk=(M,rl,cl)=>`<table class="mx mask"><tr><th></th>${cl.map(x=>`<th>${x}</th>`).join('')}</tr>${M.map((r,i)=>`<tr><th>${rl[i]}</th>${r.map(x=>`<td class="${x?'on':'off'}">${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const madeM=(L,ty)=>L.slice(1).map((to,i)=>U.mask(L[i],to,ty[i]));
+const madeSvg=(L,ty,o={})=>{const M=madeM(L,ty),nm=['input x','hidden 1','hidden 2','output'],C=['#fff','#cfe3ff','#ffe08a','#cdebd6','#f3d3e3'];return netSvg(L.map((n,i)=>({n,t:L.length===3&&i===2?'output':nm[i],c:n.map(k=>C[k])})),(l,i,j)=>M[l][j][i]?{c:ty[l]==='A'?'#b3205f':'#1559b8'}:null,{w:560,lh:92,lm:95,...o})};
+const nl=(n,p)=>n.map((k,i)=>`${p}${i+1} (${k})`),ML=[['h1','x'],['h2','h1'],['x̂','h2']];
+const maskAll=(L,ty)=>row(...madeM(L,ty).map((M,i)=>`<b>M${i+1}</b>, type ${ty[i]}${mk(M,nl(L[i+1],['a','b','x̂'][i]),nl(L[i],['x','a','b'][i]))}`));
+const MD=[[1,2,3],[1,2,2,1],[1,2,1,2],[1,2,3]],MD25=[[1,2,3],[2,1,1,2],[1,2,1,2],[1,2,3]];
+const gMade=()=>{const L=[[1,2,3],shuf([1,2,1,2]),shuf([1,2,2,1]),[1,2,3]],ty=pick([['B','B','A'],['A','A','B'],['A','B','B']]),M=madeM(L,ty),i=ri(0,3),j=ri(0,3),k=ri(0,2);return{q:`<p>MADE with these node numbers (bottom to top). Input: 1 2 3. Hidden 1: <b>${L[1].join(' ')}</b>. Hidden 2: <b>${L[2].join(' ')}</b>. Output: 1 2 3.</p><p>Input → hidden 1 is type <b>${ty[0]}</b>, hidden 1 → hidden 2 is type <b>${ty[1]}</b>, hidden 2 → output is type <b>${ty[2]}</b>. Type each mask row as 0s and 1s, from left to right.</p>`,
+ fields:[{l:`into hidden 1, node ${i+1} (number ${L[1][i]}), 3 digits`,a:M[0][i].join(''),t:'mask'},{l:`into hidden 2, node ${j+1} (number ${L[2][j]}), 4 digits`,a:M[1][j].join(''),t:'mask'},{l:`into output ${k+1}, 4 digits`,a:M[2][k].join(''),t:'mask'},{l:`parameters of output ${k+1} (with bias) =`,a:sum(M[2][k])+1}],hint:'Type A: from-number &lt; to-number. Type B: from-number ≤ to-number.',sol:madeSvg(L,ty)+maskAll(L,ty)+`<p>Output ${k+1}: ${sum(M[2][k])} weights + 1 bias = <b>${sum(M[2][k])+1}</b></p>`}};
+add({t:'MADE: draw the masks',tag:'must',time:'50 min',h:()=>`
+<h2>MADE: draw the masks</h2><p class="meta">Uses: autoencoder, dense layer, parameters (lesson 4). 6 marks on 26 Dec 2026 and 7 in Dec 2025. A rule game with no hard maths.</p>
+<h3>1. One value at a time</h3>
+${W('Generative model','a model that learns what the data looks like, so it can create new examples or say how likely an example is.')}
+${W('Autoregressive (AR) model','predicts each value from the values before it: first x1, then x2 given x1, then x3 given x1 and x2.')}
+<div class="fx">p(x1, x2, x3) = p(x1) × p(x2 | x1) × p(x3 | x1, x2)</div>
+<p>This is always true. “|” means “given that we know”. Training = make this probability high for real data (maximum likelihood).</p>
+<h3>2. The trick</h3>
+<p>A normal autoencoder sees x3 when it predicts x3. That is cheating. We must <b>cut</b> some connections, so that output 2 sees only x1, and output 3 sees only x1 and x2.</p>
+${W('MADE','Masked Autoencoder for Distribution Estimation: an autoencoder with some connections cut so that it is autoregressive.')}
+${W('Mask','a table of 0s and 1s, the same size as the weight table. 1 = keep the connection, 0 = cut it. Used weight = weight × mask.')}
+${W('Node number (degree)','a label on every node. A hidden node with number 2 may only know about x1 and x2.')}
+<h3>3. The two rules</h3>
+<div class="fx">Type A: connect if <b>from &lt; to</b> &nbsp;&nbsp;&nbsp; Type B: connect if <b>from ≤ to</b></div>
+<p>“from” is the lower node, “to” is the upper node. Type A is stricter: equal numbers are cut. At least one layer on the way up must be type A, or an output would see its own input.</p>
+<p>In the table: <b>rows = to</b> (upper nodes), <b>columns = from</b> (lower nodes).</p>
+<div class="card"><p>Tap a hidden node number to change it. Tap a type to switch it.</p><div id="mp"></div></div>
+<h3>4. The exam question</h3>
+${Qn(`<p>This MADE computes p(x1), p(x2 | x1), p(x3 | x2, x1). x1 arrives first. Node numbers, bottom to top: input 1 2 3, hidden layer one 1 2 2 1, hidden layer two 1 2 1 2, output 1 2 3. Show the final connections with mask type B in the input layer and mask A in the output layer, and design the necessary masks. Show all steps. [6]</p>`,'26 Dec 2026')}
+<div class="card" id="m1"></div>
+<div class="trap"><b>Careful: the paper chooses the types, and they change.</b>${tbl(['Paper','Hidden layers','Output layer','Output 1 gets'],[['26 Dec 2026, Dec 2025','B','A','only a bias'],['2024-25 Sem 2','A','B','weights from hidden nodes numbered 1']])}Always read the question before you start. If the middle layer is not mentioned, use B with an A output, and write that as an assumption.</div>
+<h3>5. Counting parameters of one output</h3>
+<p>Count the 1s in its row, add 1 for the bias. In Dec 2025 (hidden one 2 1 1 2, hidden two 1 2 1 2, types B B A): output 1 has 0 weights + <b>bias only</b>, output 3 has 4 weights + 1 bias = <b>5</b>.</p>
+<h3>6. Creating a new example (2 marks, 2024-25 makeup)</h3>
+<div class="exam"><b>Write three passes</b><p>1. Input [0, 0, 0]. Output 1 gives p̂1 = p(x1 = 1). It needs no input. Draw x1′ (1 with probability p̂1).<br>2. Input [x1′, 0, 0]. Output 2 gives p̂2 = p(x2 = 1 | x1′). Draw x2′.<br>3. Input [x1′, x2′, 0]. Output 3 gives p̂3. Draw x3′. The new example is (x1′, x2′, x3′).<br>So <b>training needs one pass, but creating needs one pass per value</b>.</p></div>
+<p><b>More than one set of masks</b> (different orders). Pros: works for any order, less overfitting, better likelihood when averaged. Cons: longer training, more memory, noisier gradients.</p>
+<div id="p7"></div>`,
+init(r){let L=MD.map(x=>[...x]),ty=['B','B','A'];const d=()=>{const M=madeM(L,ty),see=L[3].map((_,k)=>{let s=new Set(M[2][k].map((v,i)=>v?i:-1).filter(i=>i>=0));s=new Set([...s].flatMap(j=>M[1][j].map((v,i)=>v?i:-1).filter(i=>i>=0)));return[...new Set([...s].flatMap(j=>M[0][j].map((v,i)=>v?i+1:-1).filter(i=>i>0)))].sort()}),ok=see.every((s,k)=>s.every(x=>x<k+1));
+  $('#mp',r).innerHTML=`${madeSvg(L,ty)}<div class="row">Hidden 1: ${L[1].map((k,i)=>`<button data-h="1,${i}">${k}</button>`).join('')} &nbsp; Hidden 2: ${L[2].map((k,i)=>`<button data-h="2,${i}">${k}</button>`).join('')}</div><div class="row">${['Input → hidden 1','Hidden 1 → 2','Hidden 2 → output'].map((n,i)=>`<button data-y="${i}">${n}: type ${ty[i]}</button>`).join('')}</div><p>${see.map((s,k)=>`Output ${k+1} can see: ${s.map(x=>'x'+x).join(', ')||'nothing'}`).join('. ')}.<br><b style="color:${ok?'#1b7a3d':'#b3261e'}">${ok?'Correct: no output sees itself or the future.':'Cheating! An output can see its own input or a later one.'}</b></p>`};d();
+  $('#mp',r).onclick=e=>{const t=e.target.dataset;let q;if(t.h){const[a,b]=t.h.split(',');L[a][b]=3-L[a][b];q=`[data-h="${t.h}"]`}else if(t.y){ty[t.y]=ty[t.y]==='A'?'B':'A';q=`[data-y="${t.y}"]`}else return;d();$(q,r).focus()};
+ const M=madeM(MD,['B','B','A']);
+ steps($('#m1',r),['<b>Write the rules and the assumption.</b> Type B: from ≤ to. Type A: from &lt; to. Input → hidden 1 is B (given). Hidden 2 → output is A (given). I use B for hidden 1 → hidden 2.','<b>M1 (type B), 4 rows × 3 columns.</b> A hidden node with number 1 keeps x1 only. Number 2 keeps x1 and x2. x3 connects to nobody.'+mk(M[0],nl(MD[1],'a'),nl(MD[0],'x')),'<b>M2 (type B), 4 × 4.</b> A node with number 1 keeps the lower nodes numbered 1. Number 2 keeps all.'+mk(M[1],nl(MD[2],'b'),nl(MD[1],'a')),'<b>M3 (type A), 3 × 4.</b> Output 1: from &lt; 1, nobody. Output 2: only nodes numbered 1. Output 3: numbers 1 and 2, so all.'+mk(M[2],nl(MD[3],'x̂'),nl(MD[2],'b')),'<b>Draw the final connections.</b> One line for every 1.'+madeSvg(MD,['B','B','A']),'<b>Check and write:</b> “Output 1 has no inputs, only a bias: p(x1). Output 2 depends only on x1: p(x2 | x1). Output 3 depends on x1 and x2: p(x3 | x1, x2). x3 is not used.”']);
+ practice($('#p7',r),'made',[{n:'Mask rows',g:gMade}])}});
+
+/* ================= 8 WAVENET + PIXELCNN ================= */
+const gDil=()=>{const x=Array.from({length:5},()=>ri(1,9)),w=[pick([.5,1,.25,2]),pick([.5,1,1.5,-1])],d=ri(1,3),y=U.dil(x,w,d);return{q:`<p>x = ${vec(x)}. Causal dilated convolution y(t) = w0 x(t) + w1 x(t − d), with w = ${vec(w)} and d = ${d}. Missing past values are 0. Find all outputs.</p>`,fields:y.map((v,i)=>({l:`y(${i+1}) =`,a:v})),hint:`Go ${d} step${d>1?'s':''} back for the second number. If you fall off the start, use 0.`,sol:`<p>${y.map((v,t)=>`y(${t+1}) = ${f(w[0])}×${x[t]} + ${br(w[1])}×${x[t-d]??0} = <b>${f(v)}</b>`).join('<br>')}</p>`}};
+const gGate=()=>{const a=rd(-1.5,1.5),b=rd(-1.5,1.5),h=Math.tanh(a)*sig(b);if(Math.abs(a)<.1)return gGate();return{q:`<p>A gated unit computes h = tanh(W<sub>f</sub> * x) × σ(W<sub>g</sub> * x). W<sub>f</sub> * x = ${f(a)}, W<sub>g</sub> * x = ${f(b)}.</p>`,fields:[{l:'tanh part =',a:Math.tanh(a)},{l:'gate =',a:sig(b)},{l:'h =',a:h}],hint:'tanh gives the content, σ gives how much of it passes.',sol:`<p>tanh(${f(a)}) = <b>${sf(Math.tanh(a))}</b>, σ(${f(b)}) = <b>${sf(sig(b))}</b>, h = <b>${sf(h)}</b></p>`}};
+const pxSeen=(L,gated)=>{const R=5,C=9,c=[4,4],k=([a,b])=>a+','+b;if(gated){const o=new Set();for(let i=0;i<R;i++)for(let j=0;j<C;j++){const u=c[0]-i,v=j-c[1];if((u>0&&u<=L&&Math.abs(v)<=L)||(u===0&&v<0&&-v<=L))o.add(k([i,j]))}return o}
+ let S=new Set([k(c)]);for(let l=0;l<L;l++){const n=new Set();S.forEach(q=>{const[a,b]=q.split(',').map(Number);[[-1,-1],[-1,0],[-1,1],[0,-1]].concat(l?[[0,0]]:[]).forEach(([p,s])=>{if(a+p>=0&&b+s>=0&&b+s<C)n.add(k([a+p,b+s]))})});S=n}return S};
+add({t:'WaveNet and the PixelCNN family',tag:'must',time:'50 min',h:()=>`
+<h2>WaveNet and the PixelCNN family</h2><p class="meta">Uses: autoregressive model, mask types A and B (lesson 7), convolution (lesson 4), sigmoid and tanh (lesson 1). WaveNet: 6 marks in both June 2026 sets. PixelCNN theory: 4 marks on 26 Dec 2026, 8 in the June 2026 makeup.</p>
+<h3>1. WaveNet: sound, one sample at a time</h3>
+${W('Causal convolution','a convolution that uses only the present and past inputs, never the future.')}
+${W('Dilation, d','the filter skips. With d = 2 it looks at t and t − 2. It sees further back with the same number of weights.')}
+<div class="card"><div class="row">Dilation: ${[1,2,3].map(d=>`<button data-d="${d}">${d}</button>`).join('')} <button data-t="1">Next t</button></div><div id="wn"></div></div>
+${Qn('<p>x = [1, 2, 3, 4, 5]. One causal convolution layer, filter size k = 2, dilation d = 2, weights w = [0.5, 1.0], no bias, linear. y(t) = w0 x(t) + w1 x(t − d). Missing past values are 0. (i) Compute y(1) to y(5). [3] (ii) If x(6) = 6, compute y(6). [1] (iii) With d = 1, compute the output at t = 5 and compare. [2]</p>','June 2026 set 1')}
+<div class="card" id="wv"></div>
+${W('Receptive field','how many inputs one output can see. For stacked layers: 1 + (k − 1) × (sum of the dilations).')}
+<p>Example: k = 2 with dilations 1, 2, 4, 8 gives 1 + 15 = <b>16</b> samples. It doubles with each layer, so few layers see far.</p>
+<p><b>Drawback:</b> WaveNet creates sound one sample at a time, so it is slow. <b>Parallel WaveNet</b> trains a fast student network to copy the slow teacher (knowledge distillation). The student makes all samples at once.</p>
+<h3>2. PixelCNN: images, one pixel at a time</h3>
+${W('PixelCNN','an autoregressive model for images. Pixels are created row by row, left to right. Each pixel is predicted from the ones above and to the left.')}
+${W('Masked convolution','a filter whose “future” weights (right and below) are set to 0. The first layer uses mask A (the pixel itself is also hidden). Later layers use mask B.')}
+<h3>3. The blind spot</h3>
+${W('Blind spot','pixels that come before the current one and should be used, but that the stacked masked filters can never reach. They lie above and to the right.')}
+<div class="card">${slider('pl','number of 3 × 3 layers',1,4,1,4)}<div class="row"><button data-g="0">PixelCNN</button><button data-g="1">Gated PixelCNN</button></div><div id="bs"></div></div>
+<div class="exam"><b>“How does Gated PixelCNN solve the blind spot?” (26 Dec 2026, 2 marks)</b><p>“It uses <b>two stacks</b>. The <b>vertical stack</b> sees all rows above the current pixel, including the right side. The <b>horizontal stack</b> sees the pixels to the left in the same row. The vertical stack feeds the horizontal stack through a 1 × 1 convolution, but not the other way, so no future pixel leaks. Together they cover every earlier pixel in range.” Add a small sketch.</p></div>
+<h3>4. Inside Gated PixelCNN</h3>
+<div class="fx">h = tanh(W<sub>f</sub> * x) ⊙ σ(W<sub>g</sub> * x)</div>
+<p>⊙ means multiply place by place. The σ part is a <b>gate</b>: near 0 blocks, near 1 lets through.</p>
+<p>June 2026 makeup: W<sub>f</sub> * x = 0.8 and W<sub>g</sub> * x = 1.2. h = tanh(0.8) × σ(1.2) = 0.664 × 0.769 = <b>0.511</b>. (More exactly 0.5103.)</p>
+${tbl(['Part','What it is for'],[['Masked convolution','keeps the order, no future pixels'],['Vertical and horizontal stacks','remove the blind spot'],['Gated activation (tanh × σ)','controls what information passes, richer than ReLU'],['Residual connection (adds the input to the output)','helps deep networks learn, stops vanishing gradients'],['1 × 1 convolution','mixes channels, joins the stacks']])}
+<h3>5. PixelCNN++ and PixelSNAIL</h3>
+<p>PixelCNN gives each colour value a separate class: 256 outputs with softmax for every pixel and colour. It does not know that 100 and 101 are close.</p>
+<div class="exam"><b>PixelCNN++ features (26 Dec 2026, 2 marks; June 2026 makeup)</b><ol><li><b>Discretized logistic mixture</b> replaces the 256-way softmax. The model outputs only a few means, widths and mixture weights. So: fewer outputs, less memory, faster training, and it knows that near values are similar.</li><li><b>Conditions on whole pixels</b>, not on each colour separately. Simpler.</li><li><b>Downsampling and upsampling</b>, to capture long-range structure cheaply.</li><li><b>Short-cut connections</b> between layers, to recover lost detail.</li><li><b>Dropout</b> (switching off random units in training), to prevent overfitting.</li></ol></div>
+${tbl(['','PixelCNN','PixelCNN++'],[['Likelihood','256-way softmax','logistic mixture'],['Training','slower, more memory','faster, less memory'],['Samples','good','better, sharper structure']])}
+<div class="exam"><b>PixelSNAIL over PixelCNN++ (2 marks)</b><p>“It adds masked <b>self-attention</b> (each pixel can look directly at any earlier pixel) to the masked convolutions. So it captures long-range links and gives better samples and likelihood. It has the largest receptive field of the family.”</p></div>
+<p><b>Uses:</b> super-resolution (small image → large), colouring grey images, filling missing parts.</p>
+<div id="p8"></div>`,
+init(r){let d=2,t=4;const x=[1,2,3,4,5],dr=()=>{const y=U.dil(x,[.5,1],d),X=i=>70+i*115;$('#wn',r).innerHTML=`<svg viewBox="0 0 620 200" role="img" aria-label="Dilated convolution">${x.map((v,i)=>{const u=i===t||i===t-d;return`<circle cx="${X(i)}" cy="150" r="25" fill="${u?'#ffe08a':'#fff'}" stroke="#1d2733" stroke-width="2"/><text x="${X(i)}" y="156" text-anchor="middle" font-size="18" font-weight="700">${v}</text><text x="${X(i)}" y="194" text-anchor="middle" font-size="13">x(${i+1})</text><circle cx="${X(i)}" cy="40" r="25" fill="${i===t?'#cdebd6':'#fff'}" stroke="#1d2733" stroke-width="2"/><text x="${X(i)}" y="46" text-anchor="middle" font-size="16" font-weight="700">${i<=t?f(y[i]):''}</text>`}).join('')}<line x1="${X(t)}" y1="124" x2="${X(t)}" y2="68" stroke="#a84b00" stroke-width="3"/>${t-d>=0?`<line x1="${X(t-d)}" y1="124" x2="${X(t)-14}" y2="66" stroke="#a84b00" stroke-width="3"/>`:''}</svg><p>d = ${d}: y(${t+1}) = 0.5 × ${x[t]} + 1.0 × ${x[t-d]??'0 (missing)'} = <b>${f(y[t])}</b></p>`};dr();
+ $('#wn',r).parentNode.onclick=e=>{const s=e.target.dataset;if(s.d){d=+s.d;dr()}if(s.t){t=(t+1)%5;dr()}};
+ steps($('#wv',r),['<b>Formula with d = 2:</b> y(t) = 0.5 x(t) + 1.0 x(t − 2)','y(1) = 0.5×1 + 0 = <b>0.5</b><br>y(2) = 0.5×2 + 0 = <b>1.0</b><br>y(3) = 0.5×3 + x(1) = 1.5 + 1 = <b>2.5</b><br>y(4) = 0.5×4 + x(2) = 2 + 2 = <b>4.0</b><br>y(5) = 0.5×5 + x(3) = 2.5 + 3 = <b>5.5</b>','<b>(ii)</b> y(6) = 0.5×6 + x(4) = 3 + 4 = <b>7.0</b>','<b>(iii) d = 1:</b> y(5) = 0.5×5 + x(4) = 2.5 + 4 = <b>6.5</b>, which is larger than 5.5.','<b>Compare in words:</b> “d = 1 uses the sample just before, x(4) = 4. d = 2 skips to x(3) = 3. The sequence is rising, so the nearer sample gives a larger output. A larger dilation sees further back with the same two weights.”']);
+ let g=0,lv=4;const bs=()=>{const S=pxSeen(lv,g);let blind=0,h='';for(let i=0;i<5;i++){h+='<tr>';for(let j=0;j<9;j++){const me=i===4&&j===4,fu=i===4&&j>4,s=S.has(i+','+j),near=4-i<=lv&&Math.abs(j-4)<=lv;if(!me&&!fu&&!s&&near)blind++;h+=`<td style="width:38px;height:34px;background:${me?'#ffe08a':fu?'#eceff2':s?'#9cc4f5':near?'#f7b9b4':'#fff'}">${me?'?':!me&&!fu&&!s&&near?'✗':''}</td>`}h+='</tr>'}$('#bs',r).innerHTML=`<table class="mx">${h}</table><p>Yellow: pixel to predict. Blue: seen. <b style="color:#b3261e">Red ✗: earlier pixels it should see but cannot.</b> Grey: future.<br>${g?'Gated PixelCNN: blind pixels in range = ':'PixelCNN: blind pixels in range = '}<b>${blind}</b>. ${!g&&blind?'More layers do not remove the blind area on the right.':g?'The two stacks together see everything in range.':''}</p>`;$$('[data-g]',r).forEach(b=>b.className=+b.dataset.g===g?'pri':'')};
+ onS(r,['pl'],v=>{lv=v;bs()});$$('[data-g]',r).forEach(b=>b.onclick=()=>{g=+b.dataset.g;bs()});
+ practice($('#p8',r),'wav',[{n:'Dilated convolution',g:gDil},{n:'Gated unit',g:gGate}])}});
+
+/* ================= 9 FLOWS 1-D ================= */
+const gFl=()=>{const n=ri(2,4),c=pick([1,2,3]),z0=pick([.25,.5,.75]),x0=c*z0**n,k=1/n,p=1/(c*n*z0**(n-1));return{q:`<p>z is uniform on [0, 1] and x = ${c>1?c:''}z<sup>${n}</sup>. The density is p(x) = K × x<sup>m</sup>.</p>`,fields:[{l:'K =',a:k*c**(-1/n)},{l:'m =',a:1/n-1},{l:'largest x =',a:c},{l:`p(x) at x = ${sf(x0)} =`,a:p}],hint:'First z = (x/c)<sup>1/n</sup>. Then take its slope. p(z) = 1.',sol:`<p>z = ${c>1?`(x/${c})`:'x'}<sup>1/${n}</sup><br>dz/dx = (1/${n}) × ${c>1?`${c}<sup>−1/${n}</sup> × `:''}x<sup>1/${n} − 1</sup><br>K = <b>${sf(k*c**(-1/n))}</b>, m = 1/${n} − 1 = <b>${sf(1/n-1)}</b>, range 0 to <b>${c}</b><br>At x = ${sf(x0)}: z = ${z0}, dx/dz = ${c*n} × ${z0}<sup>${n-1}</sup> = ${sf(1/p)}, p = 1/${sf(1/p)} = <b>${sf(p)}</b></p>`}};
+const IV=[['x³','Yes','always rising'],['x⁴','No','f(1) = f(−1) = 1'],['x⁵','Yes','always rising'],['e<sup>−|x|</sup>','No','f(1) = f(−1)'],['x² − x','No','f(2) = f(−1) = 2'],['x','Yes','it is itself'],['x³ − x⁵ + 2x⁷','Yes','slope x²(3 − 5x² + 14x⁴) is never negative'],['e<sup>x</sup>','Yes','always rising'],['sin x','No','it repeats'],['σ(x)','Yes','always rising'],['2x + 1','Yes','a straight line'],['x²','No','f(1) = f(−1)']];
+const gInv=()=>{const s=shuf(IV).slice(0,4);return{q:'<p>Invertible over all real numbers?</p>',fields:s.map(x=>({l:x[0],a:x[1],o:['Yes','No']})),hint:'Can two different inputs give the same output? Then no.',sol:s.map(x=>`<p>${x[0]}: <b>${x[1]}</b>, ${x[2]}.</p>`).join('')}};
+add({t:'Flow models in one dimension',tag:'must',time:'40 min',h:()=>`
+<h2>Flow models in one dimension</h2><p class="meta">Uses: density, uniform distribution, slope (lesson 1), autoregressive model (lesson 7). 4 marks on 26 Dec 2026, and the same question type in 2024-25.</p>
+<h3>1. The idea</h3>
+<p>Start with random numbers from a simple distribution. Push them through a function that can be undone. Out come numbers with a complicated distribution, for example images.</p>
+${W('Base (latent) variable, z','the simple random number at the start, from a uniform or Gaussian distribution.')}
+${W('Flow model (normalizing flow)','a chain of invertible functions between z and the data x.')}
+${W('Invertible','every output comes from exactly one input, so you can go back.')}
+<h3>2. Squeeze means higher density</h3>
+<p>Take 10 equal slices of z. After x = z<sup>n</sup>, some slices are squeezed and some are stretched. The probability in each slice stays 0.1. So a thin slice must be tall.</p>
+<div class="card">${slider('fn','n in x = zⁿ',1,5,1,4)}<div id="fl"></div></div>
+<h3>3. The rule</h3>
+${W('Change of variables','the rule for the new density: old density × how much z changes when x changes.')}
+<div class="fx">p(x) = p(z) × |dz/dx| &nbsp;&nbsp; or &nbsp;&nbsp; p(x) = ${fr('p(z)','|dx/dz|')}</div>
+<ol><li>Write z in terms of x.</li><li>Find the slope dz/dx.</li><li>Multiply by p(z). Take the size, without the sign.</li><li>Write the range of x.</li></ol>
+${Qn('<p>Consider transforming a uniform base density defined on z ∈ [0, 1] using the function x = f[z] = z⁴ in a flow model. Find an expression for the transformed distribution Pr(x). [3]</p>','26 Dec 2026')}
+<div class="card" id="f1"></div>
+<div class="trap"><b>Careful:</b><ul><li>For x = z² the same steps give p(x) = 1/(2√x), on [0, 1]. The 2024-25 key writes “x ≥ 0”. But z stops at 1, so x stops at 1 too.</li><li>x⁴ is not invertible over all numbers, because (−1)⁴ = 1⁴. It is invertible on [0, 1]. Write this.</li></ul></div>
+<h3>4. Which functions are allowed? (3 marks in 2024-25)</h3>
+<p>Two inputs with the same output → not invertible. Always rising or always falling → invertible. To prove it, show that the slope never changes sign.</p>
+${tbl(['f(x)','Invertible?','Why'],[['x³ − x⁵ + 2x⁷','<b>Yes</b>','slope = 3x² − 5x⁴ + 14x⁶ = x²(3 − 5x² + 14x⁴). For the bracket, with u = x²: 25 − 4×14×3 = −143 &lt; 0, so it is never 0 and always positive'],['e<sup>−|x|</sup>','<b>No</b>','f(1) = f(−1)'],['x² − x','<b>No</b>','f(2) = 2 and f(−1) = 2']])}
+<h3>5. Flow with the CDF</h3>
+${W('Cumulative distribution function, CDF F(x)','the probability that the value is at most x. It rises from 0 to 1.')}
+<p>If x has CDF F, then z = F(x) is uniform on [0, 1]. So the CDF is a flow from any 1-D data to a uniform base. Example: x uniform between −2 and 3 has F(x) = (x + 2)/5 = 0.2(x + 2). Below −2 it is 0, above 3 it is 1.</p>
+<h3>6. Flow against autoregressive models</h3>
+<div class="exam"><b>“What are the pros of flow models over AR generative models?” (26 Dec 2026, 1 mark)</b><p>“Flows create all values <b>in parallel</b>, so sampling is <b>fast</b>. AR models create them one by one. Flows also have a <b>latent variable z</b> that we can edit or use as features, and they still give the <b>exact likelihood</b>. They need no fixed order of the values.”</p></div>
+<div id="p9"></div>`,
+init(r){onS(r,['fn'],n=>{const c=['#1559b8','#b3205f'];let a='',b='';for(let i=0;i<10;i++){const z0=i/10,z1=(i+1)/10,x0=z0**n,x1=z1**n,p=.1/(x1-x0),h=Math.min(120,p*22);a+=`<rect x="${40+z0*500}" y="${95-40}" width="50" height="40" fill="${c[i%2]}" opacity=".55" stroke="#fff"/>`;b+=`<rect x="${40+x0*500}" y="${270-h}" width="${(x1-x0)*500}" height="${h}" fill="${c[i%2]}" opacity=".55" stroke="#fff"/><path d="M${40+(z0+z1)*250} 98L${40+(x0+x1)*250} ${270-h-2}" stroke="#9aa7b3"/>`}$('#fl',r).innerHTML=`<svg viewBox="0 0 580 300" role="img" aria-label="Slices of z mapped to x"><text x="40" y="45" font-size="15">z: 10 equal slices, density 1</text>${b}${a}<line x1="40" y1="270" x2="545" y2="270" stroke="#1d2733"/><text x="40" y="290" font-size="14">x = 0</text><text x="515" y="290" font-size="14">x = 1</text></svg><p>p(x) = (1/${n}) x<sup>${n>1?`−${n-1}/${n}`:0}</sup>. ${n>1?'Near 0 the slices are squeezed, so the density is very high there.':'Nothing changes: x = z.'}</p>`});
+ steps($('#f1',r),['<b>Undo the function.</b> x = z⁴ → z = x<sup>1/4</sup>. On [0, 1] this is one-to-one, so the flow is valid.','<b>Slope.</b> dz/dx = (1/4) x<sup>1/4 − 1</sup> = (1/4) x<sup>−3/4</sup>','<b>Base density.</b> z is uniform on [0, 1], so p(z) = 1.','<b>Change of variables.</b> Pr(x) = p(z) × |dz/dx| = 1 × (1/4) x<sup>−3/4</sup>','<b>Range.</b> z from 0 to 1 gives x from 0 to 1.','<b>Answer:</b> Pr(x) = <b>1 / (4 x<sup>3/4</sup>)</b> for 0 &lt; x ≤ 1, and 0 elsewhere.','<b>Check:</b> the area must be 1. The area under (1/4)x<sup>−3/4</sup> from 0 to 1 is [x<sup>1/4</sup>] from 0 to 1 = 1 − 0 = 1 ✓']);
+ practice($('#p9',r),'fl',[{n:'Change of variables',g:gFl},{n:'Invertible or not?',g:gInv}])}});
+
+/* ================= 10 REALNVP ================= */
+const coup=(x,s,t)=>{const S=s*x[0],T=t[0]*x[0]+t[1],y=x[1]*Math.exp(S)+T;return{S,T,y:[x[0],y],det:Math.exp(S)}};
+const gCou=()=>{const x=[ri(-1,3),ri(-2,4)],s=pick([.5,.2,-.5,.3]),t=[pick([1,2,-1]),ri(0,2)],c=coup(x,s,t),pz=U.gauss(c.y);if(!x[0]||pz<1e-9)return gCou();const ts=`${t[0]===1?'':t[0]===-1?'−':t[0]}x1${t[1]?' + '+t[1]:''}`;return{q:`<p>RealNVP layer: z1 = x1, z2 = x2 e<sup>s(x1)</sup> + t(x1), with s(x1) = ${f(s)}x1 and t(x1) = ${ts}. The input is x = ${vec(x)}. The latent is a standard 2-D Gaussian. Small numbers can be typed like 3.2e-5.</p>`,fields:[{l:'z2 =',a:c.y[1]},{l:'log det =',a:c.S},{l:'det =',a:c.det},{l:'p(z) =',a:pz},{l:'p(x) =',a:pz*c.det}],hint:'log det = s(x1). p(z) = (1/2π) e<sup>−(z1² + z2²)/2</sup>. Here x → z, so multiply by det.',sol:`<p>s = ${f(s)}×${br(x[0])} = <b>${f(c.S)}</b> (= log det), t = <b>${f(c.T)}</b><br>z2 = ${br(x[1])} × e<sup>${f(c.S)}</sup> + ${br(c.T)} = <b>${sf(c.y[1])}</b><br>det = e<sup>${f(c.S)}</sup> = <b>${sf(c.det)}</b><br>p(z) = 0.15915 × e<sup>−(${f(c.y[0]**2)} + ${sf(c.y[1]**2)})/2</sup> = <b>${sf(pz)}</b><br>p(x) = p(z) × det = <b>${sf(pz*c.det)}</b></p>`}};
+const gTri=()=>{const L=[[ri(1,4),0,0],[ri(-3,3),pick([1,2,-1,3]),0],[ri(-3,3),ri(-3,3),pick([1,2,4])]],y=[ri(-3,6),ri(-3,6),ri(-3,6)],x1=y[0]/L[0][0],x2=(y[1]-L[1][0]*x1)/L[1][1],x3=(y[2]-L[2][0]*x1-L[2][1]*x2)/L[2][2];return{q:`${row('L =',mat(L),`y = ${vec(y)}`)}<p>Find det L, then solve L x = y from the top down.</p>`,fields:[{l:'det =',a:L[0][0]*L[1][1]*L[2][2]},{l:'x1 =',a:x1},{l:'x2 =',a:x2},{l:'x3 =',a:x3}],hint:'det = product of the diagonal. The first row gives x1 at once.',sol:`<p>det = ${L[0][0]} × ${br(L[1][1])} × ${L[2][2]} = <b>${f(L[0][0]*L[1][1]*L[2][2])}</b><br>x1 = ${f(y[0])}/${L[0][0]} = <b>${sf(x1)}</b><br>x2 = (${f(y[1])} − ${br(L[1][0])}×${br(+x1.toFixed(4))})/${br(L[1][1])} = <b>${sf(x2)}</b><br>x3 = (${f(y[2])} − ${br(L[2][0])}×${br(+x1.toFixed(4))} − ${br(L[2][1])}×${br(+x2.toFixed(4))})/${L[2][2]} = <b>${sf(x3)}</b></p>`}};
+add({t:'RealNVP: coupling layers',tag:'must',time:'50 min',h:()=>`
+<h2>RealNVP: coupling layers</h2><p class="meta">Uses: change of variables (lesson 9), determinant of a triangular matrix, slope, Gaussian (lesson 1). 6 to 7 marks in all June 2026 papers and Dec 2025.</p>
+<h3>1. More than one dimension</h3>
+<p>With several numbers, “how much is space stretched” is a determinant.</p>
+${W('Jacobian matrix, J','the table of all slopes. Row = output, column = input. Entry = ∂(output)/∂(input).')}
+<div class="fx">p<sub>x</sub>(x) = p<sub>z</sub>(z) × |det ∂z/∂x| &nbsp;&nbsp;&nbsp; ln p(x) = ln p(z) + ln|det|</div>
+${W('Data likelihood','p(x), how likely the model says the data point x is. This is what training makes large.')}
+<p>For big matrices a determinant is very slow: O(n³). The trick is to build layers with a <b>triangular</b> Jacobian. Then it is only a product of the diagonal.</p>
+<h3>2. The affine coupling layer</h3>
+${W('Coupling layer','copy one half of the values. Change the other half with a scale and a shift that depend only on the copied half.')}
+${W('RealNVP','a flow made of these layers. s is the scale network, t is the shift (translation) network.')}
+<div class="fx">y1 = x1 &nbsp;&nbsp;&nbsp; y2 = x2 × e<sup>s(x1)</sup> + t(x1)</div>
+<p><b>Undo it:</b> x1 = y1, x2 = (y2 − t(y1)) × e<sup>−s(y1)</sup>. We never have to invert s or t, so they can be any network.</p>
+<p><b>Jacobian:</b> ${row(mat([['∂y1/∂x1 = 1','∂y1/∂x2 = 0'],['∂y2/∂x1 = something','∂y2/∂x2 = e<sup>s</sup>']]))} The 0 makes it triangular. So <b>det = e<sup>s(x1)</sup></b> and <b>log det = s(x1)</b>.</p>
+${Qn('<p>RealNVP with s(x1) = 0.5x1 and t(x1) = 2x1 + 1. Input x = [1, 2]ᵀ. (i) Transformed vector y. (ii) Log determinant of the Jacobian. [2 + 4]</p>','Dec 2025')}
+<div class="card" id="r0"></div>
+<h3>3. With the likelihood</h3>
+${Qn('<p>z1 = x1, z2 = x2 exp(s(x1)) + t(x1), s(x1) = 0.5x1, t(x1) = x1. The latent is a standard bivariate Gaussian p<sub>Z</sub>(z) = (1/2π) exp(−(z1² + z2²)/2). For x = [2, 1]ᵀ compute (i) the latent density and (ii) the data likelihood. [4 + 2]</p>','June 2026 set 1')}
+<div class="card" id="r1"></div>
+<h3>4. Which way does the Jacobian go?</h3>
+${Qn('<p>The latent variable for an observation is z = [0.5, 1.5]. The latent space is a standard bivariate Gaussian. The determinant of the Jacobian of the <b>inverse transformation</b> is |J| = 1.8. Compute the latent density and the data likelihood. [4 + 2]</p>','June 2026 set 2')}
+<div class="card" id="r2"></div>
+<div class="trap"><b>Careful: multiply or divide?</b><ul><li>Slopes ∂z/∂x (data → latent): <b>multiply</b>.</li><li>Slopes ∂x/∂z (latent → data): <b>divide</b>.</li></ul>In set 2 the key takes “inverse transformation” to mean latent → data, so it divides. Write your reading: “J = ∂x/∂z, so I divide.”</div>
+<h3>5. Three values</h3>
+${Qn('<p>y1 = x1, y2 = x2 exp(0.3x1) + 0.5, y3 = x3 exp(−0.2x1) + 1. x = [1, 2, 3]ᵀ. (A) Compute y. [1] (B) Derive J and det(J). [3] (C) Why do affine coupling layers permit exact likelihood evaluation, efficient inversion and stable training? [3]</p>','June 2026 makeup')}
+<div class="card" id="r3"></div>
+<h3>6. Triangular matrices by hand</h3>
+${Qn(`${row('Find the inverse and determinant of Ω =',mat([[1,0,0,0],[2,4,0,0],[1,-1,2,0],[4,-2,-2,1]]))}`,'2024-25 Sem 2, 3 marks')}
+<div class="card" id="r4"></div>
+<h3>7. Short theory questions</h3>
+${W('Dequantization','adding a little random noise (uniform between 0 and 1) to whole-number data such as pixels 0 to 255, before training a flow.')}
+<div class="exam"><b>Why dequantize?</b><p>“Flows model <b>continuous</b> data. Pixels are whole numbers. Without noise the flow can put infinitely high density on those exact numbers, and training breaks. Noise spreads each value over an interval.” Variational dequantization <b>learns</b> the noise instead of using uniform noise.</p></div>
+<div class="exam"><b>Masking patterns in RealNVP</b><p>“<b>Checkerboard</b> mask: alternate pixels, like a chess board. <b>Channel-wise</b> mask: half of the channels. The mask says which half is copied. The halves <b>swap</b> in the next layer, so that every value is changed at some point.”</p></div>
+${tbl(['Model','In one line'],[['NICE','coupling with shift only. det = 1'],['RealNVP','scale and shift'],['Glow','adds learned 1 × 1 convolutions to mix channels'],['Flow++','logistic mixture couplings, attention, variational dequantization'],['Autoregressive flow (MAF)','fast likelihood, slow sampling'],['Inverse autoregressive flow (IAF)','fast sampling, slow likelihood']])}
+<div id="p10"></div>`,
+init(r){steps($('#r0',r),['<b>s and t at x1 = 1:</b> s = 0.5×1 = 0.5. t = 2×1 + 1 = 3.','<b>(i)</b> y1 = <b>1</b>. y2 = 2 × e<sup>0.5</sup> + 3 = 2 × 1.6487 + 3 = <b>6.297</b>. y = [1, 6.297]ᵀ','<b>(ii) Jacobian.</b> ∂y1/∂x1 = 1, ∂y1/∂x2 = 0, ∂y2/∂x2 = e<sup>0.5</sup>. ∂y2/∂x1 = x2 × 0.5 × e<sup>0.5</sup> + 2 = 3.649 (it does not matter).','det J = 1 × e<sup>0.5</sup> − 0 = 1.6487. <b>log det J = 0.5</b>, which is just s(x1).']);
+ const z2=Math.E+2,p=U.gauss([2,z2]);
+ steps($('#r1',r),['<b>s and t at x1 = 2:</b> s = 1, t = 2.','<b>z.</b> z1 = 2. z2 = 1 × e<sup>1</sup> + 2 = <b>4.718</b>','<b>(i)</b> z1² + z2² = 4 + 22.262 = 26.262. Half of it = 13.131.<br>p(z) = 0.15915 × e<sup>−13.131</sup> = 0.15915 × 1.983 × 10<sup>−6</sup> = <b>'+sf(p)+'</b>','<b>Jacobian.</b> [1, 0; 0.5e + 1, e]. det = <b>e = 2.718</b>','<b>(ii)</b> p(x) = p(z) × det = '+sf(p)+' × 2.718 = <b>'+sf(p*Math.E)+'</b>','<div class="trap"><b>Key check:</b> the official key prints 3.25 × 10<sup>−8</sup> and 8.83 × 10<sup>−8</sup>. Its formula and z are the same as here, but the last calculator step is wrong. Try e<sup>−13.131</sup> ÷ 6.2832 yourself. Show the steps in the exam, so that you get the method marks either way.</div>']);
+ steps($('#r2',r),['<b>Latent density.</b> 0.5² + 1.5² = 0.25 + 2.25 = 2.5. Half = 1.25.<br>p(z) = 0.15915 × e<sup>−1.25</sup> = 0.15915 × 0.2865 = <b>0.0456</b>','<b>Direction.</b> J = ∂x/∂z (latent → data) = 1.8. So |∂z/∂x| = 1/1.8.','<b>Data likelihood</b> = 0.0456 / 1.8 = <b>0.02533</b>']);
+ steps($('#r3',r),['<b>(A)</b> y1 = <b>1</b>. y2 = 2e<sup>0.3</sup> + 0.5 = 2×1.34986 + 0.5 = <b>3.1997</b>. y3 = 3e<sup>−0.2</sup> + 1 = 3×0.81873 + 1 = <b>3.4561</b>','<b>(B) Slopes.</b> ∂y2/∂x1 = 0.3×2×e<sup>0.3</sup> = 0.8099. ∂y2/∂x2 = e<sup>0.3</sup> = 1.3499. ∂y3/∂x1 = −0.2×3×e<sup>−0.2</sup> = −0.4912. ∂y3/∂x3 = e<sup>−0.2</sup> = 0.8187.'+mat([[1,0,0],[.8099,1.3499,0],[-.4912,0,.8187]],{d:4}),'<b>det</b> = 1 × e<sup>0.3</sup> × e<sup>−0.2</sup> = e<sup>0.1</sup> = <b>1.1052</b>','<b>(C) Write:</b> “<b>Exact likelihood:</b> the Jacobian is triangular, so det is the product of the diagonal, O(n) work instead of O(n³). <b>Efficient inversion:</b> x1 = y1 is copied, so x2 = (y2 − t)e<sup>−s</sup> directly, with no need to invert the networks. <b>Stable training:</b> e<sup>s</sup> is always positive, so the layer is always invertible and log det = Σs is simple. Gradients also flow through the copied part.”']);
+ steps($('#r4',r),['<b>Determinant.</b> Lower triangular, so multiply the diagonal: 1 × 4 × 2 × 1 = <b>8</b>.','<b>Inverse: solve Ω x = y from the top down</b>, with y1 to y4 as letters.<br>Row 1: x1 = y1','Row 2: 2x1 + 4x2 = y2 → x2 = (y2 − 2y1)/4 = <b>−0.5y1 + 0.25y2</b>','Row 3: x1 − x2 + 2x3 = y3 → x3 = (y3 − x1 + x2)/2 = <b>−0.75y1 + 0.125y2 + 0.5y3</b>','Row 4: x4 = y4 − 4x1 + 2x2 + 2x3 = <b>−6.5y1 + 0.75y2 + y3 + y4</b>','<b>Read off the numbers:</b>'+mat([[1,0,0,0],[-.5,.25,0,0],[-.75,.125,.5,0],[-6.5,.75,1,1]])+'Check one entry: row 3 of Ω × column 1 of the inverse = 1 + 0.5 − 1.5 + 0 = 0 ✓. The inverse of a lower triangular matrix is also lower triangular.<div class="trap"><b>Key check:</b> the official key prints −3/8 in row 3 and 1/4, 0 in row 4. Multiply it back: row 3 of Ω × column 1 of the key’s inverse = 1 + 0.5 − 0.75 = 0.75, but it must be 0. The numbers above pass this check in every place.</div>']);
+ practice($('#p10',r),'nvp',[{n:'Coupling layer and likelihood',g:gCou},{n:'Triangular matrix',g:gTri}])}});
+
+/* ================= 11 VAE ================= */
+const gVae=()=>{const m=[rd(-1.5,1.5),rd(-1.5,1.5)],s=[rd(.4,1.8),rd(.4,1.8)],e=[rd(-1,1),rd(-1,1)],k=m.map((u,i)=>-Math.log(s[i])+(s[i]**2+u*u)/2-.5);return{q:`<p>A VAE encoder gives μ = ${vec(m)} and σ = ${vec(s)}. The noise is ε = ${vec(e)}. The prior is a standard Gaussian.</p>`,fields:[{l:'z1 =',a:m[0]+s[0]*e[0]},{l:'z2 =',a:m[1]+s[1]*e[1]},{l:'KL =',a:sum(k)}],hint:'z = μ + σε. KL per dimension = −ln σ + (σ² + μ²)/2 − 0.5.',sol:`<p>${[0,1].map(i=>`z${i+1} = ${f(m[i])} + ${f(s[i])}×${br(e[i])} = <b>${sf(m[i]+s[i]*e[i])}</b>`).join('<br>')}<br>${[0,1].map(i=>`KL${i+1} = −ln(${f(s[i])}) + (${sf(s[i]**2)} + ${sf(m[i]**2)})/2 − 0.5 = ${sf(k[i])}`).join('<br>')}<br>KL = <b>${sf(sum(k))}</b></p>`}};
+const gKl=()=>{const P=pick([[2,4,3,1],[5,2,2,1],[4,4,1,1],[1,3,5,1]]),Q=pick([[1,2,6,1],[2,2,4,2],[4,1,4,1],[1,1,4,4]]),p=P.map(x=>x/10),q=Q.map(x=>x/10),t=p.map((x,i)=>x*Math.log2(x/q[i])),K=sum(t);if(Math.abs(K)<.02)return gKl();const a=ri(2,3);return{q:`<p>Find KL(P || Q) in bits.</p>${tbl(['','x1','x2','x3','x4'],[['count P',...P.map(x=>x*a)],['count Q',...Q]])}`,fields:[{l:'KL =',a:K}],hint:'Turn counts into probabilities first. Then add P × log2(P/Q). log2(a) = ln(a)/ln(2).',sol:`<p>P = ${vec(p)}, Q = ${vec(q)}.<br>${p.map((x,i)=>`${x}×log2(${x}/${q[i]}) = ${sf(t[i])}`).join('<br>')}<br>Sum = <b>${sf(K)}</b> bits</p>`}};
+add({t:'Backup: the variational autoencoder',tag:'back',time:'35 min',h:()=>`
+<h2>Backup: the variational autoencoder (VAE)</h2><p class="meta">Uses: autoencoder (lesson 4), Gaussian and ln (lesson 1), gradient descent (lesson 5). It is session 7 in your handout. It was not in the five papers of the table in “Start here”, but it was 8 marks in 2023-24.</p>
+<h3>1. The idea</h3>
+<p>A normal autoencoder’s codes are scattered, so a random code gives rubbish. A VAE makes the encoder output a small <b>cloud</b> (a Gaussian) for each input and keeps all clouds near the centre. Then any random code from the centre gives a sensible new example.</p>
+${W('Latent variable model','a model that says: first a hidden z is chosen, then the data x is made from z.')}
+${W('Prior, p(z)','what we assume about z before seeing data: a standard Gaussian.')}
+${W('μ and σ','the encoder’s two outputs: the centre and the width of the cloud. Often it outputs γ = log σ, which can be any number.')}
+${W('KL divergence, KL(P || Q)','how different distribution P is from Q. It is 0 only if they are equal, and never negative. It is not the same in both directions.')}
+<div class="fx">Loss = reconstruction error + KL(encoder’s cloud || standard Gaussian)</div>
+${W('ELBO','evidence lower bound = − this loss. It is always ≤ ln p(x). We make it as big as possible, because ln p(x) itself cannot be computed.')}
+<h3>2. The KL term</h3>
+<div class="fx">KL = Σ over dimensions [ −ln σ + ${fr('σ² + μ²','2')} − ${fr('1','2')} ]</div>
+<div class="card">${slider('vm','μ =',-2,2,.1,1)}${slider('vs','σ =',.2,2,.1,.5)}<div id="vk"></div></div>
+<h3>3. The reparameterization trick</h3>
+<p>We need a random z, but gradients cannot go through “choose randomly”. So take the randomness outside:</p>
+<div class="fx">z = μ + σ × ε, &nbsp; ε from a standard Gaussian</div>
+${Qn('<p>A VAE encoder outputs μ(t) and γ(t) = log(σ(t)). Z(t) = μ(t) + ε 10<sup>γ(t)</sup>. The backward gradient is δL/δZ. What are μ(t+1) and γ(t+1)? The learning rate is η. [2]</p>','2023-24 makeup')}
+<div class="exam"><b>Write</b><p>μ(t+1) = μ(t) − η × δL/δZ × 1<br>γ(t+1) = γ(t) − η × δL/δZ × ε × 10<sup>γ(t)</sup> × ln 10<br>If log means ln, then σ = e<sup>γ</sup>, and the second line is γ − η × δL/δZ × ε × σ.</p></div>
+<h3>4. KL for tables of counts</h3>
+<div class="fx">KL(P || Q) = Σ P(x) × log₂(P(x) / Q(x)) bits</div>
+<p>2023-24: P counts 6, 12, 9, 3 → 0.2, 0.4, 0.3, 0.1. Q counts 1, 2, 6, 1 → 0.1, 0.2, 0.6, 0.1.<br>0.2 log₂ 2 + 0.4 log₂ 2 + 0.3 log₂ 0.5 + 0.1 log₂ 1 = 0.2 + 0.4 − 0.3 + 0 = <b>0.3 bits</b>.</p>
+<p><b>Why KL(encoder || prior) and not the reverse?</b> In the reverse direction we divide by the encoder’s density, which is nearly 0 almost everywhere, so the value explodes. The prior is never 0, so this direction is safe. It also comes directly from the ELBO.</p>
+<h3>5. Variants in one line</h3>
+${tbl(['Model','Idea'],[['β-VAE','multiply KL by β &gt; 1: cleaner, separated features, but blurrier output'],['VQ-VAE','the code must be the nearest vector in a learned table (codebook). Discrete codes, good for language and sound'],['IWAE','uses several z samples per input, gives a tighter bound'],['AR-VAE','uses an autoregressive model as decoder or prior']])}
+<div id="p11"></div>`,
+init(r){onS(r,['vm','vs'],(m,s)=>{const X=x=>300+x*70,Y=y=>170-y*75,g=(u,v,c)=>{let d='';for(let x=-4;x<=4;x+=.08)d+=(d?'L':'M')+X(x)+' '+Math.max(4,Y(Math.exp(-((x-u)**2)/2/v/v)/v/Math.sqrt(2*Math.PI)));return`<path d="${d}" fill="none" stroke="${c}" stroke-width="3"/>`},k=-Math.log(s)+(s*s+m*m)/2-.5;$('#vk',r).innerHTML=`<svg viewBox="0 0 600 190" role="img" aria-label="Two bell curves"><line x1="20" y1="170" x2="580" y2="170" stroke="#9aa7b3"/>${g(0,1,'#9aa7b3')}${g(m,s,'#1559b8')}</svg><p>Grey: the prior. Blue: the encoder’s cloud.<br>KL = −ln(${f(s)}) + (${f(s*s)} + ${f(m*m)})/2 − 0.5 = <b>${f(k)}</b>${k<.001?'. They are equal, so KL = 0.':''}</p>`});
+ practice($('#p11',r),'vae',[{n:'z and KL',g:gVae},{n:'KL from counts',g:gKl}])}});
+
+/* ================= 12 BACKUP ================= */
+const tconv=(I,F,s)=>{const k=F.length,n=(I.length-1)*s+k,O=Array.from({length:n},()=>Array(n).fill(0)),P=[];I.forEach((r,i)=>r.forEach((v,j)=>{const Q=Array.from({length:n},()=>Array(n).fill(0));F.forEach((q,a)=>q.forEach((w,b)=>{Q[i*s+a][j*s+b]+=v*w;O[i*s+a][j*s+b]+=v*w}));P.push([v,i,j,Q])}));return{n,O,P}};
+const gTc=()=>{const I=[[ri(1,6),ri(1,6)],[ri(1,6),ri(1,6)]],F=[[1,0],[ri(0,2),ri(1,2)]].map(r=>[...r]),k3=ri(0,1),K=k3?[[1,0,-1],[1,0,-1],[1,0,-1]]:F,s=k3?2:ri(1,2),z=tconv(I,K,s),m=(z.n-1)/2|0;return{q:`${row('Image =',mat(I),'Kernel =',mat(K))}<p>Transposed convolution, valid padding, stride ${s}.</p>`,fields:[{l:'output size (one side) =',a:z.n},{l:'value, row 1 column 1 =',a:z.O[0][0]},{l:`value, row ${m+1} column ${m+1} =`,a:z.O[m][m]}],hint:'Size = (n − 1) × stride + k. Stamp the kernel once per pixel, then add.',sol:`<p>Size = (2 − 1) × ${s} + ${K.length} = <b>${z.n}</b></p>${mat(z.O)}<p>Row 1 column 1 = <b>${f(z.O[0][0])}</b>, row ${m+1} column ${m+1} = <b>${f(z.O[m][m])}</b></p>`}};
+const gReg=()=>{const a=-ri(1,3),b=ri(1,4),E=(b**3-a**3)/3/(b-a),lam=pick([.25,.5,.1,.2]),t=1-lam/E;if(t<=.02)return gReg();return{q:`<p>X is uniform between ${f(a)} and ${b}. X → Z (weight α) → Y (weight β), all linear, no bias. Loss = E[(Y − X)²] + ${lam}(α² + β²). Find the best positive α = β.</p>`,fields:[{l:'E[X²] =',a:E},{l:'α β =',a:t},{l:'α =',a:Math.sqrt(t)}],hint:'E[X²] = (b³ − a³) / (3(b − a)). Then αβ = 1 − λ/E[X²].',sol:`<p>E[X²] = (${b**3} − ${br(a**3)}) / (3 × ${b-a}) = <b>${sf(E)}</b><br>αβ = 1 − ${lam}/${sf(E)} = <b>${sf(t)}</b><br>α = β = √${sf(t)} = <b>${sf(Math.sqrt(t))}</b></p>`}};
+add({t:'Backup: three older question types',tag:'back',time:'25 min',h:()=>`
+<h2>Backup: three older question types</h2><p class="meta">Uses: convolution (lesson 4), autoencoder loss, slope (lessons 4 and 5). They came in 2023-24 or early 2024-25, not in the last four papers. Do them only if everything else is comfortable.</p>
+<h3>1. Transposed convolution</h3>
+${W('Transposed convolution','a layer that makes an image <b>bigger</b>. Each input pixel stamps the whole kernel, multiplied by its value, on the output. Overlapping stamps are added.')}
+${W('Stride','how many cells the stamp moves between neighbouring pixels.')}
+<div class="fx">output size = (n − 1) × stride + k</div>
+${Qn(`${row('I =',mat([[25,60],[10,30]]),'F =',mat([[1,0,-1],[1,0,-1],[1,0,-1]]))}<p>(i) Size of the feature map with a transposed convolution, valid padding, stride 2? [1] (ii) Its values? [2]</p>`,'2024-25 Sem 1')}
+<div class="card" id="tc"></div>
+<h3>2. Linear autoencoder with a penalty on the weights</h3>
+${W('Regularization','adding a penalty for large weights to the loss, so that weights stay small.')}
+${W('Expected value, E[X]','the average over the whole distribution. For a uniform X between a and b: E[X²] = (b³ − a³) / (3(b − a)).')}
+${Qn('<p>1-D autoencoder: X → Z with weight α, Z → Y with weight β, linear, no bias. X is uniform between −2 and 2. Loss = squared error + λ(α² + β²), λ = 0.5. Which α and β minimize the expected loss? [5]</p>','2024-25 Sem 1')}
+<div class="card" id="rg"></div>
+<h3>3. Dilated convolution with three weights</h3>
+<p>Signal [1 0 1 0 2 1 3 0 0 4 5 1], kernel [−1 2 1], dilation 2, no padding. Take positions i, i+2, i+4.</p>
+<p>First: −1×1 + 2×1 + 1×2 = <b>3</b>. Second: −1×0 + 2×0 + 1×1 = <b>1</b>. Third: −1×1 + 2×2 + 1×3 = <b>6</b>. And so on: <b>[3, 1, 6, 2, 4, 3, 2, 9]</b>. (The 2023-24 makeup key shows 4 in third place. The sum gives 6.)</p>
+<div id="p12"></div>`,
+init(r){const z=tconv([[25,60],[10,30]],[[1,0,-1],[1,0,-1],[1,0,-1]],2);frames($('#tc',r),[`<p><b>(i)</b> Size = (2 − 1) × 2 + 3 = <b>5</b>, so 5 × 5.</p>`,...z.P.map(([v,i,j,Q])=>`<p>Pixel ${v}, row ${i+1}, column ${j+1}: stamp ${v} × F starting at output row ${2*i+1}, column ${2*j+1}.</p>${mat(Q,{hl:(a,b)=>a>=2*i&&a<2*i+3&&b>=2*j&&b<2*j+3})}`),`<p><b>(ii)</b> Add the four stamps.</p>${mat(z.O)}<p>Example: row 3, column 3 = −25 + 60 − 10 + 30 = 55.</p>`]);
+ steps($('#rg',r),['<b>Output.</b> Y = β α X. Error = (αβ − 1) X. Squared and averaged: (αβ − 1)² × E[X²].','<b>E[X²]</b> = (2³ − (−2)³) / (3 × 4) = 16/12 = <b>4/3</b>','<b>Loss</b> = (4/3)(αβ − 1)² + 0.5(α² + β²)','<b>Slopes = 0.</b><br>For α: (8/3)(αβ − 1)β + α = 0<br>For β: (8/3)(αβ − 1)α + β = 0','By symmetry α = β (or both with a flipped sign). Divide by α: (8/3)(α² − 1) + 1 = 0 → α² = 1 − 3/8 = <b>0.625</b>','<b>Answer:</b> α = β = ±√0.625 = <b>±0.7906</b>. Without the penalty αβ would be 1. The penalty makes it smaller.']);
+ practice($('#p12',r),'old',[{n:'Transposed convolution',g:gTc},{n:'Penalized autoencoder',g:gReg}])}});
+
+/* ================= 13 MOCK ================= */
+const MM=[[1,2,3],[2,1,2,1],[1,1,2,2],[1,2,3]],MA={x:[1,1],w:[1,0,1,-1],eta:.5,act:'tanh',out:'sigmoid'};
+const mkUdl=()=>{const c=[U.conv(3,3,4),U.conv(3,4,8),U.dense(512,16)],d=[U.dense(16,512),U.conv(3,8,4),U.conv(3,4,3)],cp=coup([1,3],.4,[1,2]);return[
+{m:10,q:`<p>(A) Autoencoder for 32 × 32 × 3 images. Encoder: Conv 4 filters 3×3 same → MaxPool 2 → Conv 8 filters 3×3 same → MaxPool 2 → Flatten → Dense 16 (latent). Decoder: Dense 8×8×8 → Reshape → UpSampling 2 → Conv 4 filters 3×3 same → UpSampling 2 → Conv 3 filters 3×3 same. Find the parameters of the latent layer, the decoder dense layer, the encoder total, the decoder total, and the % reduction from the flattened encoder output. [5]</p><p>(B) When does an autoencoder span the same subspace as PCA? [2]</p>${row('(C) Covariance matrix',mat([[5,3],[3,5]]),'. Find PC1, the variance it keeps, and the score of [2, 4]. [3]')}`,s:[`(A) Size: 32 → 16 → 8, flatten 8×8×8 = 512.<br>Latent: (512 + 1) × 16 = <b>${c[2]}</b>. Decoder dense: (16 + 1) × 512 = <b>${d[0]}</b>.<br>Encoder: ${c.join(' + ')} = <b>${sum(c)}</b>. Decoder: ${d.join(' + ')} = <b>${sum(d)}</b>.<br>Reduction: (512 − 16)/512 = <b>96.9%</b>.`,'(B) Linear activations, squared error loss, mean-centred data, fewer code units than inputs, trained to the global minimum.','(C) λ = 5 + 3 = 8 and 5 − 3 = 2. PC1 = [1, 1]/√2 = [0.7071, 0.7071]. Kept: 8/10 = <b>80%</b>. Score = (2 + 4)/√2 = <b>4.243</b>.']},
+{m:10,q:'<p>(A) MADE for p(x1), p(x2 | x1), p(x3 | x2, x1). Node numbers: input 1 2 3, hidden one 2 1 2 1, hidden two 1 1 2 2, output 1 2 3. Type <b>A</b> masks in the hidden layers and type <b>B</b> in the output layer. Design all masks and draw the connections. [6]</p><p>(B) What is the blind spot, and how does Gated PixelCNN remove it? [2]</p><p>(C) Name two features of PixelCNN++ and why they help. [2]</p>',s:[`(A) Type A: from &lt; to. Type B: from ≤ to.${maskAll(MM,['A','A','B'])}${madeSvg(MM,['A','A','B'])}Output 1 uses only hidden nodes numbered 1, and these have no inputs. So it depends on no x. Output 2 also sees x1. Correct.`,'(B) Earlier pixels above and to the right that stacked masked filters never reach. Gated PixelCNN uses a vertical stack (all rows above) and a horizontal stack (left in the same row), joined one way by a 1 × 1 convolution.','(C) Logistic mixture instead of 256-way softmax: fewer outputs, less memory, faster training. Downsampling with short-cuts: long-range structure at low cost.']},
+{m:10,q:`<p>(A) z is uniform on [0, 1] and x = z³. Find Pr(x). [3]</p><p>(B) Autoencoder with <b>tanh</b> hidden node, sigmoid outputs, binary cross-entropy, no bias, η = 0.5, x = [1, 1]. Find w1 and w3 after one step. [5]</p>${aeSvg(MA)}<p>(C) RealNVP: y1 = x1, y2 = x2 exp(0.4x1) + x1 + 2, x = [1, 3]. Find y and log det J. [2]</p>`,s:['(A) z = x<sup>1/3</sup>, dz/dx = (1/3)x<sup>−2/3</sup>, p(z) = 1. Pr(x) = <b>1/(3x<sup>2/3</sup>)</b> for 0 &lt; x ≤ 1.','(B)',...aeWork(MA,[2,0]),`(C) s = 0.4, t = 3. y2 = 3e<sup>0.4</sup> + 3 = <b>${sf(cp.y[1])}</b>. y = [1, ${sf(cp.y[1])}]. log det J = <b>0.4</b>.`]}]};
+add({t:'Mock paper',tag:'fin',time:'2 hours',h:()=>`<h2>Mock paper</h2>${mockH('<p class="meta">30 marks, 2 hours, closed book. Same structure as 26 Dec 2026, with new numbers and a little PCA. Close everything else, write on paper, then open the solutions.</p>',mkUdl())}`,init:mockI});
+
+/* ================= 14 FORMULAS ================= */
+const UFORM=[['Dense layer','(inputs + 1) × outputs'],['Conv layer','(k × k × channels in + 1) × filters. Pooling and flatten: 0'],['Weight update','new w = w − η × gradient'],['Output error','e = o − x (sigmoid with BCE, or linear with ½ squared error)'],['Top weight gradient','e × h'],['Bottom weight gradient','(e1 w3 + e2 w4) × slope × input. Slopes: h(1 − h), 1 − h², or 1/0'],['PCA','det(C − λI) = 0, (C − λI)v = 0, |v| = 1. Score = v · x. Kept = λ kept ÷ λ total'],['PCA shortcut','[a b; b a]: λ = a ± b with [1, ±1]/√2'],['Cost of PCA','standard O(Nd² + d³), randomized O(Ndk), kernel O(N²d + N³)'],['Centre a kernel','K − row mean − column mean + overall mean'],['Laplace MLE','μ̂ = median, b̂ = average |x − μ̂|, σ̂ = √2 b̂'],['MADE masks','A: from &lt; to. B: from ≤ to. Rows = to, columns = from'],['Dilated convolution','y(t) = w0 x(t) + w1 x(t − d)'],['Receptive field','1 + (k − 1) × sum of dilations'],['Gated unit','tanh(W<sub>f</sub> * x) × σ(W<sub>g</sub> * x)'],['Flow, 1-D','p(x) = p(z) × |dz/dx|. For z⁴: 1/(4x<sup>3/4</sup>), 0 &lt; x ≤ 1'],['RealNVP','y2 = x2 e<sup>s</sup> + t, det = e<sup>s</sup>, log det = s, x2 = (y2 − t)e<sup>−s</sup>'],['2-D Gaussian','(1/2π) e<sup>−(z1² + z2²)/2</sup>, 1/2π = 0.15915'],['VAE','z = μ + σε, KL = Σ[−ln σ + (σ² + μ²)/2 − ½]']];
+add({t:'All formulas on one page',tag:'fin',time:'10 min',h:()=>`<h2>All formulas on one page</h2><p class="meta">Write these on your rough sheet as soon as the exam begins.</p>${tbl(['Name','Formula'],UFORM)}<h3>Assumptions worth writing</h3><ul><li>“Covariance divided by n.”</li><li>“MADE: middle layer uses type B.”</li><li>“J = ∂x/∂z, so I divide.”</li><li>“Ordinary gradient descent, so no momentum.”</li></ul><h3>In the exam hall</h3><ul><li>About 4 minutes per mark. Start with the question you know best.</li><li>Write the formula first, then the numbers. Steps earn marks.</li><li>Never leave a theory part empty. Two correct lines can earn half the marks.</li></ul>`});
+
+/* ---------- shell ---------- */
+LES.forEach((l,i)=>{cur=i;l.html=l.h()});
+const TAG={must:'High marks',base:'Foundation',back:'Backup',fin:'Finish'};
+function nav(i){const n=LES.length,d=LES.filter((_,k)=>store.done[k]).length;
+ $('#nav').innerHTML=`<h1>UDL mid-sem from zero</h1><div class="bar" role="img" aria-label="${d} of ${n} lessons done"><i style="width:${d/n*100}%"></i></div>`+LES.map((l,k)=>`<a href="#${k}" class="${k===i?'on ':''}${store.done[k]?'done':''}" ${k===i?'aria-current="page"':''}><span class="n">${store.done[k]?'✓':k}</span><span>${l.t}<small>${TAG[l.tag]} · ${l.time}</small></span></a>`).join('')+`<button id="wordsBtn">Words so far</button>`;
+ $('#wordsBtn').onclick=()=>{const w=$('#words');w.innerHTML=`<h3 style="margin-top:0">Words so far (up to lesson ${i})</h3>${GLOS.filter(g=>g.i<=i).map(g=>`<p><b>${g.term}</b> <span class="ask">(lesson ${g.i})</span><br>${g.def}</p>`).join('')||'<p>No words yet.</p>'}<button class="pri">Close</button>`;$('button',w).onclick=()=>w.close();w.showModal();w.scrollTop=0}}
+function show(){let i=parseInt(location.hash.slice(1));if(!(i>=0&&i<LES.length))i=0;clearInterval(tick);const l=LES[i],m=$('#main');
+ m.innerHTML=`<span class="tag ${l.tag}">${TAG[l.tag]}</span>${l.html}<div class="foot">${i?`<button data-go="${i-1}">Back</button>`:'<span></span>'}<button class="pri" data-go="${i+1<LES.length?i+1:0}" data-done="1">${i+1<LES.length?`Done. Next: ${LES[i+1].t}`:'Done. Back to start'}</button></div>`;
+ l.init&&l.init(m);nav(i);$('#nav').classList.remove('open');scrollTo(0,0);
+ $$('[data-go]',m).forEach(b=>b.onclick=()=>{if(b.dataset.done){store.done[i]=1;save()}location.hash=b.dataset.go;m.focus({preventScroll:true})})}
+$('#menu').onclick=()=>$('#nav').classList.toggle('open');
+addEventListener('hashchange',show);show();
+
+</script>
+<script>if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js");}</script></body>
+</html>

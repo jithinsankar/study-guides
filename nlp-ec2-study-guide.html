@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NLP mid-sem from zero</title>
+<style>
+:root{--ink:#1d2733;--mut:#5a6775;--line:#d9e0e7;--bg:#f5f7f9;--card:#fff;--acc:#0b6e69;--accbg:#e3f3f1;
+--r:#a84b00;--rb:#fff0e0;--v:#1559b8;--vb:#e6f0fd;--p:#6f35b0;--pb:#f2eafb;--g:#b3205f;--gb:#fde9f1;--ok:#1b7a3d;--okb:#e5f5ea;--no:#b3261e;--nob:#fdeceb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+#app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+nav{background:#fff;border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:18px;margin:0 8px 10px}
+nav .bar{height:8px;background:#e6ebf0;border-radius:8px;margin:0 8px 14px;overflow:hidden}
+nav .bar i{display:block;height:100%;background:var(--acc)}
+nav a{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+nav a:hover{background:#f0f4f7}
+nav a.on{background:var(--accbg);font-weight:600}
+nav a .n{flex:0 0 24px;height:24px;border-radius:50%;background:#e6ebf0;font-size:12px;display:grid;place-items:center;font-weight:600}
+nav a.done .n{background:var(--ok);color:#fff}
+nav small{display:block;color:var(--mut);font-weight:400;font-size:12.5px}
+main{padding:30px 34px 90px;max-width:940px;width:100%;margin:0 auto}
+h2{font-size:30px;line-height:1.2;margin:4px 0 8px}
+h3{font-size:21px;margin:36px 0 8px}
+h4{font-size:17px;margin:18px 0 4px}
+p{margin:9px 0}
+.meta{color:var(--mut);font-size:15px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+.word{background:var(--accbg);border-radius:10px;padding:11px 16px;margin:12px 0}
+.word dfn{font-style:normal;font-weight:700;color:#07504c}
+.word em{font-style:normal;font-size:12.5px;color:#07504c;display:block;font-weight:600}
+.trap{background:var(--nob);border-radius:10px;padding:11px 16px;margin:14px 0}
+.trap>b:first-child{color:var(--no)}
+.exam{background:#fffbe8;border:1px solid #ecdca0;border-radius:10px;padding:13px 18px;margin:16px 0}
+.exam>b:first-child{color:#6d5300}
+.fx{background:#fff;border:2px solid var(--acc);border-radius:12px;padding:13px 18px;margin:14px 0;font-size:20px;text-align:center;overflow-x:auto}
+.r{color:var(--r)}.v{color:var(--v)}.p{color:var(--p)}.g{color:var(--g)}
+.r,.v,.p,.g{font-weight:600}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
+.tag.must{background:var(--nob);color:var(--no)}.tag.base{background:var(--vb);color:var(--v)}.tag.back{background:#eceff2;color:#46525e}.tag.fin{background:var(--okb);color:var(--ok)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.9em;margin:0 3px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+table{border-collapse:collapse;margin:12px 0;font-size:16px;max-width:100%}
+th,td{border:1px solid var(--line);padding:6px 11px;text-align:left;vertical-align:top}
+th{background:#eef2f5;font-weight:600}
+td.hl,tr.hl td{background:#fff6d1}
+.tw{overflow-x:auto}
+button{font:inherit;font-size:15.5px;border:1px solid #b8c3cd;background:#fff;border-radius:8px;padding:7px 15px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0f4f7}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.pri:hover{background:#095954}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input[type=text]{font:inherit;width:104px;padding:6px 9px;border:1px solid #9aa7b3;border-radius:7px}
+select{font:inherit;font-size:15.5px;padding:6px 8px;border:1px solid #9aa7b3;border-radius:7px;background:#fff;max-width:100%}
+input[type=range]{width:210px;accent-color:var(--acc)}
+.fields{display:flex;flex-wrap:wrap;gap:12px 22px;margin:14px 0}
+.fields label{display:flex;gap:8px;align-items:center}
+.good input,.good select{border-color:var(--ok);background:var(--okb)}
+.bad input,.bad select{border-color:var(--no);background:var(--nob)}
+.mk{font-size:14px;font-weight:600}.good .mk{color:var(--ok)}.bad .mk{color:var(--no)}
+.fb{min-height:26px;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.sol{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
+.prac{border:2px solid #b9d9d6}
+.prac>h4{margin-top:0;font-size:19px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.st{padding:9px 0 9px 42px;position:relative;border-top:1px solid #edf1f4}
+.st:first-child{border-top:0}
+.st:before{content:attr(data-n);position:absolute;left:4px;top:11px;width:25px;height:25px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:grid;place-items:center;font-weight:600}
+.st.new{background:#fffdf0}
+.ask{color:var(--mut)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.no{background:var(--nob);border-color:var(--no)}
+.hb{display:grid;grid-template-columns:120px minmax(0,1fr) 74px;gap:9px;align-items:center;margin:7px 0;font-size:15.5px}
+.hb .tr{display:flex;height:25px;background:#edf1f4;border-radius:6px;overflow:hidden}
+.hb .tr i{display:block;height:100%;transition:width .25s}
+.chips{display:flex;gap:7px;flex-wrap:wrap;align-items:stretch;margin:14px 0}
+.chip{border:1px solid var(--line);border-radius:9px;padding:7px 11px;background:#fff;text-align:center;min-width:78px;font-size:15.5px}
+.chip small{display:block;color:var(--mut);font-size:12.5px;line-height:1.3}
+.chip.act{border:2px solid #e0a800;background:#fffbe8}
+.chip.fst{background:var(--okb);border-color:var(--ok)}.chip.rep{background:#f0f0f0;color:#666}
+svg{max-width:100%;height:auto;display:block}
+svg text{font-family:inherit}
+.grid3{display:grid;grid-template-columns:repeat(3,86px);gap:5px;margin:12px 0}
+.grid3 div{height:76px;border-radius:9px;display:grid;place-items:center;text-align:center;font-weight:600;line-height:1.2;border:1px solid var(--line)}
+.grid3 small{display:block;font-weight:400;font-size:12px}
+.corr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:560px;margin:12px 0}
+.corr div{height:74px;border:1px solid var(--line);border-radius:9px;background:#fff;display:grid;place-items:center;font-size:27px;line-height:1.1;text-align:center}
+.corr small{font-size:12px;color:var(--mut)}
+pre{background:#f0f3f6;border-radius:9px;padding:13px 16px;overflow-x:auto;font:15px/1.55 Consolas,monospace}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0;background:#fff}
+summary{cursor:pointer;font-weight:600}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:44px;flex-wrap:wrap}
+#wordsBtn{margin:14px 8px 6px}
+dialog{border:1px solid var(--line);border-radius:14px;max-width:660px;width:calc(100% - 30px);padding:22px;max-height:82vh}
+dialog::backdrop{background:#0006}
+#menu{display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.timer{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:860px){#app{display:block}nav{display:none;position:fixed;z-index:5;width:290px;box-shadow:0 0 40px #0003}nav.open{display:block}#menu{display:block;position:fixed;right:12px;bottom:12px;z-index:6;background:var(--ink);color:#fff}main{padding:20px 15px 90px}.two{grid-template-columns:1fr}.hb{grid-template-columns:84px minmax(0,1fr) 62px}.grid3{grid-template-columns:repeat(3,minmax(0,86px))}}
+@media print{nav,.foot,#menu,button{display:none!important}#app{display:block}main{padding:0;max-width:none}body{background:#fff;font-size:12.5px}.card,.fx{break-inside:avoid;margin:7px 0;padding:8px 12px}.fx{font-size:14px}h3{margin:12px 0 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.qbox{background:#fff;border-left:5px solid var(--ink);border-radius:8px;padding:12px 18px;margin:14px 0;box-shadow:0 0 0 1px var(--line);overflow-x:auto}
+.mx{margin:8px 0;width:auto}.mx td,.mx th{padding:4px 10px;text-align:center}.mx small{display:block;color:var(--mut);font-size:12.5px}.vt td{min-width:86px;height:46px}
+.mrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0;overflow-x:auto}.st,.sol,details{overflow-x:auto}
+.mask td{width:38px;height:34px;font-weight:700}.mask .on{background:#1d2733;color:#fff}.mask .off{color:#9aa7b3}
+</style>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b6e69"><link rel="icon" type="image/png" href="./icon-192.png"></head>
+<body>
+<div id="app"><nav id="nav" aria-label="Lessons"></nav><main id="main" tabindex="-1"></main></div>
+<button id="menu">Lessons</button>
+<dialog id="words"></dialog>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const f=(x,d=3)=>{const r=+(+x).toFixed(d);return String(r===0?0:r).replace('-','−')};
+const sg=x=>(x>0?'+':'')+f(x);
+const R=x=>`<span class="r">${typeof x==='number'?f(x):x}</span>`, P=x=>`<span class="p">${typeof x==='number'?f(x):x}</span>`,
+ G=x=>`<span class="g">${typeof x==='number'?f(x):x}</span>`, V=x=>`<span class="v">${typeof x==='number'?f(x):x}</span>`;
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[ri(0,a.length-1)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const sum=a=>a.reduce((x,y)=>x+y,0), mean=a=>sum(a)/a.length, near=(a,b)=>Math.abs(a-b)<1e-9;
+const best=o=>{const m=Math.max(...Object.values(o));return Object.keys(o).filter(k=>near(o[k],m))};
+const tbl=(h,rows)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+/* ---------- saved progress ---------- */
+let store={done:{},solved:{},marks:{}};
+try{store={...store,...JSON.parse(localStorage.getItem('nlp-guide')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('nlp-guide',JSON.stringify(store))}catch(e){}};
+
+/* ---------- lesson registry ---------- */
+const LES=[],GLOS=[];let cur=0;
+const add=o=>LES.push(o);
+const W=(term,def)=>{GLOS.push({term,def,i:cur});return `<div class="word"><em>New word</em><dfn>${term}</dfn>: ${def}</div>`};
+
+/* ---------- widgets ---------- */
+function steps(el,arr){let n=1;const draw=nw=>{el.innerHTML=arr.slice(0,n).map((h,i)=>`<div class="st ${nw&&i===n-1?'new':''}" data-n="${i+1}">${h}</div>`).join('')+
+ `<div class="row">${n<arr.length?`<button class="pri" data-a="n">Next step</button><button data-a="all">Show all</button>`:`<button data-a="r">Start again</button>`}<span class="ask">Step ${n} of ${arr.length}${n<arr.length?'. Guess the next line before you click.':''}</span></div>`;};
+ el.onclick=e=>{const a=e.target.dataset.a;if(!a)return;n=a==='n'?n+1:a==='all'?arr.length:1;draw(a==='n');($('[data-a]',el)||el).focus()};draw()}
+
+function quiz(el,qs){el.innerHTML=qs.map((q,i)=>`<div data-q="${i}"><p><b>${i+1}. ${q.q}</b></p>${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<p class="fb" role="status"></p></div>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const w=b.closest('[data-q]'),q=qs[w.dataset.q],ok=+b.dataset.j===q.a;
+  $$('.opt',w).forEach((x,j)=>{x.classList.remove('ok','no');if(ok&&j===q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
+  const m=$('.fb',w);m.className='fb '+(ok?'ok':'no');m.innerHTML=(ok?'Correct. ':'Not this one. ')+(ok?q.w:(q.h||'Try again.'))}}
+
+const parse=s=>{s=s.trim().replace(/[−–]/g,'-').replace(/,/g,'.');const m=s.match(/^(-?[\d.]+)\s*\/\s*([\d.]+)$/);if(m)return m[1]/m[2];return s===''||!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)?NaN:+s};
+const okNum=(x,a)=>Math.abs(x-a)<=(Math.abs(a)<1?Math.max(Math.abs(a)*.02,1e-9):Math.max(.0151,Math.abs(a)*.006));
+/* gens: [{n:name, g:()=>({q,fields:[{l,a} or {l,a,o:[...]}],hint,sol})}] */
+function practice(el,id,gens){let gi=0,c,right;el.className='card prac';
+ const draw=()=>{c=gens[gi].g();right=false;const k=store.solved[id+gi]||0;
+  el.innerHTML=`<h4>Practice: ${gens[gi].n}</h4>${gens.length>1?`<div class="tabs">${gens.map((x,i)=>`<button data-t="${i}" class="${i===gi?'on':''}">${x.n}</button>`).join('')}</div>`:''}<div>${c.q}</div>
+  <div class="fields">${c.fields.map((x,i)=>`<label data-i="${i}"><span>${x.l}</span>${x.o?`<select><option value="">choose</option>${x.o.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input type="text" inputmode="text" autocomplete="off">`}<span class="mk"></span></label>`).join('')}</div>
+  <div class="row"><button class="pri" data-b="c">Check</button><button data-b="h">Hint</button><button data-b="s">Show working</button><button data-b="n">New numbers</button><span class="ask">Solved: <span class="cnt">${k}</span></span></div>
+  <p class="fb" role="status"></p><div class="sol" hidden></div>`};
+ const check=()=>{let ok=0;$$('.fields label',el).forEach((w,i)=>{const x=c.fields[i],inp=$('input,select',w),v=x.o||x.t?inp.value:parse(inp.value);const g=x.t?NORM[x.t](v)===NORM[x.t](x.a):x.o?(Array.isArray(x.a)?x.a.includes(v):v===x.a):okNum(v,x.a);w.className=g?'good':'bad';$('.mk',w).textContent=g?'✓':'✗';ok+=g});
+  const m=$(':scope>.fb',el),all=ok===c.fields.length;m.className='fb '+(all?'ok':'no');
+  if(all){m.textContent='All correct. Try new numbers.';if(!right&&!c.seen){right=true;store.solved[id+gi]=(store.solved[id+gi]||0)+1;save();$('.cnt',el).textContent=store.solved[id+gi]}}
+  else m.innerHTML=`${ok} of ${c.fields.length} correct. ${c.hint||''}`};
+ el.onclick=e=>{const t=e.target;if(t.dataset.t){gi=+t.dataset.t;draw();$(`[data-t="${gi}"]`,el).focus()}const b=t.dataset.b;if(b==='c')check();if(b==='h'){const m=$(':scope>.fb',el);m.className='fb';m.innerHTML=c.hint}
+  if(b==='s'){c.seen=true;const s=$('.sol',el);s.hidden=false;s.innerHTML='<h4>Full working</h4>'+c.sol}if(b==='n')draw()};
+ el.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')check()};draw();el._gens=gens}
+
+const bars=(rows,max)=>rows.map(([l,segs,t])=>`<div class="hb"><span>${l}</span><span class="tr">${segs.map(([w,c])=>`<i style="width:${Math.max(0,w/max*100)}%;background:${c}"></i>`).join('')}</span><b>${t}</b></div>`).join('');
+const slider=(id,l,min,max,step,val)=>`<label class="row">${l} <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"> <b id="${id}o">${f(val)}</b></label>`;
+const onS=(r,ids,fn)=>{const go=()=>{const v=ids.map(i=>{const x=+$('#'+i,r).value;$('#'+i+'o',r).textContent=f(x);return x});fn(...v)};ids.forEach(i=>$('#'+i,r).oninput=go);go()};
+
+/* ---------- shared by NLP and UDL ---------- */
+const NORM={words:s=>(s.toLowerCase().match(/[a-z0-9]+/g)||['?']).join(' '),
+ mask:s=>(s.match(/[01]/g)||['?']).join('')};
+/* short number: 4 useful digits, never "0" for a small number */
+const sf=x=>{x=+x;if(!x)return'0';const a=Math.abs(x);if(a>=1)return f(x,3);const e=Math.floor(Math.log10(a));if(e<-5){return `${f(x/10**e,2)} × 10<sup>−${-e}</sup>`}return f(x,3-e)};
+const sig=x=>1/(1+Math.exp(-x)),dot=(a,b)=>sum(a.map((x,i)=>x*b[i])),len=a=>Math.sqrt(dot(a,a)),relu=x=>Math.max(0,x);
+const softmax=u=>{const e=u.map(Math.exp),s=sum(e);return e.map(x=>x/s)};
+const vec=(a,d=3)=>'['+a.map(x=>f(x,d)).join(', ')+']';
+const mv=(M,v)=>M.map(r=>dot(r,v));
+const mat=(M,o={})=>`<table class="mx">${o.c?`<tr>${o.r?'<th></th>':''}${o.c.map(x=>`<th>${x}</th>`).join('')}</tr>`:''}${M.map((r,i)=>`<tr>${o.r?`<th>${o.r[i]}</th>`:''}${r.map((x,j)=>`<td class="${o.hl&&o.hl(i,j)?'hl':''}">${typeof x==='number'?f(x,o.d??3):x}</td>`).join('')}</tr>`).join('')}</table>`;
+const row=(...a)=>`<div class="mrow">${a.map(x=>`<div>${x}</div>`).join('')}</div>`;
+const rd=(lo,hi,st=.1)=>+(lo+st*ri(0,Math.round((hi-lo)/st))).toFixed(4);
+const br=x=>x<0?`(${f(x)})`:f(x);
+const dotw=(a,b)=>a.map((x,i)=>`${br(x)}×${br(b[i])}`).join(' + ');
+const Qn=(h,src)=>`<div class="qbox"><b>Question${src?` <span class="ask">(${src})</span>`:''}</b>${h}</div>`;
+const TX='paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round';
+function frames(el,arr){let i=0;const d=()=>{el.innerHTML=arr[i]+`<div class="row"><button data-f="-1" ${i?'':'disabled'}>Back</button><button class="pri" data-f="1" ${i<arr.length-1?'':'disabled'}>Next</button><button data-f="0">Start again</button><span class="ask">${i+1} of ${arr.length}</span></div>`};
+ el.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const k=+b.dataset.f;i=k?Math.min(arr.length-1,Math.max(0,i+k)):0;d();const nb=$(`[data-f="${k}"]:not(:disabled)`,el);nb&&nb.focus()};d()}
+/* layered network picture. layers:[{n:[labels],t:title}], edges(li,i,j)->null|{w,c,on} drawn from layer li node i to li+1 node j. Bottom layer first. */
+function netSvg(L,edge,o={}){const W=o.w||640,H=(L.length-1)*(o.lh||96)+90,r=o.r||23,lm=o.lm??110,X=(l,i)=>lm+(W-lm-20)*(i+.5)/L[l].n.length,Y=l=>H-45-l*(o.lh||96);let E='',T='',N='';
+ L.forEach((la,l)=>{if(l<L.length-1)la.n.forEach((_,i)=>L[l+1].n.forEach((_,j)=>{const e=edge(l,i,j);if(!e)return;const x=X(l,i),y=Y(l)-r,u=X(l+1,j),v=Y(l+1)+r;E+=`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${e.c||'#6b7885'}" stroke-width="${e.on?3.4:1.8}"/>`;if(e.w){const k=L[l].n.length<L[l+1].n.length?.62:.3;T+=`<text x="${x+(u-x)*k}" y="${y+(v-y)*k+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${e.c||'#a84b00'}" style="${TX}">${e.w}</text>`}}));
+  if(la.t)N+=`<text x="4" y="${Y(l)+5}" font-size="14" font-weight="600" fill="#46525e">${la.t}</text>`;
+  la.n.forEach((n,i)=>{const c=la.c&&la.c[i];N+=`<circle cx="${X(l,i)}" cy="${Y(l)}" r="${r}" fill="${c||'#fff'}" stroke="#1d2733" stroke-width="2"/><text x="${X(l,i)}" y="${Y(l)+5}" text-anchor="middle" font-size="${String(n).length>4?12.5:16}" font-weight="700">${n}</text>`})});
+ return`<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${o.alt||'Network picture'}">${E}${T}${N}</svg>`}
+/* mock paper with a timer: qs=[{m,q,s:[steps]}] */
+let tick;
+const mockH=(intro,qs)=>`${intro}<div class="card row"><span class="timer" id="tm">2:00:00</span><button class="pri" id="ts">Start timer</button><button id="tr0">Reset</button></div>${qs.map((x,i)=>`<h3>Question ${i+1} <span class="ask">(${x.m} marks)</span></h3>${Qn(x.q)}<details><summary>Show the solution</summary>${x.s.map(y=>`<div style="margin:12px 0">${y}</div>`).join('')}</details>`).join('')}`;
+function mockI(r){let left=7200,end=0;const sh=()=>{const x=Math.max(0,Math.round(left));$('#tm',r).textContent=`${Math.floor(x/3600)}:${String(Math.floor(x%3600/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};clearInterval(tick);
+ $('#ts',r).onclick=e=>{if(end){clearInterval(tick);end=0;e.target.textContent='Continue';return}if(left<=0)return;end=Date.now()+left*1000;e.target.textContent='Pause';tick=setInterval(()=>{left=(end-Date.now())/1000;sh();if(left<=0){clearInterval(tick);end=0;left=0;$('#tm',r).textContent='Time is up'}},500)};
+ $('#tr0',r).onclick=()=>{clearInterval(tick);end=0;left=7200;sh();$('#ts',r).textContent='Start timer'}}
+
+/* ---------- NLP solvers ---------- */
+const N={
+ tfidf(docs,lg=Math.log10,raw){const voc=[...new Set(docs.flat())],n=docs.length;return voc.map(w=>{const df=docs.filter(d=>d.includes(w)).length,idf=lg(n/df),c=docs.map(d=>d.filter(x=>x===w).length),tf=c.map((k,i)=>raw?k:k/docs[i].length);return{w,c,tf,df,idf,v:tf.map(t=>t*idf)}})},
+ cos:(a,b)=>dot(a,b)/(len(a)*len(b)),
+ big(sents){const u={},b={};sents.forEach(s=>s.forEach((w,i)=>{u[w]=(u[w]||0)+1;if(i<s.length-1){const k=w+' '+s[i+1];b[k]=(b[k]||0)+1}}));return{u,b}},
+ vit(m,ws){const st=[];ws.forEach((w,t)=>{const c={};m.T.forEach(j=>{const e=m.B[w][j];if(!t)c[j]={e,pi:m.pi[j],v:m.pi[j]*e};else{const o={};m.T.forEach(i=>o[i]=st[t-1][i].v*m.A[i][j]);const mx=Math.max(...Object.values(o)),bp=m.T.find(i=>Math.abs(o[i]-mx)<1e-15);c[j]={e,o,mx,bp,v:mx*e}}});st.push(c)});
+  const l=st[st.length-1],fin={};m.T.forEach(j=>fin[j]=l[j].v*(m.end?m.end[j]:1));const p=Math.max(...Object.values(fin));let q=[m.T.find(j=>fin[j]===p)];for(let t=ws.length-1;t>0;t--)q.unshift(st[t][q[0]].bp);return{st,fin,p,q}},
+ fwd(m,ws){const st=[];ws.forEach((w,t)=>{const c={};m.T.forEach(j=>{c[j]=(t?sum(m.T.map(i=>st[t-1][i]*m.A[i][j])):m.pi[j])*m.B[w][j]});st.push(c)});return{st,p:sum(m.T.map(j=>st[ws.length-1][j]*(m.end?m.end[j]:1)))}}
+};
+const TA=(rows,T)=>{const o={};rows.forEach(([k,...v])=>{o[k]={};T.forEach((t,i)=>o[k][t]=v[i])});return o};
+/* ================= 0 START ================= */
+add({t:'Start here',tag:'base',time:'5 min',h:()=>`
+<h2>NLP mid-sem from zero</h2><p class="meta">Natural Language Processing (NLP) means teaching computers to work with human language. This guide assumes you know nothing yet.</p>
+<h3>What the papers ask</h3>
+${tbl(['Topic','26 Dec 2026','June 2026 set 1','June 2026 set 2','June 2026 makeup','Dec 2025'],[
+['Viterbi (tagging words with an HMM)','6','6','6','6','0'],['Counting words in a row: n-grams, smoothing, backoff','6','5','5','5','4'],['Neural network that predicts the next word','6','3','3','5','0'],['Preprocessing, ambiguity, precision and recall','6','1','1','2','4'],['TF-IDF, cosine similarity, embedding theory','4','4','4','5','0'],['Word2Vec: skip-gram, CBOW, negative sampling','2','5','5','5','14'],['HMM or neural tagger, tag theory','0','4','4','0','8'],['Prompting','0','2','2','2','0'],['<b>Total</b>','30','30','30','30','30']])}
+<div class="exam"><b>If time is short</b><p>Read lesson 1, then do lessons 9 and 10 (Viterbi), 4 and 5 (n-grams), 6 (next-word network), 3 (TF-IDF), 7 and 8 (Word2Vec). They cover the calculations in the recent papers. Then read lessons 2, 11 and 12 for the theory marks.</p></div>
+<h3>How to use this guide</h3>
+<ol><li>Go in order. A lesson uses only words from earlier lessons.</li><li>Each worked example begins with the full question in a box. Read it before the steps.</li><li>Click one step at a time and guess the next line.</li><li>Do the practice until you get two right in a row without help. “New numbers” gives a fresh question.</li></ol>
+<p>Colours: ${P('probabilities')}, ${V('values we are finding')}, ${R('numbers given')}. Your progress is saved on this device. “Words so far” (in the lesson list) shows every definition you have met.</p>
+<p class="ask">Your exam is closed book and has 30 marks in 2 hours, so about 4 minutes per mark.</p>`});
+
+/* ================= 1 TOOLKIT ================= */
+const gTool=()=>{const a=[rd(-.5,.9),rd(-.5,.9)],b=[rd(-.5,.9),rd(-.5,.9)],d=dot(a,b);return{q:`<p>a = ${vec(a)}, b = ${vec(b)}. Find the dot product, then its sigmoid.</p>`,fields:[{l:'a · b =',a:d},{l:'sigmoid =',a:sig(d)}],hint:'Multiply matching numbers and add. Then 1 / (1 + e<sup>−x</sup>).',sol:`<p>${dotw(a,b)} = <b>${sf(d)}</b><br>1 / (1 + e<sup>${sf(-d)}</sup>) = 1 / (1 + ${sf(Math.exp(-d))}) = <b>${sf(sig(d))}</b></p>`}};
+const gSoft=()=>{const u=[rd(0,2),rd(0,2),rd(0,2)],p=softmax(u),e=u.map(Math.exp);return{q:`<p>Scores are u = ${vec(u)}. Turn them into probabilities with softmax.</p>`,fields:p.map((x,i)=>({l:`p${i+1} =`,a:x})),hint:'Find e to the power of each score. Divide each by the total.',sol:`<p>e<sup>u</sup> = ${e.map(sf).join(', ')}. Total = ${sf(sum(e))}.<br>${p.map((x,i)=>`p${i+1} = ${sf(e[i])} / ${sf(sum(e))} = <b>${sf(x)}</b>`).join('<br>')}</p>`}};
+add({t:'The small maths toolkit',tag:'base',time:'25 min',h:()=>`
+<h2>The small maths toolkit</h2><p class="meta">Uses: school arithmetic only. Every later lesson uses this page.</p>
+<h3>1. Probability</h3>
+${W('Probability','a number from 0 (never) to 1 (always).')}
+${W('P(A | B)','the probability of A <b>when we already know B</b>. Read “|” as “given”.')}
+<p>From counts: P(cat | the) = how often “the cat” appears ÷ how often “the” appears. If “the” appears 10 times and “the cat” 3 times, P(cat | the) = 3/10 = 0.3.</p>
+<h3>2. Vectors and matrices</h3>
+${W('Vector','a list of numbers, such as [0.2, −0.4, 0.5]. The amount of numbers is its <b>dimension</b> (here 3).')}
+${W('Matrix','a table of numbers. “4 × 2” means 4 rows and 2 columns. Rows always come first.')}
+${W('Dot product','multiply matching numbers, then add. It gives one number.')}
+<p>[1, 2] · [3, 4] = 1×3 + 2×4 = <b>11</b>.</p>
+<p><b>Matrix times vector:</b> take the dot product of the vector with each row. Each row gives one number.</p>
+${row(mat([[1,2],[3,4],[0,1]]),'×',mat([[5],[6]]),'=',mat([['1×5 + 2×6 = <b>17</b>'],['3×5 + 4×6 = <b>39</b>'],['0×5 + 1×6 = <b>6</b>']]))}
+<p>Size rule: (3 × <b>2</b>) times (<b>2</b> × 1) gives (3 × 1). The inside numbers must match and then disappear.</p>
+<h3>3. Three calculator functions</h3>
+${W('e to the power x','a button on your calculator (e<sup>x</sup>). e is about 2.718. e<sup>0</sup> = 1.')}
+${W('ln and log','ln undoes e<sup>x</sup>. log<sub>10</sub> undoes 10<sup>x</sup>. They are different buttons. log<sub>10</sub>(2) = 0.301 but ln(2) = 0.693.')}
+${W('Sigmoid, σ(x)','1 / (1 + e<sup>−x</sup>). It squeezes any number to between 0 and 1.')}
+<div class="card">${slider('sx','x =',-5,5,.1,0)}<div id="sg"></div></div>
+${W('Softmax','turns a list of scores into probabilities that add to 1. Each one is e<sup>score</sup> ÷ (total of all e<sup>score</sup>).')}
+<p>Example: scores 1 and 0. e<sup>1</sup> = 2.718 and e<sup>0</sup> = 1. Total 3.718. Probabilities 0.731 and 0.269.</p>
+<div class="trap"><b>Careful:</b> the biggest score always gets the biggest probability. If a question asks only “which one is most likely”, you do not need softmax. Just take the biggest score.</div>
+${W('argmax','which item has the biggest number. Not the number itself, but its position or name.')}
+<div id="p1"></div>`,
+init(r){onS(r,['sx'],x=>{const y=sig(x),X=v=>40+(v+5)*52,Y=v=>150-v*120;let d='';for(let v=-5;v<=5;v+=.2)d+=(d?'L':'M')+X(v)+' '+Y(sig(v));$('#sg',r).innerHTML=`<svg viewBox="0 0 600 180" role="img" aria-label="Sigmoid curve"><line x1="40" y1="150" x2="560" y2="150" stroke="#9aa7b3"/><line x1="300" y1="25" x2="300" y2="150" stroke="#d9e0e7"/><path d="${d}" fill="none" stroke="#1559b8" stroke-width="3"/><circle cx="${X(x)}" cy="${Y(y)}" r="8" fill="#b3205f"/><text x="8" y="34" font-size="14">1</text><text x="8" y="154" font-size="14">0</text><text x="296" y="170" font-size="14">0</text></svg><p>σ(${f(x)}) = 1 / (1 + e<sup>${f(-x)}</sup>) = <b>${sf(y)}</b>. At 0 it is exactly 0.5. Also σ(−x) = 1 − σ(x).</p>`});
+ practice($('#p1',r),'tool',[{n:'Dot product and sigmoid',g:gTool},{n:'Softmax',g:gSoft}])}});
+
+/* ================= 2 PREPROCESS ================= */
+const PP=[['Raw text','Send me all the invoicing details, if you can, of my orders.','The sentence exactly as given.'],
+['1. Lowercasing','send me all the invoicing details, if you can, of my orders.','“Send” and “send” should count as one word.'],
+['2. Remove punctuation','send me all the invoicing details if you can of my orders','Commas and full stops add little meaning here.'],
+['3. Tokenization','[send] [me] [all] [the] [invoicing] [details] [if] [you] [can] [of] [my] [orders]','Cut the text into units called tokens. There are 12.'],
+['4. Stop-word removal','[send] [invoicing] [details] [orders]','Drop very common words: me, all, the, if, you, can, of, my.'],
+['5a. Stemming','[send] [invoic] [detail] [order]','Chop endings by rule. The result may not be a real word.'],
+['5b. Lemmatization','[send] [invoice] [detail] [order]','Use a dictionary and grammar to get the real base word.']];
+const AMB=[['I saw bats.','Lexical','“bats” can be animals or cricket bats'],['The fisherman went to the bank.','Lexical','“bank” can be a river side or a money bank'],['Flying planes can be dangerous.','Syntactic','flying a plane is dangerous, or planes in the air are dangerous'],['She saw a girl with binoculars.','Syntactic','who has the binoculars?'],['Old men and women were invited.','Syntactic','are the women old too?'],['He put the glasses on the shelf.','Lexical','“glasses” can be for eyes or for drinking'],['Can you pass the salt?','Pragmatic','it is a request, not a question about ability'],['It is cold in here.','Pragmatic','it may really mean “please close the window”'],['Every student read a book.','Semantic','one shared book, or a different book each'],['The chicken is ready to eat.','Syntactic','the chicken will eat, or we will eat it'],['She can fly; there is a fly on the fruit.','Lexical','“fly” is a verb, then an insect']];
+const AT=['Lexical','Syntactic','Semantic','Pragmatic'];
+const gAmb=()=>{const s=shuf(AMB).slice(0,3);return{q:'<p>Name the type of ambiguity.</p>',fields:s.map(x=>({l:`“${x[0]}”`,a:x[1],o:AT})),hint:'One word with two meanings: lexical. Two ways to group the words: syntactic. Speaker means more than the words: pragmatic.',sol:s.map(x=>`<p>“${x[0]}” <b>${x[1]}</b>: ${x[2]}.</p>`).join('')}};
+const LEM=[['studies','studi','study'],['running','run','run'],['better','better','good'],['ate','ate','eat'],['mice','mice','mouse'],['caring','car or care','care'],['universities','univers','university'],['connected','connect','connect']];
+const gLem=()=>{const s=shuf(LEM.filter(x=>x[1]!==x[2]&&!x[1].includes(' ')&&x[0]!==x[1]||['better','ate','mice'].includes(x[0]))).slice(0,3);return{q:'<p>Type the <b>lemma</b> (dictionary base word) of each word.</p>',fields:s.map(x=>({l:x[0]+' →',a:x[2],t:'words'})),hint:'Which word would you look up in a dictionary?',sol:tbl(['Word','Stem (rule-based chop)','Lemma'],s)}};
+const gPR=()=>{const ret=ri(2,8)*5,rel=ri(Math.ceil(ret*.4),ret-1),tot=rel+ri(2,20),p=rel/ret,r=rel/tot;return{q:`<p>A search engine returns ${ret} documents. ${rel} of them are relevant. The whole collection has ${tot} relevant documents.</p>`,fields:[{l:'Precision =',a:p},{l:'Recall =',a:r},{l:'F1 =',a:2*p*r/(p+r)}],hint:'Precision divides by what was returned. Recall divides by all that should have been found.',sol:`<p>Precision = ${rel}/${ret} = <b>${sf(p)}</b><br>Recall = ${rel}/${tot} = <b>${sf(r)}</b><br>F1 = 2 × ${sf(p)} × ${sf(r)} / (${sf(p)} + ${sf(r)}) = <b>${sf(2*p*r/(p+r))}</b></p>`}};
+add({t:'Preprocessing and ambiguity',tag:'must',time:'35 min',h:()=>`
+<h2>Preprocessing and ambiguity</h2><p class="meta">Uses: nothing. This was a full 6-mark question on 26 Dec 2026, and pure memory. Easy marks.</p>
+<h3>1. Cleaning text, step by step</h3>
+<p>Text from people is messy. We clean it in small steps so the computer sees the important words.</p>
+${W('Token','one unit of text, usually a word. “I love tea” has 3 tokens.')}
+${W('Stop word','a very common word with little meaning of its own: the, is, of, me, my.')}
+${W('Stemming','cutting off word endings with simple rules. Fast, but “invoicing” becomes “invoic”.')}
+${W('Lemmatization','finding the real dictionary form, called the <b>lemma</b>. “better” becomes “good”, “invoicing” becomes “invoice”. Slower but correct.')}
+${Qn('<p>What are the main pre-processing steps in NLP? Give a brief explanation of these and show them on this example: “Send me all the invoicing details, if you can, of my orders.” [6 marks]</p>','26 Dec 2026')}
+<div class="card" id="pp"></div>
+<div class="exam"><b>How to get all 6 marks</b><p>Make a table with three columns: <b>step, one-line reason, result on the sentence</b>. Then add one line: “Next, the tokens are given part-of-speech tags or turned into numbers such as TF-IDF or embeddings.” Say that you use stemming <b>or</b> lemmatization, not both, and show both results.</p></div>
+<div class="trap"><b>Careful:</b> think before you remove things. In “I do <b>not</b> like it”, removing “not” flips the meaning. Say this in your answer; it shows understanding.</div>
+<h3>2. Messy social media text</h3>
+${Qn('<p>“I\'d love 2 go, but I can\'t. The concert is 100% sold out :(” Show the result after (a) tokenization, handling contractions, (b) stop-word removal, keeping punctuation, (c) lemmatization. [4 marks]</p>','Dec 2025')}
+<div class="card" id="pq"></div>
+<h3>3. Levels of language</h3>
+${tbl(['Level','Asks','Example'],[['Morphological','How is a word built?','un + happi + ness'],['Lexical','What can this word mean, and what type is it?','“book”: noun or verb'],['Syntactic','How are words grouped into a sentence?','subject, verb, object'],['Semantic','What does it mean?','“bank”: river or money'],['Discourse','How do sentences link?','“It” refers to the phone in the last sentence'],['Pragmatic','What does the speaker want?','“Can you pass the salt?” is a request']])}
+${W('Ambiguity','when text has more than one possible meaning.')}
+${tbl(['Type','How to spot it','Example'],[['Lexical','<b>one word</b> has two meanings','I saw bats.'],['Syntactic (structural)','the <b>words can be grouped</b> in two ways','She saw a girl with binoculars.'],['Semantic','the words and grouping are clear, but the <b>meaning</b> is still open','Every student read a book.'],['Pragmatic','the <b>speaker means more</b> than the words','It is cold in here.']])}
+<div class="trap"><b>Careful, two questions sound alike.</b> “A search engine cannot tell if bank means river or money. Which <b>level of analysis</b> is needed?” Answer: <b>semantic</b> (June 2026 key). “Which <b>type of ambiguity</b> is in ‘went to the bank’?” Answer: <b>lexical</b> (June 2026 makeup key).</div>
+<h3>4. Precision and recall</h3>
+${W('Precision','of the items we returned, what part was right?')}
+${W('Recall','of all the right items that exist, what part did we find?')}
+<div class="fx">Precision = ${fr('right and returned','all returned')} &nbsp;&nbsp; Recall = ${fr('right and returned','all right ones that exist')}</div>
+<p>June 2026 set 2: 20 returned, 15 relevant, 25 relevant exist. Precision = 15/20 = <b>0.75</b>. Recall = 15/25 = <b>0.6</b>.</p>
+<p><b>F1</b> joins them: 2 × P × R ÷ (P + R) = 2 × 0.75 × 0.6 ÷ 1.35 = 0.667.</p>
+<div id="p2"></div>`,
+init(r){frames($('#pp',r),PP.map((x,i)=>`<h4 style="margin-top:0">${x[0]}</h4><p style="font-size:19px"><b>${x[1]}</b></p><p>${x[2]}</p>${i>4?'<p class="ask">Use 5a or 5b, not both. For most tasks lemmatization gives cleaner words.</p>':''}`));
+ steps($('#pq',r),['<b>(a) Tokenization.</b> Contractions are split: I\'d → I, would. can\'t → can, not. Result: [I] [would] [love] [2] [go] [,] [but] [I] [can] [not] [.] [The] [concert] [is] [100] [%] [sold] [out] [:(]','<b>(b) Stop words.</b> Remove I, would, but, can, the, is. Keep punctuation because the question says so. <b>Keep “not”</b>, because it changes the meaning. Result: [love] [2] [go] [,] [not] [.] [concert] [100] [%] [sold] [out] [:(]','<b>(c) Lemmatization.</b> sold → sell. The others are already base words. Result: [love] [2] [go] [,] [not] [.] [concert] [100] [%] [sell] [out] [:(]','<b>Add one line of assumption:</b> “I assumed ‘2’ stays as it is. A chat-text cleaner could change it to ‘to’. I kept the face :( because it carries feeling.”']);
+ practice($('#p2',r),'pre',[{n:'Type of ambiguity',g:gAmb},{n:'Lemmas',g:gLem},{n:'Precision and recall',g:gPR}])}});
+
+/* ================= 3 TF-IDF ================= */
+const FC=['tea','milk','sugar','rice','bread','apple','salt','cake'];
+const DOC1=['machine learning improves prediction accuracy'.split(' '),'prediction models use machine learning techniques'.split(' ')];
+const tfTbl=(docs,lg,raw,nm)=>{const t=N.tfidf(docs,lg,raw),n=docs.length;return tbl(['Word',...docs.map((_,i)=>`Count D${i+1}`),...docs.map((_,i)=>`TF D${i+1}`),'DF','IDF',...docs.map((_,i)=>`TF-IDF D${i+1}`)],t.map(x=>[x.w,...x.c,...x.c.map((k,i)=>raw?k:k?`${k}/${docs[i].length} = ${sf(x.tf[i])}`:'0'),x.df,`${nm}(${n}/${x.df}) = ${sf(x.idf)}`,...x.v.map(v=>`<b>${sf(v)}</b>`)]))};
+const gTf=()=>{const w=shuf(FC).slice(0,5),A=[w[0],w[1],w[2]],B=[w[0],w[3],w[4],w[3]].slice(0,ri(3,4));if(ri(0,1))A.push(w[1]);const docs=[A,B],ln=ri(0,1),lg=ln?Math.log:Math.log10,t=N.tfidf(docs,lg),g=(x,i)=>t.find(y=>y.w===x).v[i];
+ return{q:`<p>D1: “${A.join(' ')}”<br>D2: “${B.join(' ')}”</p><p>TF = count ÷ length. IDF = ${ln?'ln':'log<sub>10</sub>'}(N ÷ DF).</p>`,fields:[{l:`${w[0]} in D1 =`,a:g(w[0],0)},{l:`${w[1]} in D1 =`,a:g(w[1],0)},{l:`${w[3]} in D2 =`,a:g(w[3],1)}],hint:`A word in every document has IDF = log(1) = 0. Use the ${ln?'ln':'log'} button.`,sol:tfTbl(docs,lg,0,ln?'ln':'log')}};
+const gCos=()=>{const n=ri(2,3),a=Array.from({length:n},()=>ri(1,6)),b=Array.from({length:n},()=>ri(0,6));if(!sum(b))b[0]=1;const c=N.cos(a,b);return{q:`<p>A = ${vec(a)}, B = ${vec(b)}.</p>`,fields:[{l:'A · B =',a:dot(a,b)},{l:'|A| =',a:len(a)},{l:'|B| =',a:len(b)},{l:'cos(A, B) =',a:c}],hint:'Length = square root of the sum of squares. Divide the dot product by both lengths.',sol:`<p>A · B = ${dotw(a,b)} = <b>${dot(a,b)}</b><br>|A| = √(${a.map(x=>x+'²').join(' + ')}) = √${dot(a,a)} = <b>${sf(len(a))}</b><br>|B| = √(${b.map(x=>x+'²').join(' + ')}) = √${dot(b,b)} = <b>${sf(len(b))}</b><br>cos = ${dot(a,b)} / (${sf(len(a))} × ${sf(len(b))}) = <b>${sf(c)}</b></p>`}};
+add({t:'TF-IDF and cosine similarity',tag:'must',time:'50 min',h:()=>`
+<h2>TF-IDF and cosine similarity</h2><p class="meta">Uses: vectors, dot product and log (lesson 1), tokens (lesson 2). 4 to 5 marks in every June 2026 paper.</p>
+<h3>1. Which words matter in a document?</h3>
+<p>A word matters if it appears <b>often in this document</b> but <b>rarely in the others</b>. “the” appears everywhere, so it tells us nothing.</p>
+${W('Term frequency (TF)','how often the word appears in this document. Usually count ÷ number of words in the document.')}
+${W('Document frequency (DF)','in how many documents the word appears at least once. Count documents, not times.')}
+${W('Inverse document frequency (IDF)','log(N ÷ DF), where N = number of documents. Rare words get a big value. A word in every document gets log(1) = 0.')}
+<div class="fx">TF-IDF = TF × log(${fr('N','DF')})</div>
+${Qn(`<p>D1: “Machine learning improves prediction accuracy.”<br>D2: “Prediction models use machine learning techniques.”</p><p>Lowercase the words. Do not remove anything. (1) Find TF and DF for all terms. [2] (2) Find the TF-IDF vector of each document. [2] TF = word frequency ÷ document length.</p>`,'June 2026 set 1')}
+<div class="card" id="tf"></div>
+<div class="trap"><b>Careful, three choices change the answer.</b> Write your choice as an assumption if the paper does not say.<ul><li><b>log<sub>10</sub> or ln:</b> the 2026 keys use log<sub>10</sub>. The January 2024 paper asked for ln.</li><li><b>TF as a raw count or a fraction:</b> the June 2026 makeup key accepts both. With a raw count, “data” 25 times gives 25 × 0.4771 = 11.93.</li><li>The makeup key prints the TF formula upside down, but its numbers use the correct one: count ÷ total.</li></ul></div>
+<h3>2. TF-IDF from a table of counts</h3>
+${Qn(`<p>Three documents. Find the TF-IDF of each term in D1 and the two most important keywords.</p>${tbl(['Term','D1','D2','D3'],[['analytics',30,0,0],['data',45,40,35],['visualization',25,20,0],['dashboard',18,15,12],['reporting',12,0,0]])}`,'June 2026 set 2')}
+<div class="card" id="tf2"></div>
+<h3>3. How similar are two vectors?</h3>
+<p>Now each document, or each word, is a vector. To compare two vectors we look at the <b>angle</b> between them. Same direction means similar.</p>
+${W('Length of a vector, |A|','square root of the sum of squares. |[3, 4]| = √(9 + 16) = 5.')}
+${W('Cosine similarity','dot product ÷ (length × length). For counts it goes from 0 (nothing in common) to 1 (same direction).')}
+<div class="fx">cos(A, B) = ${fr('A · B','|A| × |B|')}</div>
+<div class="card"><p>Move the arrows. Only the direction matters, not the length.</p>${slider('ca','angle of A',0,90,1,20)}${slider('cb','angle of B',0,90,1,65)}<div id="cs"></div></div>
+<p><b>Cosine distance = 1 − cosine similarity.</b> Some papers ask for this one. Small distance means similar.</p>
+${Qn(`<p>Words are rows. Numbers show how often each word appears near the word in the column.</p>${tbl(['','pie','data','computer'],[['cherry',442,8,2],['digital',5,1683,1670],['information',5,3982,3325]])}<p>Compute cos(cherry, information) and cos(digital, information). Which word is closer to information? [2 marks]</p>`,'26 Dec 2026')}
+<div class="card" id="co"></div>
+<h3>4. What TF-IDF cannot do</h3>
+<p>TF-IDF only matches the <b>same spelling</b>. A search for “automobile” does not find “car”, because they are two different columns.</p>
+<div class="exam"><b>Write this</b><p>“TF-IDF is <b>sparse</b> (mostly zeros) and has no idea of meaning, so ‘automobile’ and ‘car’ share nothing and their similarity is 0. <b>Dense embeddings</b> place words used in similar contexts close together, so the two words have a high cosine similarity and the car reviews are found.”</p></div>
+<p class="ask">Lesson 7 shows how those embeddings are made.</p>
+<div id="p3"></div>`,
+init(r){steps($('#tf',r),['<b>Count words.</b> D1 has 5 words. D2 has 6 words. These are the lengths.','<b>TF.</b> Every word appears once. In D1 each TF = 1/5 = 0.2. In D2 each TF = 1/6 = 0.167.','<b>DF.</b> machine, learning and prediction are in both documents, so DF = 2. The other words are in one, so DF = 1.','<b>IDF.</b> N = 2. For DF = 2: log(2/2) = log 1 = <b>0</b>. For DF = 1: log<sub>10</sub>(2/1) = <b>0.301</b>.','<b>Multiply.</b>'+tfTbl(DOC1,Math.log10,0,'log'),'<b>Write the vectors</b> (say the word order first): machine, learning, improves, prediction, accuracy, models, use, techniques.<br>D1 = [0, 0, 0.0602, 0, 0.0602, 0, 0, 0]<br>D2 = [0, 0, 0, 0, 0, 0.0502, 0.0502, 0.0502]. The key shows 0.0503 because it rounded 1/6 first.']);
+ const cn={analytics:[30,0,0],data:[45,40,35],visualization:[25,20,0],dashboard:[18,15,12],reporting:[12,0,0]};
+ steps($('#tf2',r),['<b>DF</b> = number of documents with a count above 0. analytics 1, data 3, visualization 2, dashboard 3, reporting 1.','<b>IDF</b> with N = 3: log(3/1) = 0.4771, log(3/2) = 0.1761, log(3/3) = 0.','<b>Multiply by the raw count</b> in D1:'+tbl(['Term','TF (count)','IDF','TF-IDF'],Object.entries(cn).map(([w,c])=>{const df=c.filter(x=>x).length,i=Math.log10(3/df);return[w,c[0],sf(i),`<b>${sf(c[0]*i)}</b>`]})),'<b>Top two keywords:</b> analytics (14.31) and reporting (5.73). “data” is the most frequent word but gets 0, because it is in every document.','<b>If you use fractions</b>, divide by the D1 total 130: analytics = 0.2308 × 0.4771 = 0.1101, reporting = 0.0440, visualization = 0.0339. The order is the same.','<b>The three small parts of the same question.</b><br><b>Query “analytics dashboard”: which term helps more to match D1?</b> analytics (14.31). dashboard has TF-IDF 0, because it is in every document.<br><b>Is D2 or D3 more similar to D1?</b> D2. It shares data, visualization and dashboard with D1. D3 shares only data and dashboard. (Section 3 shows how to measure it: cosine 0.860 against 0.764.)<br><b>Why does TF-IDF miss “analytics” and “analysis”?</b> “TF-IDF treats each spelling as a separate word. Embeddings learn meaning from context, so related words get close vectors.”']);
+ onS(r,['ca','cb'],(a,b)=>{const g=(d,c)=>{const x=60+210*Math.cos(d*Math.PI/180),y=230-210*Math.sin(d*Math.PI/180);return`<line x1="60" y1="230" x2="${x}" y2="${y}" stroke="${c}" stroke-width="4"/><circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`},k=Math.cos((a-b)*Math.PI/180);$('#cs',r).innerHTML=`<svg viewBox="0 0 330 250" style="max-width:330px" role="img" aria-label="Two arrows"><path d="M60 10V230H310" fill="none" stroke="#9aa7b3"/>${g(a,'#1559b8')}${g(b,'#b3205f')}</svg><p>Angle between them = ${f(Math.abs(a-b))}°. Cosine similarity = <b>${sf(k)}</b>. ${k>.9?'Very similar.':k<.3?'Not similar.':'Partly similar.'}</p>`});
+ const C=[442,8,2],D=[5,1683,1670],I=[5,3982,3325];
+ steps($('#co',r),['<b>cherry · information</b> = 442×5 + 8×3982 + 2×3325 = 2,210 + 31,856 + 6,650 = <b>40,716</b>','<b>Lengths.</b> |cherry| = √(442² + 8² + 2²) = '+f(len(C),2)+'. |information| = √(5² + 3982² + 3325²) = '+f(len(I),2)+'.',`<b>cos(cherry, information)</b> = 40716 / (${f(len(C),2)} × ${f(len(I),2)}) = <b>${sf(N.cos(C,I))}</b>`,`<b>digital · information</b> = 5×5 + 1683×3982 + 1670×3325 = <b>12,254,481</b>. |digital| = ${f(len(D),2)}.`,`<b>cos(digital, information)</b> = 12254481 / (${f(len(D),2)} × ${f(len(I),2)}) = <b>${sf(N.cos(D,I))}</b>`,'<b>Answer:</b> digital is much closer (0.996 against 0.018). digital and information both appear near “data” and “computer”. cherry appears near “pie”.']);
+ practice($('#p3',r),'tfidf',[{n:'TF-IDF',g:gTf},{n:'Cosine similarity',g:gCos}])}});
+
+/* ================= 4 N-GRAMS ================= */
+const TEA=[['<s>','garam','chai','please','</s>'],['<s>','garam','chai','boss','</s>'],['<s>','garam','coffee','boss','</s>']];
+const esc=s=>s.replace(/</g,'&lt;').replace(/>/g,'&gt;'),sent=a=>esc(a.join(' '));
+const mkCorp=()=>{const s=pick([['I','You'],['We','They']]),v=pick([['like','want'],['buy','sell']]),o=shuf(['tea','rice','cake','milk']).slice(0,3),S=[];for(let i=0;i<4;i++)S.push(['<s>',pick(s),pick(v),pick(o),'</s>']);const voc=[...s,...v,...o];return{S,voc,s,v,o}};
+const gMle=()=>{const c=mkCorp(),{u,b}=N.big(c.S);let a,w;do{a=pick([...c.s,...c.v]);w=pick(c.s.includes(a)?c.v:c.o)}while(!u[a]);const k=b[a+' '+w]||0,V=c.voc.length;return{q:`<pre>${c.S.map(sent).join('\n')}</pre><p>Vocabulary size V = ${V}. Find P(${w} | ${a}) without smoothing, then with add-1 smoothing.</p>`,fields:[{l:'MLE =',a:k/u[a]},{l:'Add-1 =',a:(k+1)/(u[a]+V)}],hint:'Bottom number: how often the first word appears. Add 1 on top and V at the bottom.',sol:`<p>Count(${a} ${w}) = ${k}. Count(${a}) = ${u[a]}.<br>MLE = ${k}/${u[a]} = <b>${sf(k/u[a])}</b><br>Add-1 = (${k} + 1)/(${u[a]} + ${V}) = ${k+1}/${u[a]+V} = <b>${sf((k+1)/(u[a]+V))}</b></p>`}};
+const gSen=()=>{const c=mkCorp(),{u,b}=N.big(c.S),V=c.voc.length,t=['<s>',pick(c.s.filter(x=>u[x])),pick(c.v),pick(c.o),'</s>'],fx=t.slice(1).map((w,i)=>{const a=t[i],k=b[a+' '+w]||0;return[`P(${esc(w)} | ${esc(a)})`,k,u[a]||0]}),p0=fx.some(x=>!x[1])?0:fx.reduce((p,x)=>p*x[1]/x[2],1),p1=fx.reduce((p,x)=>p*(x[1]+1)/(x[2]+V),1);
+ return{q:`<pre>${c.S.map(sent).join('\n')}</pre><p>V = ${V}. Find the probability of <b>${sent(t)}</b> with a bigram model.</p>`,fields:[{l:'Without smoothing =',a:p0},{l:'With add-1 =',a:p1},{l:'Perplexity (add-1) =',a:p1**-.25}],hint:'Four bigrams. Multiply four fractions. Perplexity = P to the power −1/4.',sol:tbl(['Bigram','Plain','Add-1'],fx.map(x=>[x[0],x[2]?`${x[1]}/${x[2]}`:'0 (never seen)',`${x[1]+1}/${x[2]+V}`]))+`<p>Plain product = <b>${sf(p0)}</b>. Add-1 product = <b>${sf(p1)}</b>. Perplexity = (${sf(p1)})<sup>−1/4</sup> = <b>${sf(p1**-.25)}</b></p>`}};
+add({t:'N-grams, add-1 and perplexity',tag:'must',time:'50 min',h:()=>`
+<h2>N-grams: predict the next word by counting</h2><p class="meta">Uses: P(A | B) from counts (lesson 1). 4 to 6 marks in every recent paper.</p>
+<h3>1. The idea</h3>
+${W('Language model','anything that gives a probability to a sentence, or to the next word.')}
+${W('Corpus','the collection of text we learn from.')}
+${W('Vocabulary, V','the set of different words. V is also used for how many there are.')}
+${W('N-gram','N words in a row. One word: <b>unigram</b>. Two: <b>bigram</b>. Three: <b>trigram</b>.')}
+<p>A bigram model guesses the next word from <b>one</b> word before it. A trigram model uses <b>two</b>. This short memory is the <b>Markov assumption</b>.</p>
+${W('Maximum likelihood estimate (MLE)','the plain count answer: no tricks, just divide.')}
+<div class="fx">P(w | previous) = ${fr('Count(previous w)','Count(previous)')}</div>
+${W('&lt;s&gt; and &lt;/s&gt;','markers for the start and end of a sentence. They let us ask “how likely is this word to come first?”')}
+<p>Probability of a whole sentence = multiply all its bigram probabilities, including the start and the end.</p>
+<h3>2. The problem with zero</h3>
+<p>If one bigram was never seen, its probability is 0, and the whole product becomes 0. But “not seen yet” is not “impossible”.</p>
+${W('Smoothing','giving a little probability to things we never saw.')}
+${W('Laplace or add-1 smoothing','pretend every bigram was seen once more. Add 1 on top and V at the bottom.')}
+<div class="fx">P<sub>add-1</sub>(w | previous) = ${fr('Count(previous w) + 1','Count(previous) + V')}</div>
+<h3>3. A complete exam question</h3>
+${Qn(`<p>A tea stall’s training corpus is:</p><pre>${TEA.map(sent).join('\n')}</pre><p>Vocabulary {garam, chai, coffee, please, boss}, so V = 5. A new order is <b>&lt;s&gt; garam coffee please &lt;/s&gt;</b>.</p><p>(a) Find its probability with the unsmoothed bigram model. (b) Again with add-1 smoothing, V = 5. (c) Find the perplexity using (b). [4 to 5 marks]</p>`,'June 2026 set 2')}
+<div class="card" id="ng"></div>
+<div class="card"><h4 style="margin-top:0">All the counts, so you can check</h4><div id="ngt"></div></div>
+${W('Perplexity','how surprised the model is. It is P<sup>−1/n</sup>, where n is the number of probabilities you multiplied. <b>Lower is better.</b>')}
+<p>Calculator: type the probability, press the power key, then (−1 ÷ n).</p>
+<div class="trap"><b>Careful:</b><ul><li>The bottom number is the count of the <b>first</b> word of the pair, not of the pair.</li><li>Use the V the question gives. Here it does not include &lt;s&gt; and &lt;/s&gt;. If V is not given, count the different words and write what you included.</li><li>Do not forget the last bigram, P(&lt;/s&gt; | last word).</li></ul></div>
+<h3>4. Trigrams work the same way</h3>
+${Qn('<pre>machine learning improves prediction\nmachine learning improves accuracy\ndeep learning improves prediction\nmachine learning enables automation\ndeep learning enables prediction</pre><p>(a) List all trigrams with frequencies. [2] (b) Find P(prediction | learning, improves), P(accuracy | learning, improves), P(automation | learning, enables). [1] (c) Predict the next word after “machine learning improves”. [1] (d) With add-1 and V = 8, find P(efficiency | learning, improves). [1]</p>','June 2026 makeup')}
+<div class="card" id="tg"></div>
+<div id="p4"></div>`,
+init(r){const{u,b}=N.big(TEA);$('#ngt',r).innerHTML=tbl(['Word',...Object.keys(u).map(esc)],[['Count',...Object.values(u)]])+tbl(['Bigram','Count'],Object.entries(b).map(([k,v])=>[esc(k),v]));
+ steps($('#ng',r),['<b>Break the order into bigrams.</b> (&lt;s&gt;, garam), (garam, coffee), (coffee, please), (please, &lt;/s&gt;). Four of them.','<b>(a) P(garam | &lt;s&gt;).</b> &lt;s&gt; appears 3 times, and garam follows it 3 times: 3/3 = 1.','<b>P(coffee | garam).</b> garam appears 3 times, coffee follows once: 1/3.','<b>P(please | coffee).</b> coffee appears once, followed by boss. please never follows it: 0/1 = <b>0</b>.','<b>P(&lt;/s&gt; | please)</b> = 1/1 = 1. Product: 1 × 1/3 × 0 × 1 = <b>0</b>. One missing pair kills the whole sentence.','<b>(b) Add 1 on top, V = 5 at the bottom.</b><br>(3+1)/(3+5) = 4/8<br>(1+1)/(3+5) = 2/8<br>(0+1)/(1+5) = 1/6<br>(1+1)/(1+5) = 2/6','<b>Multiply:</b> 0.5 × 0.25 × 0.1667 × 0.3333 = <b>0.00694</b>. No longer zero.','<b>(c) Perplexity.</b> Four probabilities, so n = 4. 0.00694<sup>−1/4</sup> = <b>3.46</b>. If n = 3 words were used, it would be 5.24, so write “n = 4, including &lt;/s&gt;”.']);
+ steps($('#tg',r),['<b>(a)</b> Slide a window of three words over each line:'+tbl(['Trigram','Count'],[['machine learning improves',2],['learning improves prediction',2],['learning improves accuracy',1],['deep learning improves',1],['machine learning enables',1],['learning enables automation',1],['deep learning enables',1],['learning enables prediction',1]]),'<b>(b)</b> “learning improves” appears 3 times. P(prediction | …) = 2/3 = <b>0.667</b>. P(accuracy | …) = 1/3 = <b>0.333</b>. “learning enables” appears 2 times, so P(automation | …) = 1/2 = <b>0.5</b>.','<b>(c)</b> A trigram model uses only the last two words, “learning improves”. Biggest is <b>prediction</b> (0.667 &gt; 0.333).','<b>(d)</b> “learning improves efficiency” was never seen: (0 + 1)/(3 + 8) = 1/11 = <b>0.0909</b>.']);
+ practice($('#p4',r),'ng',[{n:'One bigram',g:gMle},{n:'Whole sentence and perplexity',g:gSen}])}});
+
+/* ================= 5 BACKOFF ================= */
+const gInt=()=>{const L=pick([[.1,.3,.6],[.2,.3,.5],[.1,.4,.5]]),u=rd(.01,.1,.01),b=rd(.1,.6,.05),t=pick([0,rd(.2,.8,.05)]),p=L[0]*u+L[1]*b+L[2]*t;return{q:`<p>For the next word: unigram ${P(u)}, bigram ${P(b)}, trigram ${P(t)}${t?'':' (never seen)'}. Weights: unigram ${L[0]}, bigram ${L[1]}, trigram ${L[2]}.</p>`,fields:[{l:'Interpolated =',a:p},{l:'Simple backoff =',a:t||b}],hint:'Interpolation always mixes all three. Backoff uses the longest one that is not zero.',sol:`<p>Interpolation = ${L[0]}×${u} + ${L[1]}×${b} + ${L[2]}×${t} = ${sf(L[0]*u)} + ${sf(L[1]*b)} + ${sf(L[2]*t)} = <b>${sf(p)}</b><br>Backoff: the trigram is ${t?`not zero, so use it: <b>${t}</b>`:`zero, so use the bigram: <b>${b}</b>`}</p>`}};
+const gStu=()=>{const c2=ri(5,30),c1=ri(40,90),cw=ri(20,80),NN=ri(5,20)*100,t=pick([0,0,ri(1,4)]),b=t?ri(t,20):pick([0,ri(1,15)]);const s=t?t/c2:b?.4*b/c1:.16*cw/NN;return{q:`<p>Score “food” after “priced thai” with Stupid Backoff, factor 0.4.</p>${tbl(['Count','Value'],[['priced thai food',t],['priced thai',c2],['thai food',b],['thai',c1],['food',cw],['all words, N',NN]])}`,fields:[{l:'S(food | priced thai) =',a:s}],hint:'Start with three words. If the count is 0, multiply by 0.4 and drop the first word.',sol:`<p>${t?`Three-word count is ${t}, not zero. S = ${t}/${c2} = <b>${sf(s)}</b>`:b?`Three-word count is 0, so back off once.<br>S = 0.4 × ${b}/${c1} = <b>${sf(s)}</b>`:`Three-word and two-word counts are both 0, so back off twice.<br>S = 0.4 × 0.4 × ${cw}/${NN} = <b>${sf(s)}</b>`}</p>`}};
+add({t:'Interpolation, backoff and web scale',tag:'must',time:'40 min',h:()=>`
+<h2>Interpolation, backoff and web scale</h2><p class="meta">Uses: unigram, bigram, trigram, add-1 (lesson 4). A full 6-mark theory question on 26 Dec 2026.</p>
+<h3>1. Two ways to handle a missing trigram</h3>
+${W('Interpolation','always mix all the models: a bit of unigram, a bit of bigram, a bit of trigram.')}
+${W('Weights, λ','how much we trust each model. λ is the Greek letter lambda. The weights add to 1.')}
+<div class="fx">P̂ = λ<sub>1</sub> × unigram + λ<sub>2</sub> × bigram + λ<sub>3</sub> × trigram</div>
+${W('Backoff','use the trigram if it exists. If it was never seen, step back to the bigram. If that is missing too, step back to the unigram.')}
+${Qn('<p>For the word “food”: P(food) = 0.05, P(food | thai) = 0.40, P(food | indian) = 0.30, P(food | priced thai) = 0.60, P(food | priced indian) = 0 (unseen). Weights: unigram 0.1, bigram 0.3, trigram 0.6.</p><p>(a) Interpolated probability after “priced thai”. [1] (b) After “priced indian”, and what did interpolation achieve? [2] (c) What would simple backoff give for “priced indian”? [2]</p>','June 2026 set 1')}
+<div class="card" id="ip"></div>
+<h3>2. Stupid Backoff</h3>
+<p>With text from the whole web, exact probabilities are too expensive. Google’s simple trick:</p>
+${W('Stupid Backoff','use the plain count fraction if the n-gram was seen. If not, drop the first word and multiply by a fixed 0.4. The result is a <b>score S</b>, not a probability.')}
+<div class="fx" style="font-size:18px">S(w | context) = ${fr('Count(context w)','Count(context)')} if Count(context w) &gt; 0<br>otherwise 0.4 × S(w | shorter context)<br>end of the chain: S(w) = ${fr('Count(w)','N')}</div>
+<p>In exam symbols: S(w<sub>i</sub> | w<sub>i−N+1</sub> … w<sub>i−1</sub>), and the shorter context starts one word later: w<sub>i−N+2</sub> … w<sub>i−1</sub>. (The last N, in Count(w)/N, is the total number of words.)</p>
+<div class="card"><p>See why the scores do not add to 1. After “hot”, the corpus has: tea 3 times, coffee 1 time. Never seen after “hot”: milk, soup.</p>${slider('sb','backoff factor',0,1,.1,.4)}<div id="sbox"></div></div>
+<h3>3. The full theory question</h3>
+${Qn('<p>(a) Explain why massive web-scale corpora change practical language modelling assumptions compared to small curated corpora, while also introducing distinct data quality and scale challenges. [2]<br>(b) Write the recursive formulation of Stupid Backoff and explain why it is not a true normalized probability distribution. [2]<br>(c) Compare Stupid Backoff with Laplace smoothing: cost at web scale, low-count and high-count n-grams, and suitability when exact probabilities are or are not required. [2]</p>','26 Dec 2026')}
+<div class="exam"><b>(a) Write</b><p>“With a <b>small clean corpus</b> most n-grams are missing, so careful smoothing is needed. With <b>web-scale</b> text most common n-grams are seen many times, so simple counts work well and longer n-grams (up to 5) become practical. Relative scores are often enough.<br><b>Quality problems:</b> spam, duplicates, spelling errors, mixed languages, bias, private data. So we filter and remove duplicates.<br><b>Scale problems:</b> billions of n-grams need much storage and many machines. So we drop n-grams with very low counts, store words as short codes, and round the probabilities.”</p></div>
+<div class="exam"><b>(b) Write</b><p>The formula above, then: “The seen words already share the full probability of 1, because nothing was taken away from them (no discounting). Extra score is then given to unseen words, so the total is <b>more than 1</b>. It is a score, not a probability.”</p></div>
+<div class="exam"><b>(c) Draw</b>${tbl(['','Stupid Backoff','Laplace (add-1)'],[['Cost at web scale','Very low: look up counts, multiply by 0.4','Also a simple formula, but it needs V, and with a huge V every probability must be adjusted'],['High-count n-grams','Kept as they are','Reduced a little, more when V is large'],['Low or zero counts','Back off to shorter context, so “thai food” helps','All unseen words get the same small value. Too much probability moves to unseen words'],['Exact probabilities needed? (perplexity, comparing models)','Not suitable, does not add to 1','Suitable, adds to 1'],['Only ranking needed? (search suggestions, translation)','Very suitable','Usually worse']])}</div>
+<div id="p5"></div>`,
+init(r){steps($('#ip',r),['<b>(a)</b> Context “priced thai”: trigram 0.60, bigram uses only “thai” 0.40, unigram 0.05.<br>0.1×0.05 + 0.3×0.40 + 0.6×0.60 = 0.005 + 0.12 + 0.36 = <b>0.485</b>','<b>(b)</b> Context “priced indian”: trigram 0, bigram “indian” 0.30, unigram 0.05.<br>0.1×0.05 + 0.3×0.30 + 0.6×0 = 0.005 + 0.09 + 0 = <b>0.095</b>','<b>One line:</b> “Interpolation gave a non-zero probability to an unseen trigram by using the bigram and unigram.”','<b>(c) Backoff:</b> trigram is 0, so use the bigram: <b>0.30</b>. There are no weights in simple backoff. (With Stupid Backoff it would be 0.4 × 0.30 = 0.12.)']);
+ onS(r,['sb'],l=>{const s=[['tea',.75,'3/4'],['coffee',.25,'1/4'],['milk',l*.2,`${f(l)} × 0.2`],['soup',l*.1,`${f(l)} × 0.1`]],t=sum(s.map(x=>x[1]));$('#sbox',r).innerHTML=bars(s.map(([w,v,x],i)=>[w,[[v,i>1?'#b3205f':'#1559b8']],f(v)]),1)+`<p>Suppose P(milk) = 0.2 and P(soup) = 0.1. Seen words: 3/4 + 1/4 = 1 already. Unseen words add ${f(l)} × 0.2 + ${f(l)} × 0.1. Total = <b>${f(t)}</b>${t>1?', more than 1.':'. Only with factor 0 is it a real distribution.'}</p>`});
+ practice($('#p5',r),'bo',[{n:'Interpolation or backoff',g:gInt},{n:'Stupid Backoff',g:gStu}])}});
+
+/* ================= 6 NEXT WORD NETWORK ================= */
+const gNet=()=>{const V=4,x=Array(8).fill(0),a=ri(0,3),b=ri(0,3);x[a]=1;x[4+b]=1;const W1=[0,1].map(()=>Array.from({length:8},()=>ri(-1,2))),W2=Array.from({length:4},()=>[ri(-1,2),ri(-1,2)]),z=mv(W1,x),h=z.map(relu),o=mv(W2,h),m=Math.max(...o);if(o.filter(v=>v===m).length>1||!sum(h))return gNet();
+ return{q:`<p>First word is number ${a+1}, second word is number ${b+1} (vocabulary of 4). Biases are 0. The hidden layer uses ReLU.</p>${row('W1 =',mat(W1),'W2 =',mat(W2))}`,fields:[{l:'z1, first number =',a:z[0]},{l:'z1, second number =',a:z[1]},{l:'h, first number =',a:h[0]},{l:'biggest score in z2 =',a:m},{l:'predicted class =',a:o.indexOf(m)+1}],hint:`x has a 1 in place ${a+1} and place ${b+5}. So z1 = column ${a+1} + column ${b+5} of W1.`,sol:`<p>x = ${vec(x)}<br>z1 = column ${a+1} + column ${b+5} of W1 = <b>${vec(z)}</b><br>h = ReLU(z1) = <b>${vec(h)}</b> (first number ${f(h[0])})<br>${o.map((v,i)=>`z2 row ${i+1}: ${dotw(W2[i],h)} = ${f(v)}`).join('<br>')}<br>Biggest score = <b>${f(m)}</b>, class <b>${o.indexOf(m)+1}</b></p>`}};
+const gDim=()=>{const V=ri(8,20),d=ri(3,8),n=ri(2,4),h=ri(3,9);return{q:`<p>Vocabulary ${V}, embedding dimension ${d}, ${n} context words <b>joined</b>, one hidden layer of ${h} units, output over the vocabulary. Matrices are written output × input.</p>`,fields:[{l:'Input length =',a:n*d},{l:'W rows =',a:h},{l:'W columns =',a:n*d},{l:'U rows =',a:V},{l:'U columns =',a:h}],hint:'Rows = where the matrix goes to. Columns = where it comes from.',sol:`<p>Joined input = ${n} × ${d} = <b>${n*d}</b><br>W goes from ${n*d} numbers to ${h}: <b>${h} × ${n*d}</b><br>U goes from ${h} numbers to ${V} words: <b>${V} × ${h}</b></p>`}};
+add({t:'A network that predicts the next word',tag:'must',time:'45 min',h:()=>`
+<h2>A network that predicts the next word</h2><p class="meta">Uses: matrix times vector, softmax, argmax (lesson 1), vocabulary (lesson 4). 6 marks on 26 Dec 2026, 5 in the June 2026 makeup.</p>
+<h3>1. Turning a word into numbers</h3>
+${W('One-hot vector','a vector as long as the vocabulary, with a single 1 at the word’s position and 0 everywhere else.')}
+<p>Vocabulary: students, study, hard, well. “study” is word 2, so its one-hot vector is [0, 1, 0, 0].</p>
+${W('Concatenate','join two vectors end to end. [1, 0] and [0, 1] become [1, 0, 0, 1].')}
+<h3>2. What a network layer does</h3>
+<p>A layer does two small things: a matrix calculation, then a simple function on each number.</p>
+${W('Weights W and bias b','the numbers a network learns. W is a matrix, b is a vector that is added at the end.')}
+${W('ReLU','keep positive numbers, turn negative numbers into 0. ReLU(3) = 3, ReLU(−2) = 0.')}
+${W('Hidden layer, h','the numbers in the middle of the network, between the input and the output.')}
+<div class="fx" style="font-size:18px">z1 = W1 x + b1 &nbsp;→&nbsp; h = ReLU(z1) &nbsp;→&nbsp; z2 = W2 h + b2 &nbsp;→&nbsp; y = softmax(z2)</div>
+<p>z2 has one score per word in the vocabulary. The biggest score is the predicted next word.</p>
+<h3>3. The exam question</h3>
+${Qn(`<p>A model predicts the next word from the two words before it. Vocabulary: class 1 students, 2 study, 3 hard, 4 well. For “students study ___” the one-hot vectors are [1,0,0,0] and [0,1,0,0]. The model concatenates them into x, uses a hidden layer of 2 ReLU units, then a 4-class softmax.</p>${row('W1 =',mat([[1,0,0,0,0,0,0,0],[0,1,0,0,0,0,0,0]]))}${row('W2 =',mat([[1,0],[0,1],[1,1],[0,0]]),'b1 = [0, 0], b2 = [0, 0, 0, 0]')}<p>(a) Write x and the dimensions of x, W1, b1, h, W2, b2, z2, y. [2] (b) Find z1 and h. [1.5] (c) Find z2. [1.5] (d) Without softmax, which class is most likely? [1]</p>`,'26 Dec 2026')}
+<div class="card" id="nn"></div>
+<div class="trap"><b>Careful, the answer is a surprise.</b> x has 1s at places 1 and 6. W1 looks only at places 1 and 2. So z1 = [1, 0], not [1, 1]. And z2 has a <b>tie</b> between class 1 and class 3. Report the tie. Do not hide it.</div>
+<h3>4. With embeddings instead of one-hot vectors</h3>
+${W('Embedding','a short vector of ordinary numbers for each word, learned by the network. Similar words get similar vectors.')}
+${W('Embedding matrix, E','a table with one row per word. Looking up a word = taking its row.')}
+${Qn('<p>A healthcare chatbot predicts the next word of “The doctor prescribed a ___”. V = 15, embedding dimension 5, hidden layer h1 has 4 neurons, h2 has 3 neurons, no bias. In the picture, the embedding e that enters W1 has 5 numbers. (a) Role of the embedding layer? [1] (b) Dimensions of W1 and U (U goes from h2 to the output)? [2] (c) The output gives plain numbers, not probabilities. Why is that unsuitable? [1] (d) One modification to model sentence context better? [1]</p>','June 2026 makeup')}
+<div class="card" id="nd"></div>
+<div class="trap"><b>Careful:</b> in this picture the three word embeddings are combined into one vector of 5 numbers. If they were <b>concatenated</b>, the input would be 3 × 5 = 15 numbers and W1 would be 4 × 15. Check the picture or the words “concatenate”, “average” or “sum”.</div>
+<h3>5. Theory: design a neural language model</h3>
+${Qn('<p>A team is building an email typing assistant (or a bank chatbot). One engineer suggests a bigram model, another a neural language model. Design the neural solution and say why it is better. [3 marks]</p>','June 2026 sets 1 and 2')}
+${W('RNN and LSTM','networks that read words one by one and keep a memory of what came before. LSTM is the version with a better long memory.')}
+${W('Transformer','a network that looks at all the words at once and learns which ones matter for each other. Looking at other words this way is called <b>attention</b>.')}
+<div class="exam"><b>Write</b><p><b>Design:</b> (1) split the text into tokens; (2) turn each token into an embedding; (3) pass them through an LSTM or Transformer to get a vector for the whole context; (4) a softmax layer gives a probability for every word; (5) suggest the top words. Train with cross-entropy loss (punish a low probability for the real next word).<br><b>Better because:</b> it uses long context, a bigram sees only one word; similar words share knowledge through embeddings; it handles word pairs it never saw. <b>Cost:</b> needs more data and computing.</p></div>
+<div id="p6"></div>`,
+init(r){steps($('#nn',r),['<b>(a) Join the vectors:</b> x = [1, 0, 0, 0, <b>|</b> 0, 1, 0, 0]. The second word’s 1 is now at place 4 + 2 = 6.','<b>Dimensions.</b>'+tbl(['x','W1','b1','h','W2','b2','z2','y'],[['8 × 1','2 × 8','2 × 1','2 × 1','4 × 2','4 × 1','4 × 1','4 × 1']])+'Rows = numbers coming out. Columns = numbers going in.','<b>(b) z1, row 1:</b> [1,0,0,0,0,0,0,0] · x = 1×1 = <b>1</b>.<br><b>Row 2:</b> [0,1,0,0,0,0,0,0] · x: place 2 of x is 0, so <b>0</b>. z1 = [1, 0].','<b>ReLU</b> keeps positive numbers and 0: h = <b>[1, 0]</b>.','<b>(c) z2 = W2 h.</b><br>Row 1: 1×1 + 0×0 = 1<br>Row 2: 0×1 + 1×0 = 0<br>Row 3: 1×1 + 1×0 = 1<br>Row 4: 0×1 + 0×0 = 0<br>z2 = <b>[1, 0, 1, 0]</b>','<b>(d)</b> Biggest score is 1, shared by class 1 “students” and class 3 “hard”. Write: “It is a <b>tie between class 1 and class 3</b>, since softmax keeps the order. With the lowest-index rule argmax gives class 1. By meaning, ‘hard’ fits the sentence.”']);
+ steps($('#nd',r),['<b>(a)</b> “It maps each one-hot vector of length 15 to a dense vector of 5 numbers that captures meaning.”','<b>(b) W1</b> goes from 5 numbers to 4 neurons: <b>4 × 5</b>.','<b>U</b> goes from 3 neurons (h2) to 15 words: <b>15 × 3</b>. And W2 is 3 × 4.','<b>(c)</b> “We need a probability for every word, adding to 1. Raw numbers such as [0.42, 1.73, −0.56] can be negative and do not add to 1. A softmax layer fixes this.”','<b>(d)</b> “Replace the feed-forward part with an LSTM or Transformer, so that word order and long-range links are used.”']);
+ practice($('#p6',r),'nn',[{n:'Run the network',g:gNet},{n:'Dimensions',g:gDim}])}});
+
+/* ================= 7 WORD2VEC ================= */
+const WS=[['We','love','NLP'],['Speech','enables','communication'],['Machine','learning','rocks'],['Birds','eat','seeds']];
+const w2vWork=(h,W2,ws)=>ws.map((w,j)=>{const c=W2.map(r=>r[j]);return`u(${w}) = ${dotw(h,c)} = <b>${f(dot(h,c))}</b>`}).join('<br>');
+const gSkip=()=>{const ws=pick(WS),c=ri(0,2),W=ws.map(()=>[rd(.1,.6),rd(.1,.6)]),O=[0,1].map(()=>ws.map(()=>rd(.1,.6))),h=W[c],u=ws.map((_,j)=>dot(h,O.map(r=>r[j])));return{q:`<p>Sentence “${ws.join(' ')}”. Skip-gram. Centre word: <b>${ws[c]}</b>.</p>${row('W =',mat(W,{r:ws}),"W′ =",mat(O,{c:ws}))}`,fields:[...h.map((x,i)=>({l:`h${i+1} =`,a:x})),...u.map((x,i)=>({l:`u(${ws[i]}) =`,a:x}))],hint:'h is the row of W for the centre word. Each u is h times one column of W′.',sol:`<p>h = row ${c+1} of W = <b>${vec(h)}</b><br>${w2vWork(h,O,ws)}</p>`}};
+const gCbow=()=>{const ws=pick(WS),W=ws.map(()=>[rd(.1,.6),rd(.1,.6)]),O=[0,1].map(()=>ws.map(()=>rd(.1,.6))),h=[0,1].map(k=>(W[0][k]+W[2][k])/2),u=ws.map((_,j)=>dot(h,O.map(r=>r[j])));return{q:`<p>Sentence “${ws.join(' ')}”. CBOW, window 1. Target word: <b>${ws[1]}</b>.</p>${row('W =',mat(W,{r:ws}),"W′ =",mat(O,{c:ws}))}`,fields:[...h.map((x,i)=>({l:`h${i+1} =`,a:x})),...u.map((x,i)=>({l:`u(${ws[i]}) =`,a:x}))],hint:'h is the average of the two context rows.',sol:`<p>Context rows: ${vec(W[0])} and ${vec(W[2])}.<br>h = (sum) ÷ 2 = <b>${vec(h,4)}</b> (${h.map(x=>f(x)).join(', ')})<br>${w2vWork(h,O,ws)}</p>`}};
+add({t:'Word2Vec: skip-gram and CBOW',tag:'must',time:'45 min',h:()=>`
+<h2>Word2Vec: skip-gram and CBOW</h2><p class="meta">Uses: one-hot vectors, embeddings, hidden layer, softmax (lesson 6). 5 marks in all three June 2026 papers.</p>
+<h3>1. The idea</h3>
+<p>“You know a word by the company it keeps.” tea and coffee appear next to the same words (cup, hot, drink), so they should get similar vectors.</p>
+${W('Context word','a word close to the word we are looking at.')}
+${W('Window size','how many words to look at on <b>each side</b>. Window 1 = one word left and one word right.')}
+${W('Skip-gram','given the <b>centre</b> word, predict the <b>context</b> words.')}
+${W('CBOW (continuous bag of words)','the opposite: given the <b>context</b> words, predict the <b>centre</b> word.')}
+<div class="card" id="wd"></div>
+<h3>2. The calculation: two look-ups and a multiplication</h3>
+<p>There are two tables. <b>W</b> has one <b>row</b> per word (input side). <b>W′</b> has one <b>column</b> per word (output side).</p>
+<ol><li><b>h</b> = the row of W for the centre word (skip-gram), or the <b>average</b> of the context rows (CBOW).</li><li><b>u</b> = h times each column of W′. These are the output scores before softmax.</li></ol>
+${Qn(`<p>Sentence “We love NLP”. Skip-gram, window 1, vocabulary {We, love, NLP}, embedding dimension 2. Centre word: “love”.</p>${row('W =',mat([[.2,.4],[.5,.1],[.3,.6]],{r:WS[0]}),"W′ =",mat([[.1,.3,.2],[.4,.2,.5]],{c:WS[0]}))}<p>(a) List the centre-context pairs. [1] (b) Find the hidden layer h. [2] (c) Find the output scores before softmax. [2]</p>`,'June 2026 set 1')}
+<div class="card" id="sk"></div>
+${Qn(`<p>Sentence “Machine Learning Rocks”. CBOW, window 1. Target word: “Learning”.</p>${row('W =',mat([[.2,.4],[.5,.3],[.1,.6]],{r:WS[2]}),"W′ =",mat([[.3,.2,.4],[.1,.5,.2]],{c:WS[2]}))}<p>(a) Give the training pair. [1] (b) Find h by averaging. [2] (c) Find the output scores. [2]</p>`,'June 2026 set 2')}
+<div class="card" id="cb"></div>
+<div class="trap"><b>Careful:</b><ul><li>Skip-gram pairs are written (centre, context). CBOW is ({all context words}, target): <b>one</b> pair.</li><li>If they ask for “all pairs of the sentence”, use each word as centre: (We, love), (love, We), (love, NLP), (NLP, love).</li><li>Do not apply softmax if the question says “before softmax”.</li></ul></div>
+<h3>3. Using embeddings</h3>
+${Qn(`<p>Part of an embedding matrix M:</p>${mat([[3,5,7],[6,4,2],[5,8,6],[2,3,5],[7,6,1],[4,5,3],[6,7,6]],{r:['river','mountain','ocean','forest','desert','valley','climate']})}<p>(a) Explain how to extract the vector for “desert”. [1] (b) How would you compute the semantic distance between “ocean” and “forest”? [2] (c) Find the vector of “forest climate mountain” by simple addition. [1]</p>`,'Dec 2025')}
+<div class="card" id="em"></div>
+<h3>4. Theory you may be asked</h3>
+${W('GloVe','embeddings learned from a table of how often each pair of words appears together in the <b>whole</b> corpus. Word2Vec learns from small windows one at a time.')}
+${tbl(['','Skip-gram','CBOW'],[['Input → output','centre → context','context → centre'],['Speed','slower, many pairs','faster, one pair per window'],['Better for','rare words, small data','frequent words, large data']])}
+<div class="exam"><b>Bias in embeddings</b> (26 Dec 2026)<p>“man : computer programmer :: woman : homemaker” shows <b>gender bias</b> learned from old text. <b>Consequence:</b> search or recommendations may treat users unfairly, and the company loses trust. <b>Reduce it:</b> train on balanced data, or remove the gender direction from neutral words (debiasing), and test the model for bias regularly.</p></div>
+<div id="p7"></div>`,
+init(r){const S=['the','cat','drinks','hot','milk'];let c=2,w=1;const d=()=>{const k=S.map((_,i)=>i).filter(i=>i!==c&&Math.abs(i-c)<=w);$('#wd',r).innerHTML=`<p>Tap a word to make it the centre.</p><div class="row">${S.map((x,i)=>`<button data-c="${i}" style="font-size:19px;${i===c?'background:#ffe08a;border-color:#8a6d00':k.includes(i)?'background:#cfe3ff':''}">${x}</button>`).join('')}</div><div class="row">Window: ${[1,2].map(i=>`<button data-w="${i}" class="${i===w?'pri':''}">${i}</button>`).join('')}</div><p><b>Skip-gram pairs:</b> ${k.map(i=>`(${S[c]}, ${S[i]})`).join(', ')}<br><b>CBOW pair:</b> ({${k.map(i=>S[i]).join(', ')}}, ${S[c]})</p>`};d();$('#wd',r).onclick=e=>{const t=e.target.dataset;if(t.c)c=+t.c;else if(t.w)w=+t.w;else return;d();$(t.c?`[data-c="${c}"]`:`[data-w="${w}"]`,r).focus()};
+ steps($('#sk',r),['<b>(a)</b> Window 1: one word left, one word right. Pairs: <b>(love, We)</b> and <b>(love, NLP)</b>.','<b>(b)</b> “love” is word 2, so its one-hot vector is [0, 1, 0].','[0, 1, 0] × W keeps only <b>row 2</b> of W. So h = <b>[0.5, 0.1]</b>.','<b>(c)</b> u = h × W′. One dot product per column:<br>'+w2vWork([.5,.1],[[.1,.3,.2],[.4,.2,.5]],WS[0]),'<b>Answer:</b> u = [0.09, 0.17, 0.15]. These are scores, not probabilities. Softmax would come next.']);
+ steps($('#cb',r),['<b>(a)</b> Context words of “Learning” are Machine and Rocks. Pair: <b>({Machine, Rocks}, Learning)</b>.','<b>(b)</b> Rows of W: Machine = [0.2, 0.4], Rocks = [0.1, 0.6].','Average: h = [(0.2 + 0.1)/2, (0.4 + 0.6)/2] = <b>[0.15, 0.5]</b>.','<b>(c)</b> '+w2vWork([.15,.5],[[.3,.2,.4],[.1,.5,.2]],WS[2]),'<b>Answer:</b> u = [0.095, 0.28, 0.16]. The biggest is “Learning”, so this model already guesses correctly.']);
+ const o=[5,8,6],q=[2,3,5];steps($('#em',r),['<b>(a)</b> Make a one-hot vector with 1 at the place of “desert” (place 5). Multiply it by M. This picks row 5: <b>[7, 6, 1]</b>.','<b>(b)</b> ocean = [5, 8, 6], forest = [2, 3, 5]. Use cosine similarity, then distance = 1 − similarity.',`Dot product = 5×2 + 8×3 + 6×5 = 64. Lengths: √125 = 11.18, √38 = 6.164.<br>cos = 64 / (11.18 × 6.164) = <b>${sf(N.cos(o,q))}</b>. Distance = <b>${sf(1-N.cos(o,q))}</b>. They are close.`,'<b>(c)</b> Add place by place: [2, 3, 5] + [6, 7, 6] + [6, 4, 2] = <b>[14, 14, 13]</b>.']);
+ practice($('#p7',r),'w2v',[{n:'Skip-gram',g:gSkip},{n:'CBOW',g:gCbow}])}});
+
+/* ================= 8 SGNS ================= */
+const sgns=(w,cp,cn,eta)=>{const all=[{c:cp,t:1},...cn.map(c=>({c,t:0}))].map(x=>({...x,d:dot(w,x.c),s:sig(dot(w,x.c))})).map(x=>({...x,e:x.s-x.t}));const g=w.map((_,i)=>sum(all.map(x=>x.e*x.c[i])));return{all,g,w2:w.map((x,i)=>x-eta*g[i]),loss:-sum(all.map(x=>Math.log(x.t?x.s:1-x.s)))}};
+const gSg=()=>{const v=()=>[rd(-.5,.6),rd(-.5,.6),rd(-.5,.6)],w=v(),p=v(),n=v(),eta=pick([.1,.2,.5]),z=sgns(w,p,[n],eta);return{q:`<p>Target w = ${vec(w)}<br>Positive context c₊ = ${vec(p)}<br>Negative c₋ = ${vec(n)}<br>Learning rate η = ${eta}</p>`,fields:[{l:'σ positive =',a:z.all[0].s},{l:'σ negative =',a:z.all[1].s},{l:'error positive =',a:z.all[0].e},{l:'error negative =',a:z.all[1].e},...z.w2.map((x,i)=>({l:`new w${i+1} =`,a:x}))],hint:'Error = σ − target. Target is 1 for the positive word, 0 for the negative word. New w = w − η × (error₊ × c₊ + error₋ × c₋).',
+ sol:`<p>w · c₊ = ${dotw(w,p)} = ${sf(z.all[0].d)}, σ = <b>${sf(z.all[0].s)}</b>, error = ${sf(z.all[0].s)} − 1 = <b>${sf(z.all[0].e)}</b><br>w · c₋ = ${dotw(w,n)} = ${sf(z.all[1].d)}, σ = <b>${sf(z.all[1].s)}</b>, error = ${sf(z.all[1].s)} − 0 = <b>${sf(z.all[1].e)}</b><br>Change direction = ${sf(z.all[0].e)} × ${vec(p)} + ${sf(z.all[1].e)} × ${vec(n)} = ${vec(z.g,4)}<br>New w = ${vec(w)} − ${eta} × that = <b>${vec(z.w2,4)}</b> ${z.w2.map(x=>sf(x)).join(', ')}</p>`}};
+const gLoss=()=>{const v=()=>[ri(-2,2),ri(-2,2),ri(-1,2)],w=v(),p=v(),n=[v(),v()],z=sgns(w,p,n,.1);return{q:`<p>Target ${vec(w)}, positive ${vec(p)}, negatives ${vec(n[0])} and ${vec(n[1])}. Find the total negative sampling loss.</p>`,fields:[{l:'dot, positive =',a:z.all[0].d},{l:'dot, negative 1 =',a:z.all[1].d},{l:'dot, negative 2 =',a:z.all[2].d},{l:'Loss =',a:z.loss}],hint:'−ln σ(dot) for the positive. −ln σ(<b>−</b>dot) for each negative. Add.',sol:`<p>Dots: <b>${z.all.map(x=>f(x.d)).join(', ')}</b><br>Positive: −ln σ(${f(z.all[0].d)}) = ${sf(-Math.log(z.all[0].s))}<br>${[1,2].map(i=>`Negative ${i}: −ln σ(${f(-z.all[i].d)}) = ${sf(-Math.log(1-z.all[i].s))}`).join('<br>')}<br>Total = <b>${sf(z.loss)}</b></p>`}};
+add({t:'Negative sampling: loss and one update',tag:'must',time:'45 min',h:()=>`
+<h2>Negative sampling: loss and one update</h2><p class="meta">Uses: sigmoid (lesson 1), target and context vectors (lesson 7). Asked on 26 Dec 2026, twice in Dec 2025, and in 2024.</p>
+<h3>1. The idea</h3>
+<p>Softmax over 50,000 words is slow. So ask a simpler yes/no question: “Is this a real neighbour?”</p>
+${W('Positive pair','two words that really appeared together. The correct answer (target t) is 1.')}
+${W('Negative sample','a random word that did not appear there. The correct answer is t = 0.')}
+${W('SGNS','skip-gram with negative sampling: one real neighbour and a few random words. The number of random words is k.')}
+<div class="fx">P(+ | w, c) = σ(w · c)</div>
+<p>We want this near 1 for the real neighbour and near 0 for the random words.</p>
+<h3>2. One update step</h3>
+${W('Error','σ − t. What the model said minus the right answer.')}
+${W('Learning rate, η','how big a step to take. η is the Greek letter eta.')}
+<div class="fx">new w = w − η × (error₊ × c₊ + error₋ × c₋)</div>
+<p>Why it works: for the real neighbour the error is negative, so minus times negative <b>adds</b> some of c₊: w moves <b>towards</b> it. For the random word the error is positive, so w moves <b>away</b>.</p>
+${Qn('<p>For the window “…tablespoon of apricot jam, a…” the target is apricot, w = [0.2, −0.4, 0.5]. Positive context jam c₊ = [0.6, 0.3, 0.4]. Negative context zebra c₋ = [−0.5, 0.2, 0.1]. η = 0.1. (i) Find P(+|w, c) for both pairs using the sigmoid. (ii) Find the prediction errors (σ − t), then the updated embedding of apricot after one step. [2 marks]</p>','26 Dec 2026')}
+<div class="card" id="s1"></div>
+<div class="trap"><b>Careful:</b> the 2024 answer keys use 1/(1 + e<sup>x</sup>) for the negative word’s <b>error</b>. The sign is still right, but the size is not (it only looks fine there because the scores are close to 0). For the update use σ(w · c) − 0, as the 2026 question says. The form σ(−x) = 1/(1 + e<sup>x</sup>) is correct only inside the <b>loss</b> below.</div>
+<h3>3. The loss</h3>
+${W('Loss','one number that says how wrong the model is. Smaller is better. Training tries to reduce it.')}
+<div class="fx">Loss = −ln σ(w · c₊) − ln σ(−w · n₁) − ln σ(−w · n₂) − …</div>
+${Qn(`<p>Skip-gram with negative sampling. Target “doctor”, positive “hospital”, negatives “car” and “banana”. Compute the total loss, k = 2. [5 marks]</p>${mat([[1,2,-1],[2,-1,1],[-1,1,.5],[.5,-.5,-1]],{r:['doctor','hospital','car','banana']})}`,'Dec 2025')}
+<div class="card" id="s2"></div>
+<h3>4. Explaining the signs</h3>
+${Qn('<p>For “I am happy with the product”: v(happy) = [0.45, 0.12, −0.18], u(joyful) = [0.18, 0.38, 0.20] with target 1, u(sad) = [−0.08, 0.55, −0.10] with target 0. Find the dot products, sigmoids and σ − target. What do the signs tell the chatbot? [5 marks]</p>','Dec 2025')}
+<div class="card" id="s3"></div>
+<div id="p8"></div>`,
+init(r){const a=sgns([.2,-.4,.5],[.6,.3,.4],[[-.5,.2,.1]],.1);
+ steps($('#s1',r),['<b>Dot products.</b><br>jam: 0.2×0.6 + (−0.4)×0.3 + 0.5×0.4 = 0.12 − 0.12 + 0.20 = <b>0.20</b><br>zebra: 0.2×(−0.5) + (−0.4)×0.2 + 0.5×0.1 = −0.10 − 0.08 + 0.05 = <b>−0.13</b>',`<b>(i) Sigmoids.</b><br>jam: 1/(1 + e<sup>−0.20</sup>) = <b>${sf(a.all[0].s)}</b><br>zebra: 1/(1 + e<sup>0.13</sup>) = <b>${sf(a.all[1].s)}</b>`,`<b>(ii) Errors.</b><br>jam: ${sf(a.all[0].s)} − 1 = <b>${sf(a.all[0].e)}</b><br>zebra: ${sf(a.all[1].s)} − 0 = <b>${sf(a.all[1].e)}</b>`,`<b>Combine.</b><br>${sf(a.all[0].e)} × [0.6, 0.3, 0.4] = [−0.2701, −0.1350, −0.1801]<br>${sf(a.all[1].e)} × [−0.5, 0.2, 0.1] = [−0.2338, 0.0935, 0.0468]<br>Sum = <b>${vec(a.g,4)}</b>`,`<b>Update.</b> w − 0.1 × sum = [0.2 + 0.0504, −0.4 + 0.0042, 0.5 + 0.0133] = <b>${vec(a.w2,4)}</b>`,`<b>Check:</b> new w · jam = ${sf(dot(a.w2,[.6,.3,.4]))}, higher than 0.20. New w · zebra = ${sf(dot(a.w2,[-.5,.2,.1]))}, lower than −0.13. apricot moved towards jam and away from zebra.`]);
+ const L=sgns([1,2,-1],[2,-1,1],[[-1,1,.5],[.5,-.5,-1]],.1);
+ steps($('#s2',r),['<b>Dot products with doctor.</b><br>hospital: 1×2 + 2×(−1) + (−1)×1 = <b>−1</b><br>car: 1×(−1) + 2×1 + (−1)×0.5 = <b>0.5</b><br>banana: 1×0.5 + 2×(−0.5) + (−1)×(−1) = <b>0.5</b>','<b>Positive part:</b> σ(−1) = 0.2689. −ln(0.2689) = <b>1.3133</b>','<b>Negative parts:</b> flip the sign first. σ(−0.5) = 0.3775. −ln(0.3775) = <b>0.9741</b>. The same for both words.',`<b>Total:</b> 1.3133 + 0.9741 + 0.9741 = <b>${sf(L.loss)}</b>`,'<b>Say what it means:</b> the loss is high. “hospital” got only 0.27 although it is a real neighbour, and both random words got more than 0.5.']);
+ const h=sgns([.45,.12,-.18],[.18,.38,.2],[[-.08,.55,-.1]],.1);
+ steps($('#s3',r),[`<b>Dot products.</b><br>joyful: 0.081 + 0.0456 − 0.036 = <b>${sf(h.all[0].d)}</b><br>sad: −0.036 + 0.066 + 0.018 = <b>${sf(h.all[1].d)}</b>`,`<b>Sigmoids.</b> joyful ${sf(h.all[0].s)}, sad ${sf(h.all[1].s)}`,`<b>σ − target.</b> joyful ${sf(h.all[0].s)} − 1 = <b>${sf(h.all[0].e)}</b>. sad ${sf(h.all[1].s)} − 0 = <b>${sf(h.all[1].e)}</b>`,'<b>Comment:</b> “Negative error for joyful: the score is too low, so move happy <b>closer</b> to joyful. Positive error for sad: the score is too high, so move happy <b>away</b> from sad.”']);
+ practice($('#p8',r),'sg',[{n:'One update',g:gSg},{n:'Loss',g:gLoss}])}});
+
+/* ================= 9 TAGS AND HMM ================= */
+const PEN=[['NN','noun, one','cat, table'],['NNS','noun, many','cats'],['NNP','name','India, Riya'],['VB','verb, base form','eat, book'],['VBD','verb, past','ate'],['VBP','verb, present, with I/you/they','(they) eat'],['VBZ','verb, he/she/it','eats'],['VBG','verb, -ing','eating'],['JJ','adjective','small, happy'],['RB','adverb','quickly, very'],['DT','determiner','the, a'],['PRP','pronoun','I, she, me'],['PRP$','possessive pronoun','my, her'],['IN','preposition','in, of, on'],['MD','modal verb','will, can'],['CC','joining word','and, but'],['CD','number','two, 100']];
+const SEN=[['I/PRP will/MD book/VB the/DT table/NN'],['She/PRP ate/VBD a/DT small/JJ cake/NN'],['The/DT cats/NNS sleep/VBP quickly/RB'],['My/PRP$ dog/NN eats/VBZ rice/NN'],['Riya/NNP reads/VBZ two/CD books/NNS'],['He/PRP lives/VBZ in/IN India/NNP']].map(x=>x[0].split(' ').map(y=>y.split('/')));
+const gTag=()=>{const s=pick(SEN),o=PEN.map(x=>x[0]);return{q:`<p>Give the Penn tag of each word in “${s.map(x=>x[0]).join(' ')}”.</p>`,fields:s.map(([w,t])=>({l:w,a:t,o})),hint:'Use the tag table above.',sol:`<p>${s.map(([w,t])=>`${w}/<b>${t}</b>`).join(' ')}</p>`}};
+const TC=[[['the','DT'],['dog','NN'],['runs','VB']],[['the','DT'],['cat','NN'],['sleeps','VB']],[['dogs','NN'],['run','VB'],['fast','RB']],[['the','DT'],['small','JJ'],['cat','NN'],['runs','VB']],[['cat','NN'],['runs','VB'],['fast','RB']],[['a','DT'],['dog','NN'],['sleeps','VB']]];
+const gHmm=()=>{const S=shuf(TC).slice(0,4),all=S.flat(),cnt=t=>all.filter(x=>x[1]===t).length,tr=[];S.forEach(s=>s.forEach((x,i)=>i&&tr.push(s[i-1][1]+' '+x[1])));const a=cnt('DT')?'DT':'NN',b='NN',k=tr.filter(x=>x===a+' '+b).length,w=pick([...new Set(all.filter(x=>x[1]==='NN').map(x=>x[0]))]),e=all.filter(x=>x[0]===w&&x[1]==='NN').length,st=S.filter(s=>s[0][1]===a).length;return{q:`<p>Tagged sentences (VB is used for every verb here):</p><pre>${S.map(s=>s.map(x=>x.join('/')).join(' ')).join('\n')}</pre>`,fields:[{l:`P(${b} | ${a}) =`,a:k/cnt(a)},{l:`P(${w} | NN) =`,a:e/cnt('NN')},{l:`P(${a} | start) =`,a:st/4}],hint:'The bottom number is always the count of the tag you already know.',sol:`<p>Transition: ${a} is followed by ${b} ${k} times, ${a} appears ${cnt(a)} times: ${k}/${cnt(a)} = <b>${sf(k/cnt(a))}</b><br>Emission: “${w}” with tag NN ${e} times, NN appears ${cnt('NN')} times: ${e}/${cnt('NN')} = <b>${sf(e/cnt('NN'))}</b><br>Start: ${st} of 4 sentences begin with ${a}: <b>${sf(st/4)}</b></p>`}};
+const gNum=()=>{const n=ri(3,4),k=Array.from({length:n},()=>ri(1,4)),T=ri(3,5);return{q:`<p>A sentence has ${n} words. From a dictionary, the words can take ${k.join(', ')} different tags.</p><p>(a) How many tag sequences are possible with the dictionary? (b) How many if every word could take any of ${T} tags?</p>`,fields:[{l:'(a)',a:k.reduce((a,b)=>a*b,1)},{l:'(b)',a:T**n}],hint:'Multiply the choices, one factor per word.',sol:`<p>(a) ${k.join(' × ')} = <b>${k.reduce((a,b)=>a*b,1)}</b><br>(b) ${T}<sup>${n}</sup> = <b>${T**n}</b></p>`}};
+add({t:'Word tags and the hidden Markov model',tag:'must',time:'40 min',h:()=>`
+<h2>Word tags and the hidden Markov model</h2><p class="meta">Uses: P(A | B) from counts (lesson 1), bigrams (lesson 4). You need this before Viterbi, the most repeated question.</p>
+<h3>1. Part-of-speech tags</h3>
+${W('Part-of-speech (POS) tag','the job a word does in the sentence: noun (thing), verb (action), adjective (describes a thing), and so on.')}
+${W('Penn Treebank tags','a standard list of short names for these jobs.')}
+${tbl(['Tag','Meaning','Examples'],PEN)}
+<div class="exam"><b>Question (Dec 2025): “I will book the table” and “I read the book”. How does tagging help? [3] Which Penn tags are used for nouns and verbs? [1]</b><p>“In sentence 1, ‘book’ comes after the modal ‘will’, so it is a <b>verb (VB)</b> and means ‘reserve’. In sentence 2 it comes after ‘the’, so it is a <b>noun (NN)</b> and means a thing to read. With the right tag, a translator chooses the right word and avoids confusion. Nouns: NN, NNS, NNP, NNPS. Verbs: VB, VBD, VBG, VBN, VBP, VBZ.”</p></div>
+<h3>2. Why tagging is hard</h3>
+<p>Many words have several possible tags. “I book the flight”: if “book” can be a noun or verb and the others have one tag, there are 1 × 2 × 1 × 1 = 2 possible tag sequences. For longer sentences the number explodes: T<sup>n</sup> for T tags and n words.</p>
+<h3>3. The hidden Markov model (HMM)</h3>
+<p>Imagine someone writing a sentence like this: choose a tag, then a word for that tag, then the next tag, then its word. We <b>see</b> the words. The tags are <b>hidden</b>.</p>
+${W('Transition probability','P(tag | previous tag). How likely is a verb after a noun?')}
+${W('Emission probability','P(word | tag). If the tag is noun, how likely is the word “time”?')}
+${W('Initial probability','P(first tag). Often written as a “Start” row in the transition table.')}
+${W('Hidden Markov model','a model with hidden states (tags) and visible results (words), described by these three sets of probabilities.')}
+<div class="card" id="hm"></div>
+<div class="exam"><b>Two assumptions of an HMM</b><p>1. The next tag depends only on the tag just before it. 2. Each word depends only on its own tag.</p></div>
+<h3>4. Getting the probabilities from tagged text</h3>
+<div class="fx">P(tag₂ | tag₁) = ${fr('Count(tag₁ then tag₂)','Count(tag₁)')} &nbsp;&nbsp; P(word | tag) = ${fr('Count(word with tag)','Count(tag)')}</div>
+<p>Example: the/DT cat/NN runs/VB. the/DT small/JJ cat/NN sleeps/VB. DT appears 2 times and is followed by NN once, so P(NN | DT) = 1/2. NN appears 2 times, both “cat”, so P(cat | NN) = 1.</p>
+<h3>5. The score of one tag sequence</h3>
+<div class="fx">score = initial × emission × transition × emission × transition × emission …</div>
+<p>“the small cat” as DT JJ NN (June 2026 makeup numbers): 0.5 × 0.8 × 0.7 × 0.75 × 0.7 × 0.8 = <b>0.1176</b>.</p>
+<p>To find the <b>best</b> sequence we could score all of them. For 3 words and 3 tags that is 27 sequences. The next lesson shows a much shorter way.</p>
+<div id="p9"></div>`,
+init(r){const b=(x,y,t,c)=>`<rect x="${x-44}" y="${y-20}" width="88" height="40" rx="8" fill="${c}" stroke="#1d2733" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="700">${t}</text>`,a=(x1,y1,x2,y2,t,dx,dy)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#46525e" stroke-width="2.5"/><text x="${(x1+x2)/2+dx}" y="${(y1+y2)/2+dy}" font-size="14" font-weight="700" fill="#6f35b0" text-anchor="middle">${t}</text>`;
+ const X=[70,230,400,570];$('#hm',r).innerHTML=`<svg viewBox="0 0 640 190" role="img" aria-label="HMM picture">${b(X[0],50,'Start','#eceff2')}${['N','V','ADJ'].map((t,i)=>b(X[i+1],50,t,'#cfe3ff')).join('')}${['Time','flies','fast'].map((t,i)=>b(X[i+1],150,t,'#fff')).join('')}${a(114,50,186,50,'0.5',0,-8)}${a(274,50,356,50,'0.5',0,-8)}${a(444,50,526,50,'0.4',0,-8)}${a(230,70,230,130,'0.5',22,5)}${a(400,70,400,130,'0.6',22,5)}${a(570,70,570,130,'0.7',22,5)}</svg><p>Blue boxes are hidden tags. White boxes are the words we see. Sideways numbers are transitions, downward numbers are emissions. Multiply all of them: 0.5×0.5×0.5×0.6×0.4×0.7 = 0.021.</p>`;
+ practice($('#p9',r),'hmm',[{n:'Penn tags',g:gTag},{n:'Probabilities from tagged text',g:gHmm},{n:'How many sequences?',g:gNum}])}});
+
+/* ================= 10 VITERBI ================= */
+const T3=['N','V','ADJ'];
+const MT={T:T3,pi:{N:.5,V:.3,ADJ:.2},A:TA([['N',.2,.5,.2],['V',.3,.1,.4],['ADJ',.5,.2,.1]],T3),end:{N:.1,V:.2,ADJ:.2},B:TA([['Time',.5,.2,.1],['flies',.3,.6,.1],['fast',.1,.1,.7]],T3)},WT=['Time','flies','fast'];
+const hmmTbl=(m,ws)=>row('<b>Transition</b> (from row to column)'+mat([m.T.map(j=>m.pi[j]).concat(m.end?[0]:[]),...m.T.map(i=>m.T.map(j=>m.A[i][j]).concat(m.end?[m.end[i]]:[]))],{r:['Start',...m.T],c:[...m.T,...(m.end?['End']:[])]}),'<b>Emission</b> P(word | tag)'+mat(ws.map(w=>m.T.map(j=>m.B[w][j])),{r:ws,c:m.T}));
+const vitCell=(m,s,t,j)=>{const c=s.st[t][j];return t?`<b>To ${j}:</b> ${m.T.map(i=>`from ${i} ${sf(s.st[t-1][i].v)}×${m.A[i][j]} = ${Math.abs(c.o[i]-c.mx)<1e-15&&c.mx?`<span class="v">${sf(c.o[i])}</span>`:sf(c.o[i])}`).join(' &nbsp;|&nbsp; ')}<br>&nbsp;&nbsp;biggest ${V(sf(c.mx))} (from ${c.mx?m.T.filter(i=>Math.abs(c.o[i]-c.mx)<1e-15).join(' or '):'none'}) × emission ${R(sf(c.e))} = <b>${sf(c.v)}</b>`:`<b>${j}</b>: ${sf(m.pi[j])} × ${sf(c.e)} = <b>${sf(c.v)}</b>`};
+const vitTbl=(m,ws,s,upto,path)=>`<div class="tw"><table class="mx vt"><tr><th></th>${ws.map(w=>`<th>${w}</th>`).join('')}</tr>${m.T.map(j=>`<tr><th>${j}</th>${ws.map((w,t)=>`<td class="${path&&s.q[t]===j?'hl':''}">${t<=upto?`<b>${sf(s.st[t][j].v)}</b>${t&&s.st[t][j].mx?`<small>from ${s.st[t][j].bp}</small>`:''}`:''}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const vitSteps=(m,ws)=>{const s=N.vit(m,ws),L=ws.length-1,o=ws.map((w,t)=>`<b>Column ${t+1}, “${w}”.</b> ${t?'For each tag: best way to arrive, then × emission.':'initial × emission.'}<br>${m.T.map(j=>vitCell(m,s,t,j)).join('<br>')}${vitTbl(m,ws,s,t)}`);
+ o.push(m.end?`<b>Add the End transition.</b><br>${m.T.map(j=>`${j}: ${sf(s.st[L][j].v)} × ${m.end[j]} = ${sf(s.fin[j])}`).join('<br>')}<br>Biggest: <b>${sf(s.p)}</b>, tag <b>${s.q[L]}</b>.`:`<b>Best last value:</b> ${sf(s.p)}, tag <b>${s.q[L]}</b>.`);
+ o.push(`<b>Walk back with the “from” notes.</b> ${[...s.q].map((q,t)=>`${ws[t]} = ${q}`).reverse().join(' ← ')}.${vitTbl(m,ws,s,L,1)}<b>Answer: ${ws.map((w,t)=>`${w}/${s.q[t]}`).join(' ')}, probability ${sf(s.p)}</b>`);return o};
+const VW=[['fish','can','swim'],['they','run','fast'],['dogs','bark','loudly'],['light','rain','falls']];
+const gVit=()=>{for(;;){const T=pick([['N','V'],['N','V','ADJ']]),ws=pick(VW),pr=()=>{const k=T.map(()=>ri(1,6)),s=sum(k);return k.map((x,i)=>i<T.length-1?+(x/s).toFixed(1):0)},row1=()=>{const p=pr();p[T.length-1]=+(1-sum(p)).toFixed(1);return p.every(x=>x>0)?p:T.length===2?[.6,.4]:[.5,.3,.2]},m={T,pi:{},A:{},B:{}};row1().forEach((x,i)=>m.pi[T[i]]=x);T.forEach(a=>{m.A[a]={};shuf(row1()).forEach((x,i)=>m.A[a][T[i]]=x)});ws.forEach(w=>{m.B[w]={};T.forEach(t=>m.B[w][t]=pick([.1,.2,.3,.4,.5,.6]))});if(ri(0,1)){m.end={};T.forEach(t=>m.end[t]=pick([.1,.2,.3]))}
+ const s=N.vit(m,ws),z=Object.values(s.fin).sort((a,b)=>b-a);if(z[0]-z[1]<z[0]*.02||s.st.slice(1).some(c=>T.some(j=>Object.values(c[j].o).filter(x=>Math.abs(x-c[j].mx)<1e-12).length>1)))continue;
+ return{q:`<p>Find the best tags for “${ws.join(' ')}”.${m.end?' Include the End transition.':''}</p>${hmmTbl(m,ws)}`,fields:[...T.map(j=>({l:`“${ws[1]}”, ${j} =`,a:s.st[1][j].v})),...ws.map((w,t)=>({l:w,a:s.q[t],o:T})),{l:'Best probability =',a:s.p}],hint:'Column 1: initial × emission. Then for each tag: max(previous value × transition) × emission. Give at least 3 useful digits.',sol:vitSteps(m,ws).map(x=>`<p>${x}</p>`).join('')}}};
+add({t:'Viterbi: the best tag sequence',tag:'must',time:'75 min',h:()=>`
+<h2>Viterbi: the best tag sequence</h2><p class="meta">Uses: transition, emission and initial probabilities (lesson 9), argmax (lesson 1). 6 marks in every 2026 paper. Learn this one perfectly.</p>
+<h3>1. The idea</h3>
+<p>You drive from left to right through a grid. Columns are words, rows are tags. To find the best route to a box, you only need the <b>best</b> route to each box in the column before. Worse routes can be forgotten.</p>
+${W('Viterbi algorithm','fills a table column by column. Each box keeps the probability of the best path that ends there, and where it came from.')}
+${W('Back pointer','the note “came from tag …” in each box. At the end you follow the notes backwards.')}
+${W('Decoding','finding the hidden tags from the visible words. Viterbi does this.')}
+<div class="fx" style="font-size:18px">First word: v(tag) = initial × emission<br>Next words: v(tag) = max over previous tags [ previous v × transition ] × emission</div>
+<h3>2. The exam question</h3>
+${Qn(`<p>An HMM has the tags Noun (N), Verb (V) and Adjective (ADJ). For the sentence “Time flies fast”:</p>${hmmTbl(MT,WT)}<p>(a) Initialize the Viterbi table. [1] (b) Compute the values for the other words. [3] (c) Find the best tag sequence by backtracking, and its probability including the transition to End. [2]</p>`,'26 Dec 2026')}
+<div class="card" id="v1"></div>
+<div class="exam"><b>Layout that earns the marks</b><p>1. Write both formulas. 2. For each box, show all the products, circle the biggest, write “from N”. 3. Draw the final table. 4. Multiply by End if it is given. 5. Write the path as Time/N flies/V fast/ADJ and its probability.</p></div>
+<div class="trap"><b>Careful:</b><ul><li>Read the table direction: rows are usually the <b>previous</b> tag.</li><li>Multiply by the emission <b>once</b>, after choosing the biggest.</li><li>If there is an End column, use it. If not, stop at the last word.</li><li>The best tag in each column on its own is <b>not</b> always the answer. Always follow the notes back.</li><li>Keep 4 useful digits (0.00225, not 0.002).</li><li>Emissions may not add to 1. Use them as given.</li></ul></div>
+<h3>3. Try it with zeros</h3>
+${Qn(`<p>Tags N, V, A. Find the most probable tags for “smart book flight”. Use the emission scores as given.</p>${hmmTbl(M2,W2T)}`,'June 2026 set 2')}
+<div class="card" id="v2"></div>
+<h3>4. The long one: five words</h3>
+${Qn(`<p>Find the most probable tags for “the small cat chases mouse”.</p>${hmmTbl(M5,W5)}`,'June 2026 set 1')}
+<details><summary>Show the full solution</summary><div id="v3"></div></details>
+<p>Zeros save time. If the emission is 0, the box is 0 and you can skip its products.</p>
+<div id="p10"></div>`,
+init(r){steps($('#v1',r),vitSteps(MT,WT));steps($('#v2',r),vitSteps(M2,W2T));$('#v3',r).innerHTML=vitSteps(M5,W5).map(x=>`<div style="margin:14px 0">${x}</div>`).join('');practice($('#p10',r),'vit',[{n:'Viterbi',g:gVit}])}});
+const NVA=['N','V','A'],M2={T:NVA,pi:{N:.2,V:.1,A:.7},A:TA([['N',.4,.4,.2],['V',.5,.3,.2],['A',.7,.1,.2]],NVA),B:TA([['smart',.1,0,.8],['book',.6,.4,.1],['flight',.8,.1,.1]],NVA)},W2T=['smart','book','flight'];
+const DJ=['DT','JJ','NN','VB'],M5={T:DJ,pi:{DT:.7,JJ:.1,NN:.1,VB:.1},A:TA([['DT',.1,.7,.2,0],['JJ',0,.1,.8,.1],['NN',.1,0,.2,.7],['VB',.1,0,.8,.1]],DJ),B:TA([['the',.9,.1,0,0],['small',0,.8,.2,0],['cat',0,.1,.7,.1],['chases',0,0,.1,.9],['mouse',0,0,.8,.2]],DJ)},W5=['the','small','cat','chases','mouse'];
+
+/* ================= 11 NEURAL TAGGERS ================= */
+add({t:'HMM or neural tagger? Design a study',tag:'must',time:'35 min',h:()=>`
+<h2>HMM or neural tagger? Design a study</h2><p class="meta">Uses: HMM and Viterbi (lessons 9 and 10), embeddings, LSTM, Transformer, softmax (lesson 6), precision and recall (lesson 2). 4 marks in both June 2026 regular sets, no calculation.</p>
+<h3>1. Neural taggers</h3>
+<p>The same job (word → tag), done by a network:</p>
+<ol><li>Each word becomes an embedding.</li><li>A network looks at the whole sentence and gives each word a new vector that includes its context.</li><li>A <b>softmax</b> layer gives a probability for each tag. Take the biggest.</li></ol>
+${W('Bi-LSTM','two LSTMs, one reading left to right and one right to left. So each word knows both its past and its future.')}
+${W('BERT','a Transformer already trained on a huge amount of text. It gives a context-aware vector for each word piece. RoBERTa is a similar model.')}
+${W('Pre-trained and fine-tuning','pre-trained = already trained on general text. Fine-tuning = training it a little more on your own labelled task.')}
+<h3>2. The study question</h3>
+${Qn('<p>A shop’s chatbot gets queries such as “Show me running shoes”, “Track my order”, “I want to return a damaged product”. It uses POS tagging before finding the user’s intent. Compare an HMM-based tagger and a neural tagger (Bi-LSTM or Transformer). Design an experimental study: dataset, evaluation metrics, how they will be compared, expected advantages of the neural tagger. [4 marks]</p>','June 2026, both sets')}
+<div class="exam"><b>Write four short headings, one mark each</b>
+<p><b>1. Dataset.</b> Collect real chatbot queries. Label every word with Penn tags, for example Track/VB my/PRP$ order/NN. Split 80% training, 10% validation, 10% test. Use the <b>same</b> split for both taggers.</p>
+<p><b>2. Metrics.</b> Accuracy = correct tags ÷ all tags. Precision, recall and F1 for each tag. Accuracy on unknown words. Also time per query.</p>
+<p><b>3. Comparison.</b> Train both on the same training data, test on the same test set, and put the results in a table. Look at the mistakes on ambiguous words such as “order” and “return”.</p>
+${tbl(['','HMM tagger','Neural tagger'],[['Context','only the previous tag','the whole sentence, both directions'],['Unknown words','weak, emission is 0','better, uses word pieces and embeddings'],['Accuracy','moderate','higher'],['Data and computing','little','much more'],['Easy to explain?','yes, probabilities are visible','harder']])}
+<p><b>4. Expected advantages.</b> It handles ambiguity better, copes with new or misspelled words, and gives better tags, so the intent is found more often.</p></div>
+<p class="ask">Change the examples to the story in your paper: “Cancel/VB my/PRP$ order/NN”, “Show/VB available/JJ laptops/NNS”.</p>
+<h3>3. Tagging with BERT and with an LLM</h3>
+${W('LLM (large language model)','a very large Transformer trained on huge text, such as GPT-4. You give it instructions in plain language.')}
+${W('Prompt','the text you type to an LLM.')}
+${Qn('<p>Explain the method when using pre-trained models such as BERT or RoBERTa for POS tagging. [2] Describe how LLMs such as GPT-4 do the same task, and list one method. [2]</p>','Dec 2025')}
+<div class="exam"><b>Write</b><p><b>BERT:</b> split the sentence into word pieces, pass them through BERT to get a context vector for each word, add a softmax layer on top, and <b>fine-tune</b> on tagged text such as the Penn Treebank. For a word cut into pieces, use the first piece.<br><b>LLM:</b> no training is needed. We describe the task in a <b>prompt</b>: “Tag each word with Penn tags.” Methods: <b>zero-shot</b> (instruction only) or <b>few-shot</b> (add some solved examples). It uses in-context learning, which means learning from the prompt itself.</p></div>
+<h3>4. Two kinds of statistical tagger</h3>
+${W('MEMM (maximum entropy Markov model)','like an HMM, but it directly models P(tag | word, previous tag, other features) such as “ends in -ing” or “starts with a capital”. An HMM cannot use such features easily.')}
+<p>Generative (HMM): how did the tags produce the words? Discriminative (MEMM): given the words, which tag? Both can use Viterbi to find the best sequence.</p>
+<h3>Check yourself</h3><div class="card" id="q11"></div>`,
+init(r){quiz($('#q11',r),[{q:'Which layer gives the tag at the end of a neural tagger?',o:['ReLU','Softmax','Embedding'],a:1,w:'It gives one probability per tag (June 2026 makeup, 1 mark).',h:'Which one makes probabilities?'},{q:'Why must both taggers use the same test set?',o:['So the comparison is fair','To save disk space','Because the HMM needs it'],a:0,w:'Different test data could make one look better by luck.'},{q:'“Return” is a verb in “I want to return it” and a noun in “my return is late”. Why can a Bi-LSTM tell?',o:['It has more tags','It uses the words on both sides','It uses Laplace smoothing'],a:1,w:'“to” before it or “is” after it gives the clue.'},{q:'An HMM meets a word it never saw. What happens without smoothing?',o:['The emission is 0, so every path becomes 0','It asks the user','It uses the embedding'],a:0,w:'This is the zero problem from lesson 4 again.'}])}});
+
+/* ================= 12 PROMPTING ================= */
+const PR=[['“Translate to French: cheese”','Zero-shot'],['“sea → mer. dog → chien. cheese → ?”','Few-shot'],['“Solve it. Think step by step.”','Chain-of-thought'],['“First list facts about golf. Then use them to answer: is a high score good?”','Generated knowledge'],['“Is this review positive or negative? ‘Loved it’”','Zero-shot'],['“‘Great!’ positive. ‘Awful.’ negative. ‘Loved it’ ?”','Few-shot'],['“A train travels 240 km in 4 hours. Show each step, then give the speed.”','Chain-of-thought'],['“Write 3 facts about how plants make food. Using them, explain why leaves are green.”','Generated knowledge']];
+const PN=['Zero-shot','Few-shot','Chain-of-thought','Generated knowledge'];
+const gPro=()=>{const s=shuf(PR).slice(0,3);return{q:'<p>Name the prompting method.</p>',fields:s.map(x=>({l:x[0],a:x[1],o:PN})),hint:'Are there solved examples? Is it told to reason in steps? Is it told to write facts first?',sol:s.map(x=>`<p>${x[0]} <b>${x[1]}</b></p>`).join('')}};
+add({t:'Prompting an LLM',tag:'must',time:'20 min',h:()=>`
+<h2>Prompting an LLM</h2><p class="meta">Uses: LLM and prompt (lesson 11). 2 marks in every June 2026 paper, always theory.</p>
+${W('Zero-shot prompting','give only the instruction, no examples.')}
+${W('Few-shot prompting','give a few solved examples in the prompt, then the new case. One example is called one-shot. n examples is n-shot.')}
+${W('Chain-of-thought (CoT) prompting','ask the model to write its reasoning step by step before the answer.')}
+${W('Generated knowledge prompting','ask the model to write useful facts first, then use those facts to answer.')}
+${tbl(['Method','Good','Bad'],[['Zero-shot','quick and cheap, no examples needed','less reliable on unusual or complex tasks; format may vary'],['Few-shot','shows the format and the task clearly, more accurate','longer prompt, more cost; bad examples mislead'],['Chain-of-thought','better at maths and logic, steps can be checked','longer and slower; steps can sound right but be wrong'],['Generated knowledge','helps with common-sense questions','the facts it writes may be false']])}
+<h3>The three questions they asked</h3>
+<div class="exam"><b>1. “A tutor uses an LLM. A train travels 240 km in 4 hours. Why is chain-of-thought useful?” [2]</b><p>“The model writes the steps: distance = 240 km, time = 4 h, speed = distance ÷ time = 240 ÷ 4 = <b>60 km/h</b>. This lowers calculation mistakes, and the student can follow and check each step.”</p></div>
+<div class="exam"><b>2. “One advantage and one limitation of zero-shot prompting.” [2]</b><p>“Advantage: no examples or labelled data are needed, so it is fast and works for many tasks. Limitation: with no example the model may misunderstand the task or format, so accuracy is lower on complex tasks.”</p></div>
+<div class="exam"><b>3. “What is the purpose of examples in few-shot prompting?” [2]</b><p>“They show the model the task and the output format with input-output pairs. The model copies the pattern for the new input, without any training of its weights, so the answer is more accurate.”</p></div>
+<div class="trap"><b>Careful:</b> examples in a prompt do <b>not</b> train the model. Its weights do not change.</div>
+<div id="p12"></div>`,init(r){practice($('#p12',r),'pro',[{n:'Name the method',g:gPro}])}});
+
+/* ================= 13 FORWARD ================= */
+const gFwd=()=>{const T=['N','V'],p=rd(.3,.7),a=rd(.2,.8),b=rd(.2,.8),ws=pick(VW).slice(0,2),m={T,pi:{N:p,V:+(1-p).toFixed(1)},A:{N:{N:a,V:+(1-a).toFixed(1)},V:{N:b,V:+(1-b).toFixed(1)}},B:{}};ws.forEach(w=>m.B[w]={N:rd(.1,.7),V:rd(.1,.7)});const s=N.fwd(m,ws);return{q:`<p>Find the probability of the sentence “${ws.join(' ')}” with the forward algorithm.</p>${hmmTbl(m,ws)}`,fields:[{l:`“${ws[1]}”, N =`,a:s.st[1].N},{l:`“${ws[1]}”, V =`,a:s.st[1].V},{l:'P(sentence) =',a:s.p}],hint:'Same as Viterbi, but add the products instead of taking the biggest.',sol:`<p>Column 1: N = ${p}×${m.B[ws[0]].N} = ${sf(s.st[0].N)}, V = ${m.pi.V}×${m.B[ws[0]].V} = ${sf(s.st[0].V)}<br>${T.map(j=>`${j}: (${T.map(i=>`${sf(s.st[0][i])}×${m.A[i][j]}`).join(' + ')}) × ${m.B[ws[1]][j]} = <b>${sf(s.st[1][j])}</b>`).join('<br>')}<br>Add the last column: <b>${sf(s.p)}</b></p>`}};
+add({t:'Backup: the forward algorithm',tag:'back',time:'15 min',h:()=>`
+<h2>Backup: the forward algorithm</h2><p class="meta">Uses: the Viterbi table (lesson 10). It is in your handout for session 7, but no paper I have asks it as a calculation. Read it only if you have time.</p>
+${W('Likelihood','how probable the words are, over <b>all</b> possible tag sequences together.')}
+${W('Forward algorithm','the same table as Viterbi, but in each box you <b>add</b> the products instead of taking the biggest. No back pointers.')}
+${tbl(['','Viterbi','Forward'],[['Question','Which tags are best?','How likely is this sentence?'],['In each box','max','sum'],['At the end','biggest, then walk back','add the last column (× End if given)'],['Result','a tag sequence','one probability']])}
+${Qn(`<p>Using the tables from 26 Dec 2026, how likely is the sentence “Time flies fast”, including End?</p>${hmmTbl(MT,WT)}`)}
+<div class="card" id="fw"></div><div id="p13"></div>`,
+init(r){const s=N.fwd(MT,WT);steps($('#fw',r),WT.map((w,t)=>`<b>“${w}”.</b><br>`+T3.map(j=>t?`${j}: (${T3.map(i=>`${sf(s.st[t-1][i])}×${MT.A[i][j]}`).join(' + ')}) × ${MT.B[w][j]} = <b>${sf(s.st[t][j])}</b>`:`${j}: ${MT.pi[j]} × ${MT.B[w][j]} = <b>${sf(s.st[t][j])}</b>`).join('<br>')).concat([`<b>End.</b> ${T3.map(j=>`${sf(s.st[2][j])}×${MT.end[j]}`).join(' + ')} = <b>${sf(s.p)}</b>. It is bigger than the Viterbi answer 0.0042, because it counts all tag sequences, not just the best.`]));practice($('#p13',r),'fw',[{n:'Forward',g:gFwd}])}});
+
+/* ================= 14 MOCK ================= */
+const MKH={T:['N','V'],pi:{N:.6,V:.4},A:{N:{N:.3,V:.7},V:{N:.8,V:.2}},end:{N:.3,V:.2},B:{}};[['birds',.6,.1],['sing',.2,.7],['songs',.5,.1]].forEach(([w,a,b])=>MKH.B[w]={N:a,V:b});const MKW=['birds','sing','songs'];
+const MW1=[[1,0,0,-1,0,2],[0,1,-1,0,1,0]],MW2=[[0,1],[2,0],[1,1]],MX=[1,0,0,0,0,1];
+const mkNlp=()=>{const z=sgns([.4,-.2],[.5,.1],[[.3,-.6]],.2),h=mv(MW1,MX),o=mv(MW2,h.map(relu)),A=[3,1,0],B=[2,2,1],C=[0,1,4];return[
+{m:6,q:'<p>List the main preprocessing steps in NLP with a short reason for each, and show them on: “Our teams are fixing the broken lights, if possible, before Monday.”</p>',s:[tbl(['Step','Reason','Result'],[['Lowercase','same word, same form','our teams are fixing the broken lights, if possible, before monday.'],['Remove punctuation','adds little meaning','our teams are fixing the broken lights if possible before monday'],['Tokenize','units to work with','[our] [teams] [are] [fixing] [the] [broken] [lights] [if] [possible] [before] [monday]'],['Stop words','very common, little meaning','[teams] [fixing] [broken] [lights] [possible] [monday]'],['Stemming, or','fast rule-based cut','[team] [fix] [broken] [light] [possibl] [monday]'],['Lemmatization','real base words','[team] [fix] [broken] [light] [possible] [monday]']]),'“broken” describes the lights here, so as an adjective it stays “broken”. As a verb its lemma is “break”.']},
+{m:6,q:`<p>(a) Counts near context words: tea = ${vec(A)}, coffee = ${vec(B)}, laptop = ${vec(C)}. Is coffee or laptop closer to tea? [3]</p><p>(b) w = [0.4, −0.2], positive c₊ = [0.5, 0.1], negative c₋ = [0.3, −0.6], η = 0.2. Find both sigmoids, both errors and the new w. [3]</p>`,s:[`(a) tea · coffee = 6 + 2 + 0 = 8. |tea| = √10 = 3.162, |coffee| = √9 = 3. cos = 8 / 9.487 = <b>${sf(N.cos(A,B))}</b>.<br>tea · laptop = 0 + 1 + 0 = 1. |laptop| = √17 = 4.123. cos = 1 / 13.04 = <b>${sf(N.cos(A,C))}</b>. <b>coffee</b> is closer.`,`(b) w · c₊ = 0.2 − 0.02 = 0.18, σ = <b>${sf(z.all[0].s)}</b>, error = <b>${sf(z.all[0].e)}</b>.<br>w · c₋ = 0.12 + 0.12 = 0.24, σ = <b>${sf(z.all[1].s)}</b>, error = <b>${sf(z.all[1].e)}</b>.<br>Sum of error × c = ${vec(z.g,4)}. New w = w − 0.2 × that = <b>${vec(z.w2,4)}</b>.`]},
+{m:6,q:'<pre>&lt;s&gt; I like tea &lt;/s&gt;\n&lt;s&gt; I like rice &lt;/s&gt;\n&lt;s&gt; You like tea &lt;/s&gt;</pre><p>(a) Find P(&lt;s&gt; You like rice &lt;/s&gt;) with a bigram model, then with add-1 and V = 5. [3] (b) Write the Stupid Backoff formula and say why it is not a probability. [2] (c) Name one web-scale data quality problem and one storage problem. [1]</p>',s:['(a) P(You|&lt;s&gt;) = 1/3, P(like|You) = 1/1, P(rice|like) = 1/3, P(&lt;/s&gt;|rice) = 1/1. Product = <b>1/9 = 0.1111</b>.<br>Add-1: 2/8 × 2/6 × 2/8 × 2/6 = <b>0.00694</b>.','(b) S(w | context) = Count(context w) / Count(context) if the count is above 0, otherwise 0.4 × S(w | shorter context). At the end S(w) = Count(w) / N. Seen words already share a total of 1 because nothing is discounted, and unseen words add more, so the total is above 1.','(c) Quality: spam or duplicate pages. Storage: billions of n-grams, so drop rare ones.']},
+{m:6,q:`<p>Vocabulary: 1 red, 2 hot, 3 soup. The input joins the one-hot vectors of two words, here “red soup”. Hidden layer: 2 ReLU units. Biases are 0.</p>${row('W1 =',mat(MW1),'W2 =',mat(MW2))}<p>(a) Write x and the dimensions of x, W1, h, W2, z2. [2] (b) Find z1 and h. [2] (c) Find z2 and the predicted class. [2]</p>`,s:[`(a) x = ${vec(MX)}. x 6×1, W1 2×6, h 2×1, W2 3×2, z2 3×1.`,`(b) z1 = column 1 + column 6 of W1 = [1 + 2, 0 + 0] = <b>${vec(h)}</b>. h = ReLU(z1) = <b>${vec(h.map(relu))}</b>.`,`(c) Row 1: 0×3 + 1×0 = 0. Row 2: 2×3 + 0×0 = 6. Row 3: 1×3 + 1×0 = 3. So z2 = <b>${vec(o)}</b>. The biggest score is 6, so the prediction is class <b>2 “hot”</b>. No softmax needed.`]},
+{m:6,q:`<p>Find the best tags for “birds sing songs” with Viterbi, including End.</p>${hmmTbl(MKH,MKW)}`,s:vitSteps(MKH,MKW)}]};
+add({t:'Mock paper',tag:'fin',time:'2 hours',h:()=>`<h2>Mock paper</h2>${mockH('<p class="meta">30 marks, 2 hours, closed book. Same structure as 26 Dec 2026, with new numbers. Close everything else, write on paper, then open the solutions.</p>',mkNlp())}`,init:mockI});
+
+/* ================= 15 FORMULAS ================= */
+const NFORM=[['TF-IDF','(count ÷ length) × log(N ÷ DF)'],['Cosine similarity','A·B ÷ (|A| × |B|). Distance = 1 − similarity'],['Precision, recall, F1','right ÷ returned, right ÷ all that exist, 2PR ÷ (P + R)'],['Bigram MLE','Count(prev w) ÷ Count(prev)'],['Add-1','(Count(prev w) + 1) ÷ (Count(prev) + V)'],['Perplexity','P<sup>−1/n</sup>, n = number of probabilities multiplied'],['Interpolation','λ₁ unigram + λ₂ bigram + λ₃ trigram'],['Stupid Backoff','count fraction if seen, else 0.4 × shorter context'],['Network','z1 = W1x + b1, h = ReLU(z1), z2 = W2h + b2, softmax. Matrix size = output × input'],['Skip-gram','h = row of W, u = h × W′'],['CBOW','h = average of the context rows, u = h × W′'],['Sigmoid','1 ÷ (1 + e<sup>−x</sup>)'],['SGNS update','w − η[(σ₊ − 1)c₊ + (σ₋ − 0)c₋]'],['SGNS loss','−ln σ(w·c₊) − Σ ln σ(−w·c₋)'],['Viterbi, first word','initial × emission'],['Viterbi, next words','max(previous v × transition) × emission. End: × P(End | tag)']];
+add({t:'All formulas on one page',tag:'fin',time:'10 min',h:()=>`<h2>All formulas on one page</h2><p class="meta">Write these on your rough sheet as soon as the exam begins.</p>${tbl(['Name','Formula'],NFORM)}<h3>Assumptions worth writing</h3><ul><li>“I used log base 10.”</li><li>“TF = count ÷ document length.”</li><li>“V does not include &lt;s&gt; and &lt;/s&gt;.”</li><li>“Ties are broken by the first tag in the list.”</li></ul><h3>In the exam hall</h3><ul><li>About 4 minutes per mark. Start with the question you know best.</li><li>Write the formula first, then the numbers. Steps earn marks.</li><li>Never leave a theory part empty. Two correct lines can earn half the marks.</li></ul>`});
+
+/* ---------- shell ---------- */
+LES.forEach((l,i)=>{cur=i;l.html=l.h()});
+const TAG={must:'High marks',base:'Foundation',back:'Backup',fin:'Finish'};
+function nav(i){const n=LES.length,d=LES.filter((_,k)=>store.done[k]).length;
+ $('#nav').innerHTML=`<h1>NLP mid-sem from zero</h1><div class="bar" role="img" aria-label="${d} of ${n} lessons done"><i style="width:${d/n*100}%"></i></div>`+LES.map((l,k)=>`<a href="#${k}" class="${k===i?'on ':''}${store.done[k]?'done':''}" ${k===i?'aria-current="page"':''}><span class="n">${store.done[k]?'✓':k}</span><span>${l.t}<small>${TAG[l.tag]} · ${l.time}</small></span></a>`).join('')+`<button id="wordsBtn">Words so far</button>`;
+ $('#wordsBtn').onclick=()=>{const w=$('#words');w.innerHTML=`<h3 style="margin-top:0">Words so far (up to lesson ${i})</h3>${GLOS.filter(g=>g.i<=i).map(g=>`<p><b>${g.term}</b> <span class="ask">(lesson ${g.i})</span><br>${g.def}</p>`).join('')||'<p>No words yet.</p>'}<button class="pri">Close</button>`;$('button',w).onclick=()=>w.close();w.showModal();w.scrollTop=0}}
+function show(){let i=parseInt(location.hash.slice(1));if(!(i>=0&&i<LES.length))i=0;clearInterval(tick);const l=LES[i],m=$('#main');
+ m.innerHTML=`<span class="tag ${l.tag}">${TAG[l.tag]}</span>${l.html}<div class="foot">${i?`<button data-go="${i-1}">Back</button>`:'<span></span>'}<button class="pri" data-go="${i+1<LES.length?i+1:0}" data-done="1">${i+1<LES.length?`Done. Next: ${LES[i+1].t}`:'Done. Back to start'}</button></div>`;
+ l.init&&l.init(m);nav(i);$('#nav').classList.remove('open');scrollTo(0,0);
+ $$('[data-go]',m).forEach(b=>b.onclick=()=>{if(b.dataset.done){store.done[i]=1;save()}location.hash=b.dataset.go;m.focus({preventScroll:true})})}
+$('#menu').onclick=()=>$('#nav').classList.toggle('open');
+addEventListener('hashchange',show);show();
+
+</script>
+<script>if("serviceWorker"in navigator){navigator.serviceWorker.register("./sw.js");}</script></body>
+</html>
